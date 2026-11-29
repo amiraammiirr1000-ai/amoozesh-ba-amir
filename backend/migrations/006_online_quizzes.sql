@@ -113,7 +113,7 @@ $$;
 create or replace function public.list_teacher_online_quiz_attempts(p_quiz_id uuid)
 returns table(student_display_name text,score integer,total integer,submitted_at timestamptz)
 language sql stable security definer set search_path=public
-as $
+as $$
   select p.display_name,a.score,a.total,a.submitted_at
   from public.online_quiz_attempts a
   join public.online_quizzes q on q.id=a.quiz_id
@@ -122,7 +122,7 @@ as $
     and public.current_role()='teacher' and public.is_approved()
     and public.is_class_teacher(q.class_id)
   order by a.submitted_at desc;
-$;
+$$;
 
 create or replace function public.score_online_quiz_attempt()
 returns trigger language plpgsql security definer set search_path=public
