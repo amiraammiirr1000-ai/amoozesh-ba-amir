@@ -44,7 +44,8 @@ panel.innerHTML=`
 <button class="aba-tree-item" data-view="library">کتابخانه PDF ریاضی ششم</button>
 <button class="aba-tree-item" data-view="worksheets">کاربرگ‌ها و ساخت برگه تمرین</button>
 <button class="aba-tree-item" data-view="english" data-tab="learning">کتابخانهٔ داستان‌ها و منابع ابتدایی</button>
-<button class="aba-tree-item" data-view="quiz">آزمون و خودآزمایی</button>
+<button class="aba-tree-item" data-view="quiz">آزمون آفلاین و خودآزمایی</button>
+<button class="aba-tree-item" data-view="onlineAssessments">آزمون‌های آنلاین کلاسی</button>
 <button class="aba-tree-item" data-view="shop">فروشگاه و محصولات آموزشی</button>
 <button class="aba-tree-item" data-view="memory">یادداشت‌ها و حافظه یادگیری</button>
 </div></details>
