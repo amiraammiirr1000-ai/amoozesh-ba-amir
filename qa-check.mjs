@@ -258,13 +258,15 @@ assert.match(sw, /url\.origin !== self\.location\.origin/);
 assert.match(sw, /pathname\.includes\('\/api\/'\)/);
 
 
-for (const name of ['navigation-history-v1.js','learning-tools-suite-v1.js','whiteboard-pro-v1.js','student-growth-suite-v1.js','smart-tutor-input-v1.js']) {
+for (const name of ['navigation-history-v1.js','primary-resource-center-v1.js','learning-tools-suite-v1.js','whiteboard-pro-v1.js','student-growth-suite-v1.js','smart-tutor-input-v1.js']) {
   const source = await read(name);
   const check = spawnSync(process.execPath, ['--check','-'], { input: source, encoding: 'utf8' });
   assert.equal(check.status, 0, name + ' syntax check failed: ' + check.stderr);
   assert.ok(html.includes(name), name + ' script tag missing from HTML');
   assert.ok(sw.includes(name), name + ' missing from service worker cache');
 }
+assert.ok(html.includes('primary-resource-center-v1.js') && sw.includes('primary-resource-center-v1.js'), 'grade resource center must be linked and cached');
+for (const asset of ['assets/illustrations/hero-learning.svg','assets/illustrations/math-lab.svg','assets/illustrations/english-world.svg','assets/illustrations/worksheets-studio.svg']) assert.ok(sw.includes(asset), 'offline illustration missing: '+asset);
 assert.ok(html.includes('visual-polish-v15.css'), 'v15 stylesheet missing from HTML');
 assert.ok(html.includes('visual-polish-v18.css') && sw.includes('visual-polish-v18.css'), 'v18 visual system must be linked and cached');
 assert.ok(sw.includes('visual-polish-v15.css'), 'v15 stylesheet missing from cache');
