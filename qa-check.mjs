@@ -170,6 +170,9 @@ assert.ok(html.includes('online-assessment-v1.js')&&sw.includes('online-assessme
 assert.ok(html.includes('onlineAssessments')&&onlineAssessment.includes('online_quiz_attempts'),'online assessment view and submission flow missing');
 assert.ok(onlineAssessmentSql.includes('score_online_quiz_attempt')&&onlineAssessmentSql.includes('students submit own online quiz attempts'),'secure server-side quiz scoring and student RLS missing');
 assert.ok(onlineAssessmentSql.includes('get_student_online_quiz')&&onlineAssessmentSql.includes("'prompt',item->>'prompt'"),'student quiz RPC must omit stored answer keys');
+assert.ok(onlineAssessmentSql.includes("as options(option)")&&onlineAssessmentSql.includes("new.answers ->> (i::text)"),'online quiz JSON validation/scoring SQL must be well-formed');
+assert.equal((onlineAssessmentSql.match(/^as \$(?!\$)/gm)||[]).length,0,'online assessment SQL contains an invalid function delimiter');
+assert.equal((onlineAssessmentSql.match(/^\$;$/gm)||[]).length,0,'online assessment SQL has an unclosed function body');
 assert.ok(onlineAssessmentSql.includes('grant execute on function public.can_submit_online_quiz(uuid) to authenticated'),'RLS helper must be executable by authenticated students');
 assert.equal((onlineAssessmentSql.match(/^as \$(?!\$)/gm)||[]).length,0,'online assessment SQL contains an invalid function delimiter');
 assert.equal((onlineAssessmentSql.match(/^\$;$/gm)||[]).length,0,'online assessment SQL has an unclosed function body');
