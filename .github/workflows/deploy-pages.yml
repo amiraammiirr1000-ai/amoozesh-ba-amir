@@ -29,6 +29,7 @@ jobs:
           sudo apt-get install -y fonts-noto-core
           python -m pip install reportlab arabic-reshaper python-bidi pypdf
           python scripts/generate-grade6-pdfs.py
+          python scripts/generate-primary-grade-pdfs.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
