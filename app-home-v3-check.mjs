@@ -16,3 +16,5 @@ if(!tree.includes('data-view="library"')) throw new Error('Tree menu library ite
 if(!tree.includes('data-view="library"')) throw new Error('Tree menu must open the real PDF library view');
 if(home.includes("showView('libraryHub')")) throw new Error('Home shortcut points to a view that is not mounted');
 console.log('Home folders, Openjam dictionary and Biamoz directory checks passed.');
+
+if(!home.includes('g6FlashStart')||!home.includes('data-grade6-quiz')) throw new Error('Grade six chapter flashcards and quizzes must be wired');
