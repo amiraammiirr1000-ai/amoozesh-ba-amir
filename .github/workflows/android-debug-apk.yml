@@ -31,6 +31,8 @@ on:
       - 'global-toolbar-v1.js'
       - 'online-classroom-v1.js'
       - 'visual-polish-v18.css'
+      - 'visual-polish-v19.css'
+      - 'visual-identity-v20.css'
       - 'dictionary-openjam.js'
       - 'biamoz-library.js'
       - 'dictionary-unified-v1.js'
