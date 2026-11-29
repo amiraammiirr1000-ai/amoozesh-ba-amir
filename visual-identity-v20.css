@@ -7,7 +7,7 @@ button,input,textarea,select{font:inherit}
 .top:before{content:"";position:absolute;width:260px;height:260px;left:-100px;top:-150px;border-radius:50%;border:1px solid #ffffff25;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
 .top .brandrow,.top .welcome{position:relative;z-index:1}
 .top .brandrow{gap:12px}
-.top .brand-logo{width:54px;height:54px;border:2px solid #ffffff70;border-radius:17px;box-shadow:0 6px 18px #071a2c50}
+.top .logo{width:54px;height:54px;border:2px solid #ffffff70;border-radius:17px;box-shadow:0 6px 18px #071a2c50}
 .top .brand{font-size:clamp(17px,4.4vw,21px);font-weight:900;letter-spacing:-.3px}
 .top .sub{color:#d9e8f4;font-size:10px}
 .top .welcome h1{color:#fff;font-size:clamp(18px,4.5vw,25px);line-height:1.8}
