@@ -90,23 +90,24 @@ def draw_right(c,text,x,y,size=11,limit=60,leading=20):
 def create_pack(grade,name,items,path):
     c=canvas.Canvas(str(path),pagesize=A4); w,h=A4
     c.setTitle('کاربرگ‌های تألیفی ریاضی پایه '+str(grade)+' | آموزش با امیر')
-    c.setFillColorRGB(.08,.19,.34); c.roundRect(34,h-115,w-68,75,14,fill=1,stroke=0)
-    c.setFillColorRGB(1,1,1); draw_right(c,'آموزش با امیر | بسته تمرین ریاضی پایه '+str(grade),w-52,h-72,18,42,24)
-    c.setFillColorRGB(.12,.2,.3); draw_right(c,name+' · تمرین‌های تکمیلی و تألیفی',w-44,h-145,13,70,21)
-    draw_right(c,'نام و نام خانوادگی: ........................................   تاریخ: ........................',w-44,h-181,10,75,18)
-    y=h-225
-    qnum=0
-    for topic,q1,a1,q2,a2 in items:
-        y=draw_right(c,topic,w-48,y,12,65,21)-4
-        for question in (q1,q2):
-            qnum+=1
-            y=draw_right(c,str(qnum)+') '+question,w-55,y,10.5,72,19)-2
-            c.setStrokeColorRGB(.78,.82,.88); c.setLineWidth(.6)
-            c.line(48,y,w-52,y); y-=27
-        y-=4
-    c.setFillColorRGB(.35,.4,.5)
-    draw_right(c,'این بسته محتوای مکمل و تألیفی است و جایگزین کتاب درسی رسمی نیست.',w-44,48,8,90,14)
-    c.showPage()
+    for page_no,subset in enumerate((items[:4],items[4:]),1):
+        c.setFillColorRGB(.08,.19,.34); c.roundRect(34,h-115,w-68,75,14,fill=1,stroke=0)
+        c.setFillColorRGB(1,1,1); draw_right(c,'آموزش با امیر | بسته تمرین ریاضی پایه '+str(grade),w-52,h-72,18,42,24)
+        c.setFillColorRGB(.12,.2,.3); draw_right(c,name+' · تمرین‌های تکمیلی و تألیفی',w-44,h-145,13,70,21)
+        draw_right(c,'نام و نام خانوادگی: ........................................   تاریخ: ........................',w-44,h-181,10,75,18)
+        y=h-225
+        qnum=(page_no-1)*8
+        for topic,q1,a1,q2,a2 in subset:
+            y=draw_right(c,topic,w-48,y,12,65,21)-4
+            for question in (q1,q2):
+                qnum+=1
+                y=draw_right(c,str(qnum)+') '+question,w-55,y,10.5,72,19)-2
+                c.setStrokeColorRGB(.78,.82,.88); c.setLineWidth(.6)
+                c.line(48,y,w-52,y); y-=27
+            y-=4
+        c.setFillColorRGB(.35,.4,.5)
+        draw_right(c,'این بسته محتوای مکمل و تألیفی است و جایگزین کتاب درسی رسمی نیست.',w-44,48,8,90,14)
+        c.showPage()
     c.setFillColorRGB(.08,.19,.34); draw_right(c,'پاسخ‌نامه آموزگار | پایه '+str(grade),w-44,h-60,18,60,24)
     draw_right(c,'پاسخ‌ها برای بررسی سریع طراحی شده‌اند؛ پاسخ‌های تشریحی را در کلاس گفت‌وگو کنید.',w-44,h-96,10,90,18)
     y=h-145
@@ -125,6 +126,6 @@ for grade,(name,items) in PACKS.items():
     create_pack(grade,name,items,path)
     mirror=OUTS[1]/filename
     mirror.write_bytes(path.read_bytes())
-    if len(PdfReader(str(path)).pages)!=2 or mirror.read_bytes()!=path.read_bytes():
+    if len(PdfReader(str(path)).pages)!=3 or mirror.read_bytes()!=path.read_bytes():
         raise SystemExit(f'Invalid or unsynchronized PDF pack: {filename}')
 print('Generated and verified five original primary-grade PDF packs with answer keys (grades 1–5).')
