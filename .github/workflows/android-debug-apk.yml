@@ -120,7 +120,7 @@ jobs:
           s = p.read_text()
           mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }"
           if mirror not in s:
-              s = s.replace('mavenCentral()', mirror + "\\n        mavenCentral()")
+              s = s.replace('mavenCentral()', mirror + "\n        mavenCentral()")
               p.write_text(s)
           print('Google-hosted Maven Central mirror configured before Maven Central fallback.')
           PY
