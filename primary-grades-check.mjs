@@ -17,3 +17,10 @@ for(const term of ['مکان‌یابی و جهت‌ها','دسته‌بندی �
 assert.ok(moduleText.includes('دست‌کم ۲ پاسخ درست بده'),'lesson completion must require two correct answers');
 for(const feature of ['data-primary-tutor','data-primary-whiteboard','data-primary-videos','data-primary-games']) assert.ok(moduleText.includes(feature),'primary grade integration missing: '+feature);
 console.log('Primary grades 1–5 interactive curriculum checks passed.');
+
+const extension=await readFile(new URL('./primary-grade-extension-v1.js',import.meta.url),'utf8');
+assert.equal(extension,await readFile(new URL('./web/primary-grade-extension-v1.js',import.meta.url),'utf8'),'primary extension copies must be synchronized');
+for(const g of [1,2,3,4,5])assert.ok(extension.includes(g+':['),'grade '+g+' supplementary topics missing');
+assert.ok(moduleText.includes('window.extendPrimaryGradeContent'),'curriculum extension hook missing');
+assert.ok(moduleText.includes('کاربردها و مهارت‌های تکمیلی'),'fifth curriculum unit label missing');
+console.log('Supplementary primary-grade content expansion checks passed.');
