@@ -66,30 +66,30 @@ for each row execute function public.validate_online_quiz_content();
 
 create or replace function public.can_submit_online_quiz(p_quiz_id uuid)
 returns boolean language sql stable security definer set search_path=public
-as $
+as $$
   select auth.uid() is not null and public.current_role()='student' and public.is_approved()
   and exists (
     select 1 from public.online_quizzes q
     join public.class_members cm on cm.class_id=q.class_id
     where q.id=p_quiz_id and q.is_published=true and cm.student_id=auth.uid()
   );
-$;
+$$;
 
 create or replace function public.list_student_online_quizzes()
 returns table(id uuid,title text,grade text,subject text,created_at timestamptz)
 language sql stable security definer set search_path=public
-as $
+as $$
   select q.id,q.title,q.grade,q.subject,q.created_at
   from public.online_quizzes q
   join public.class_members cm on cm.class_id=q.class_id
   where q.is_published=true and cm.student_id=auth.uid()
     and public.current_role()='student' and public.is_approved()
   order by q.created_at desc;
-$;
+$$;
 
 create or replace function public.get_student_online_quiz(p_quiz_id uuid)
 returns jsonb language sql stable security definer set search_path=public
-as $
+as $$
   select jsonb_build_object(
     'id',q.id,'title',q.title,'grade',q.grade,'subject',q.subject,
     'questions',(
@@ -101,7 +101,7 @@ as $
   where q.id=p_quiz_id and q.is_published=true
     and public.current_role()='student' and public.is_approved()
     and exists (select 1 from public.class_members cm where cm.class_id=q.class_id and cm.student_id=auth.uid());
-$;
+$$;
 
 create or replace function public.score_online_quiz_attempt()
 returns trigger language plpgsql security definer set search_path=public
