@@ -57,14 +57,14 @@ async function renderTeacher(db,p){
 }
 async function renderStudent(db,p){
  shell('<div class="oa-card"><h3>آزمون‌های منتشرشده برای کلاس‌های من</h3><div id="oaStudentQuizzes" class="oa-muted">در حال دریافت آزمون‌ها…</div></div><div id="oaTakeArea"></div>');
- const {data,error}=await db.from('online_quizzes').select('id,title,grade,subject,created_at').eq('is_published',true).order('created_at',{ascending:false});
+ const {data,error}=await db.rpc('list_student_online_quizzes');
  const host=$('oaStudentQuizzes');if(error){host.textContent='دریافت آزمون‌ها ممکن نشد: '+error.message;return;}
  host.innerHTML=(data||[]).map(x=>'<article class="oa-question"><b>'+esc(x.title)+'</b><p class="oa-muted">پایه '+esc(x.grade)+' · '+esc(x.subject)+'</p><button type="button" class="btn gold" data-oa-take="'+esc(x.id)+'">شروع آزمون</button></article>').join('')||'<p>فعلاً آزمون منتشرشده‌ای برای کلاس‌های عضو‌شده وجود ندارد.</p>';
 }
 async function openQuiz(id){
  const db=client(),host=$('oaTakeArea');if(!db||!host)return;
  host.innerHTML='<div class="oa-card">در حال بارگذاری آزمون…</div>';
- const {data,error}=await db.from('online_quizzes').select('id,title,grade,subject,questions').eq('id',id).single();
+ const {data,error}=await db.rpc('get_student_online_quiz',{p_quiz_id:id});
  if(error){host.innerHTML='<div class="oa-card">آزمون باز نشد: '+esc(error.message)+'</div>';return;}
  const questions=Array.isArray(data.questions)?data.questions:[];
  if(questions.length<2){host.textContent='این آزمون سؤال کافی ندارد.';return;}
