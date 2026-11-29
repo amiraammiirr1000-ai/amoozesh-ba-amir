@@ -1,0 +1,64 @@
+name: Project Quality Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.js'
+      - '**.mjs'
+      - '**.json'
+      - '**.html'
+      - '**.css'
+      - 'package.json'
+      - 'secure-ai-server/**'
+      - '.github/workflows/quality-check.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-and-app-checks:
+    name: Web app and feature regression checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run complete app QA suite
+        run: npm run qa
+
+  secure-ai-checks:
+    name: Secure AI backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install AI server dependencies
+        run: npm --prefix secure-ai-server install --no-audit --no-fund
+
+      - name: Run AI backend tests
+        run: npm --prefix secure-ai-server test
