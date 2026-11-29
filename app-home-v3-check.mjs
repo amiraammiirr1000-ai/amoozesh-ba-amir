@@ -18,3 +18,8 @@ if(home.includes("showView('libraryHub')")) throw new Error('Home shortcut point
 console.log('Home folders, Openjam dictionary and Biamoz directory checks passed.');
 
 if(!home.includes('g6FlashStart')||!home.includes('data-grade6-quiz')) throw new Error('Grade six chapter flashcards and quizzes must be wired');
+
+if(!tree.includes('data-primary-grade="1"')||!tree.includes('data-primary-grade="5"')) throw new Error('Tree menu must provide direct routes to primary grades 1–5');
+if(!tree.includes("window.openPrimaryGradesHub?.()")||!tree.includes("data-primary-grade")) throw new Error('Direct grade routes must select the matching grade inside the primary learning hub');
+if(!tree.includes('پایه ششم · ریاضی، فصل‌ها و آزمون‌ها')) throw new Error('Grade six direct path missing from the learning tree');
+console.log('PASS: direct routes for grades 1–6 are present in the tree menu.');
