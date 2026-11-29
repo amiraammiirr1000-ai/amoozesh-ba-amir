@@ -1,0 +1,54 @@
+/* Visual polish v19 — premium, consistent page surfaces and mobile ergonomics. */
+:root{
+ --aba-v19-ink:#19364d;--aba-v19-muted:#73869a;--aba-v19-line:#e3eaf2;
+ --aba-v19-surface:#fff;--aba-v19-soft:#f6f8fc;--aba-v19-purple:#6558d8;
+ --aba-v19-radius:20px;--aba-v19-shadow:0 12px 30px rgba(27,54,83,.075);
+}
+.view:not(#home){min-height:55vh}
+.view>.section-head{position:relative;display:flex;align-items:center;gap:12px;margin:2px 0 16px;padding:13px 15px;border:1px solid var(--aba-v19-line);border-radius:18px;background:linear-gradient(115deg,#fff,#f5f7ff);box-shadow:0 7px 20px rgba(30,57,84,.045)}
+.view>.section-head h2{margin:0;color:var(--aba-v19-ink);font-size:clamp(16px,4vw,20px);font-weight:900;line-height:1.7}
+.view>.section-head p,.view>.section-head .small{margin:1px 0 0;color:var(--aba-v19-muted);font-size:11px}
+.view>.section-head .tag{margin-inline-start:auto}
+.view>.card,.view .card{border:1px solid var(--aba-v19-line);border-radius:var(--aba-v19-radius);background:var(--aba-v19-surface);box-shadow:var(--aba-v19-shadow)}
+.view .section-head h3,.view .card h3{color:var(--aba-v19-ink)}
+.view .lesson,.view .product,.view .student-row,.view .assignment-row,.view .memory-item{border-radius:16px}
+.view .lesson-icon{width:48px;height:48px;flex-basis:48px;border-radius:16px;background:linear-gradient(145deg,#e9edff,#e6f7f1);color:#4d5bb0}
+.view .input,.view input,.view textarea,.view select{border-radius:13px}
+.view .btn{min-height:40px;font-weight:800}
+.view .grid{gap:11px}
+.view .mutedbox{border:1px solid #e6ecf3;border-radius:15px;background:linear-gradient(135deg,#f8faff,#f1f5fb)}
+#lesson .lesson-body,#lesson .card,#quiz .card,#worksheets .card,#english .card,#tutor .card,#video .card,#teacher .card,#whiteboard .card,#memory .card,#support .card{border-radius:20px}
+#lesson .lesson-body{padding:clamp(14px,3vw,22px);background:#fff;border:1px solid var(--aba-v19-line);box-shadow:var(--aba-v19-shadow)}
+#lesson .lesson-body h3{color:#294f76}
+#lesson .example{border-radius:16px;background:linear-gradient(135deg,#f0f7ff,#f0faf7);border-right-color:#5c77c7}
+#quiz .question{font-size:clamp(15px,3.8vw,18px);line-height:2}
+#quiz .option{padding:13px 14px;min-height:48px;border-radius:14px}
+#english [data-etab],#english .tab-button{border-radius:12px}
+#english .card{overflow:hidden}
+#tutor .chatlog{border:1px solid #e5ebf2;border-radius:18px;background:linear-gradient(180deg,#f7f9fd,#f0f5fa);padding:14px}
+#tutor .bubble{border-radius:17px;line-height:2;padding:11px 14px;box-shadow:0 3px 12px #203b5508}
+#tutor .bot{border:1px solid #e3eaf2;background:#fff}
+#tutor .user{background:linear-gradient(120deg,#e5edff,#e7f6f2)}
+#video .aba-video-player{border-radius:19px;box-shadow:0 12px 26px #0e223c22}
+#teacher .teacher-manager .grid>*,#teacher .teacher-manager .card{border-radius:17px}
+#whiteboard .wb-wrap{border:1px solid #dfe7ef;border-radius:18px;box-shadow:0 8px 22px #203b5508}
+#whiteboard .toolbar .btn{border-radius:999px}
+#worksheets .worksheet{border-radius:18px;background:linear-gradient(145deg,#fff,#fbfcff)}
+#profile .profile-head{padding:14px;border:1px solid var(--aba-v19-line);border-radius:20px;background:linear-gradient(120deg,#fff,#f5f7ff)}
+#about .product .cover{border-radius:17px;box-shadow:0 8px 18px #18375020}
+#support .card{padding:clamp(14px,3vw,20px)}
+.nav{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);box-shadow:0 -8px 26px rgba(22,46,74,.075)}
+.nav button{min-height:64px}
+.nav button .ico{filter:saturate(.9)}
+button,.btn,.home-v3-card,.home-v3-grade{ -webkit-tap-highlight-color:transparent }
+@media(max-width:420px){
+ .view>.section-head{padding:11px 12px;margin-bottom:12px}
+ .view>.section-head h2{font-size:16px}
+ .view .card{padding:13px}
+ #tutor .chatlog{height:min(42vh,310px);min-height:210px}
+}
+body[data-theme="midnight"] .view>.section-head{background:linear-gradient(120deg,#18263c,#1b2942);border-color:#34445f}
+body[data-theme="midnight"] .view>.section-head h2{color:#eef3ff}
+body[data-theme="midnight"] #lesson .lesson-body,body[data-theme="midnight"] #tutor .bot,body[data-theme="midnight"] #profile .profile-head{background:#151f33;color:#edf2ff;border-color:#34445f}
+body[data-theme="midnight"] #lesson .example,body[data-theme="midnight"] #tutor .chatlog{background:#1c2940;color:#edf2ff;border-color:#34445f}
+@media(prefers-reduced-motion:reduce){.home-v3-visual-card img{transition:none}}
