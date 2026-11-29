@@ -14,6 +14,7 @@ if(!biamoz.includes('biamoz.com/doc/ابتدایی/ششم/')) throw new Error('M
 if(!tree.includes('data-view="gradeFolderView"')||!tree.includes('data-view="grade6FolderView"')) throw new Error('Tree menu must open the real grade folders');
 if(!tree.includes('data-view="library"')) throw new Error('Tree menu library item must target the actual mounted library view');
 if(!tree.includes('data-view="library"')) throw new Error('Tree menu must open the real PDF library view');
+if(!home.includes('data-go="onlineAssessments"')||!tree.includes('data-view="onlineAssessments"')) throw new Error('Online assessment must be reachable from home and the tree menu');
 if(home.includes("showView('libraryHub')")) throw new Error('Home shortcut points to a view that is not mounted');
 console.log('Home folders, Openjam dictionary and Biamoz directory checks passed.');
 
