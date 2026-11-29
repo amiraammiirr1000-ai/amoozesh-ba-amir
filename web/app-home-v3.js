@@ -88,3 +88,5 @@ function rebuild(){
 function init(){buildGradeView();buildGrade6View();rebuild()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* v19 photo-led home and design refresh */
