@@ -24,9 +24,14 @@ const panel=document.createElement('aside');panel.id='abaTreePanel';panel.setAtt
 panel.innerHTML=`
 <div class="aba-tree-head"><div><b>فهرست آموزش با امیر</b><div class="small">دسترسی سریع و دسته‌بندی‌شده</div></div><button class="aba-tree-close" type="button">بستن ✕</button></div>
 <details class="aba-tree-group" open><summary>📚 پایه‌ها و درس‌های ابتدایی</summary><div class="aba-tree-items">
-<button class="aba-tree-item" data-view="gradeFolderView">پوشه پایه‌ها و درس‌ها (اول تا ششم)</button>
-<button class="aba-tree-item" data-view="grade6FolderView">ریاضی پایه ششم</button>
-<button class="aba-tree-item" data-view="tools">درس‌ها و ابزارهای ریاضی پایه‌های اول تا پنجم</button>
+<button class="aba-tree-item" data-view="gradeFolderView">نمای کلی پایه‌ها (اول تا ششم)</button>
+<button class="aba-tree-item" data-view="tools" data-primary-grade="1">پایه اول · مسیر ریاضی و منابع</button>
+<button class="aba-tree-item" data-view="tools" data-primary-grade="2">پایه دوم · مسیر ریاضی و منابع</button>
+<button class="aba-tree-item" data-view="tools" data-primary-grade="3">پایه سوم · مسیر ریاضی و منابع</button>
+<button class="aba-tree-item" data-view="tools" data-primary-grade="4">پایه چهارم · مسیر ریاضی و منابع</button>
+<button class="aba-tree-item" data-view="tools" data-primary-grade="5">پایه پنجم · مسیر ریاضی و منابع</button>
+<button class="aba-tree-item" data-view="grade6FolderView">پایه ششم · ریاضی، فصل‌ها و آزمون‌ها</button>
+<button class="aba-tree-item" data-view="library">کتابخانه PDF و منابع آموزشی</button>
 </div></details>
 <details class="aba-tree-group"><summary>🇺🇸 زبان انگلیسی</summary><div class="aba-tree-items">
 <button class="aba-tree-item" data-view="english" data-tab="dictionary">دیکشنری انگلیسی–فارسی</button>
@@ -61,7 +66,7 @@ document.body.append(fab,shade,panel);
 const close=()=>{panel.classList.remove('open');shade.classList.remove('open');fab.setAttribute('aria-expanded','false')};
 const open=()=>{panel.classList.add('open');shade.classList.add('open');fab.setAttribute('aria-expanded','true')};
 fab.setAttribute('aria-expanded','false');fab.addEventListener('click',open);shade.addEventListener('click',close);panel.querySelector('.aba-tree-close').addEventListener('click',close);
-panel.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const view=b.dataset.view;if(typeof window.showView==='function')window.showView(view);if(b.dataset.tab){const tab=panel.querySelector('[data-tab="'+b.dataset.tab+'"]');const target=document.querySelector('.english-tab[data-etab="'+b.dataset.tab+'"]');target?.click()}close()});
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;const view=b.dataset.view;if(typeof window.showView==='function')window.showView(view);if(b.dataset.primaryGrade){const grade=Number(b.dataset.primaryGrade);window.openPrimaryGradesHub?.();setTimeout(()=>document.querySelector('#primaryGradesHub [data-grade="'+grade+'"]')?.click(),90)}if(b.dataset.tab){const target=document.querySelector('.english-tab[data-etab="'+b.dataset.tab+'"]');target?.click()}close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add,{once:true});else add();
