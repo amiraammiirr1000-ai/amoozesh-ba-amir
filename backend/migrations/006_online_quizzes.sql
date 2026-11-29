@@ -11,8 +11,10 @@ create table if not exists public.online_quizzes (
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
   constraint online_quizzes_questions_array check (
-    jsonb_typeof(questions) = 'array'
-    and jsonb_array_length(questions) between 2 and 30
+    case when jsonb_typeof(questions) = 'array'
+      then jsonb_array_length(questions) between 2 and 30
+      else false
+    end
   )
 );
 create index if not exists online_quizzes_class_published_idx
@@ -44,7 +46,7 @@ begin
      or not public.is_class_teacher(new.class_id) then
     raise exception 'فقط آموزگار تأییدشده همان کلاس می‌تواند آزمون بسازد.';
   end if;
-  if jsonb_typeof(new.questions) is distinct from 'array' or jsonb_array_length(new.questions) not between 2 and 30 then
+  if jsonb_typeof(new.questions) is distinct from 'array' or (case when jsonb_typeof(new.questions)='array' then jsonb_array_length(new.questions) else 0 end) not between 2 and 30 then
     raise exception 'آزمون باید بین ۲ تا ۳۰ سؤال داشته باشد.';
   end if;
   for q in select value from jsonb_array_elements(new.questions) loop
