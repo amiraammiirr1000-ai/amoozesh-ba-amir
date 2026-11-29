@@ -5,8 +5,8 @@
 ## مشخصات فنی نسخه
 - نام برنامه: آموزش با امیر
 - شناسه بسته: `ir.amoozeshbaamir.app`
-- نسخه هدف: `3.2.1`
-- کد نسخه هدف: `42`
+- نسخه هدف: `3.2.2`
+- کد نسخه هدف: `43`
 - نوع خروجی: APK امضاشده با کلید پایدار پروژه
 - وب‌سایت: https://amiraammiirr1000-ai.github.io/amoozesh-ba-amir/
 - سیاست حریم خصوصی: https://amiraammiirr1000-ai.github.io/amoozesh-ba-amir/privacy.html
