@@ -30,6 +30,8 @@ on:
       - 'video-library-v1.js'
       - 'global-toolbar-v1.js'
       - 'online-classroom-v1.js'
+      - 'online-assessment-v1.js'
+      - 'backend/migrations/006_online_quizzes.sql'
       - 'visual-polish-v18.css'
       - 'visual-polish-v19.css'
       - 'visual-identity-v20.css'
