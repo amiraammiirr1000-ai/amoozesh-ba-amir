@@ -133,7 +133,7 @@ begin
   question_count := jsonb_array_length(qdata);
   for i in 0..question_count-1 loop
     q := qdata->i;
-    if new.answers->>i::text = q->>'answer' then correct_count := correct_count+1; end if;
+    if new.answers ->> (i::text) = q->>'answer' then correct_count := correct_count+1; end if;
   end loop;
   new.score := correct_count;
   new.total := question_count;
