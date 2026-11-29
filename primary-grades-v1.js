@@ -134,6 +134,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='primaryDone'){const id=grade+'-'+topic;if(topicCorrectCount(id)>=2){const done=readDone();if(!done.includes(id))done.push(id);try{localStorage.setItem(progressKey,JSON.stringify(done));}catch(e){}render();}}
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+window.getPrimaryGradeContent=()=>({grade,name:curriculum[grade]?.name||'',topics:curriculum[grade]?.topics||[]});
 window.openPrimaryGradesHub=openHub;
 function switchPrimaryUser(userId){const next=userId?'user:'+userId:'guest';if(next===primaryUserScope)return;primaryUserScope=next;const suffix=userId?':user:'+userId:'';progressKey='amirPrimaryGradeProgressV1'+suffix;quizKey='amirPrimaryGradeQuizV1'+suffix;examKey='amirPrimaryGradeExamV1'+suffix;grade=1;topic=0;render();}
 window.addEventListener('amir:user-changed',e=>switchPrimaryUser(e.detail?.userId||null));
