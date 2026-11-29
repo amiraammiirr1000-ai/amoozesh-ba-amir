@@ -71,6 +71,18 @@ function buildGrade6View(){
   const cards=ids.map(id=>{const l=lessonData.find(x=>Number(x.id)===Number(id));if(!l)return '';return '<button class="home-v3-lesson" type="button" data-grade6-lesson="'+id+'"><span class="home-v3-lesson-icon">'+(l.icon||'📘')+'</span><span><b>'+String(l.title||'درس').replace(/[&<>"]/g,'')+'</b><small>'+String(l.pages||'').replace(/[&<>"]/g,'')+'</small></span><span class="home-v3-open">ورود ←</span></button>'}).join('');
   return '<details class="home-v3-chapter" '+(ch.n===1?'open':'')+'><summary><span class="home-v3-chapter-no">'+ch.n+'</span><span><b>فصل '+ch.n+' · '+String(ch.title||'').replace(/[&<>"]/g,'')+'</b><small>'+ids.length+' درس</small></span><span class="home-v3-chevron">⌄</span></summary><div class="home-v3-chapter-body"><p class="small">'+String(ch.learn||'').replace(/[&<>"]/g,'')+'</p><div class="home-v3-lesson-list">'+cards+'</div><button class="btn gold" type="button" data-grade6-quiz="'+ch.n+'">آزمون فصل '+ch.n+'</button></div></details>';
  }).join('');
+ const flashPanel=document.createElement('div');flashPanel.className='card';flashPanel.innerHTML='<h3>🗂️ فلش‌کارت‌های ریاضی ششم</h3><p class="small">فصل را انتخاب کن و نکته‌های درس‌ها را مرور کن.</p><div class="btnrow"><select id="g6FlashChapterSelect" class="input">'+chaptersData.map(ch=>'<option value="'+ch.n+'">فصل '+ch.n+' · '+String(ch.title||'')+'</option>').join('')+'</select><button class="btn gold" id="g6FlashStart" type="button">شروع مرور</button></div><div id="g6FlashDeck" class="mutedbox">هنوز کارتی انتخاب نشده است.</div>';v.append(flashPanel);
+ flashPanel.querySelector('#g6FlashStart').addEventListener('click',()=>{
+  const selected=Number(flashPanel.querySelector('#g6FlashChapterSelect').value),ch=chaptersData.find(x=>Number(x.n)===selected),ids=ch?.lessonIds||[];
+  const deck=ids.map(id=>lessonData.find(x=>Number(x.id)===Number(id))).filter(Boolean).map(l=>({front:l.title,back:(l.desc||'مرور نکته‌های اصلی درس')+' · '+(l.pages||'')}));
+  const target=flashPanel.querySelector('#g6FlashDeck');if(!deck.length){target.textContent='برای این فصل کارت مرور ثبت نشده است.';return;}
+  let i=0,flipped=false;
+  target.innerHTML='<button type="button" id="g6FlashCard" class="card" style="width:100%;min-height:110px;text-align:center;background:linear-gradient(145deg,#fff1cf,#f2e9ff);color:#263958;font-weight:900;font-size:16px"></button><div class="small" id="g6FlashCount" style="text-align:center;margin:7px"></div><div class="btnrow"><button class="btn light" id="g6FlashPrev">قبلی</button><button class="btn gold" id="g6FlashFlip">نمایش پاسخ</button><button class="btn light" id="g6FlashNext">بعدی</button></div>';
+  const paint=()=>{target.querySelector('#g6FlashCard').textContent=flipped?deck[i].back:deck[i].front;target.querySelector('#g6FlashCount').textContent='کارت '+(i+1)+' از '+deck.length;target.querySelector('#g6FlashFlip').textContent=flipped?'نمایش پرسش':'نمایش پاسخ'};
+  const flip=()=>{flipped=!flipped;paint()};target.querySelector('#g6FlashCard').onclick=flip;target.querySelector('#g6FlashFlip').onclick=flip;
+  target.querySelector('#g6FlashPrev').onclick=()=>{i=(i+deck.length-1)%deck.length;flipped=false;paint()};
+  target.querySelector('#g6FlashNext').onclick=()=>{i=(i+1)%deck.length;flipped=false;paint()};paint();
+ });
  v.addEventListener('click',e=>{
   const lesson=e.target.closest('[data-grade6-lesson]');if(lesson){window.openLesson?.(Number(lesson.dataset.grade6Lesson));return;}
   const quiz=e.target.closest('[data-grade6-quiz]');if(quiz)window.startChapterQuiz?.(Number(quiz.dataset.grade6Quiz));
