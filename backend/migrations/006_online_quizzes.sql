@@ -44,10 +44,13 @@ begin
      or not public.is_class_teacher(new.class_id) then
     raise exception 'فقط آموزگار تأییدشده همان کلاس می‌تواند آزمون بسازد.';
   end if;
+  if jsonb_typeof(new.questions) is distinct from 'array' or jsonb_array_length(new.questions) not between 2 and 30 then
+    raise exception 'آزمون باید بین ۲ تا ۳۰ سؤال داشته باشد.';
+  end if;
   for q in select value from jsonb_array_elements(new.questions) loop
     if coalesce(q->>'prompt','') = ''
        or jsonb_typeof(q->'options') is distinct from 'array'
-       or jsonb_array_length(q->'options') not between 2 and 4
+       or (case when jsonb_typeof(q->'options')='array' then jsonb_array_length(q->'options') else 0 end) not between 2 and 4
        or coalesce(q->>'answer','') not in ('A','B','C','D')
        or not exists (
          select 1 from jsonb_array_elements(q->'options') opt
@@ -171,6 +174,7 @@ revoke all on function public.validate_online_quiz_content() from public;
 revoke all on function public.can_submit_online_quiz(uuid) from public;
 revoke all on function public.list_student_online_quizzes() from public;
 revoke all on function public.get_student_online_quiz(uuid) from public;
+grant execute on function public.can_submit_online_quiz(uuid) to authenticated;
 grant execute on function public.list_student_online_quizzes() to authenticated;
 grant execute on function public.get_student_online_quiz(uuid) to authenticated;
 revoke all on function public.score_online_quiz_attempt() from public;
