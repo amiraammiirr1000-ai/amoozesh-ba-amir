@@ -81,7 +81,7 @@ assert.equal(manifest.lang, 'fa-IR');
 assert.equal(manifest.dir, 'rtl');
 assert.equal(pkg.version, '3.2.1', 'package version must match the 3.2.1 release candidate');
 
-for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js','study-hero.svg']) {
+for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js','study-hero.svg','primary-grade-extension-v1.js','primary-resource-center-v1.js','assets/illustrations/math-lab-premium.svg']) {
   await access(resolve(root,'web',f), constants.R_OK);
 }
 
@@ -160,6 +160,10 @@ assert.match(html, /english-studio-v3\.js/);
 assert.match(html, /math-game-engine-v2\.js/);
 assert.match(html, /math-worksheets-v2\.js/);
 assert.match(html, /math-lesson-depth-v1\.js/);
+const primaryResources = await read('primary-resource-center-v1.js');
+assert.ok(primaryResources.includes('math-lab-premium.svg'), 'primary lessons must use the premium illustrated math scene');
+assert.ok(sw.includes('math-lab-premium.svg'), 'premium math scene must be cached for offline use');
+assert.ok(await access(resolve(root,'web/assets/illustrations/math-lab-premium.svg'), constants.R_OK).then(()=>true), 'web premium illustration must be available');
 const mathDepth = await read('math-lesson-depth-v1.js');
 assert.match(mathDepth, /window\.openLesson/);
 assert.match(mathDepth, /مثال حل‌شده مرحله‌به‌مرحله/);
