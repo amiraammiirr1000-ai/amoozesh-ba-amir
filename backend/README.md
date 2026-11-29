@@ -15,18 +15,20 @@ The repository does not contain a Supabase project URL or public client key, and
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste and run `schema.sql`.
 3. Then run `multiuser-v2.sql` in the same SQL Editor. This adds unique student handles, administrator registration directory, class invitation codes, privacy-safe class rosters and student self-enrollment.
+4. Run migrations in order: `migrations/003_admin_notifications.sql`, `migrations/004_optional_phone.sql`, `migrations/005_assignment_security.sql`, and finally `migrations/006_online_quizzes.sql`. Migration 006 enables teacher-created online quizzes, answer-safe student delivery, server-side scoring and teacher result summaries. Do not run 006 before the base schema and multi-user SQL.
+5. In Project Settings → API, copy the Project URL and publishable/anon key.
 4. In **Project Settings → API**, copy the Project URL and publishable/anon key.
 
-5. Put those two values in `backend-config.js` and commit the file. These are public client values; database access is protected by RLS. Never place a service-role/secret key in the app.
-6. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL and local development URL to the allowed redirect URLs.
-7. Open the app and create an account using the email/password form. Choose **معلم** or **دانش‌آموز**.
-8. To make the first administrator, find the account UUID in **Authentication → Users**, then run:
+6. Put those two values in `backend-config.js` and commit the file. These are public client values; database access is protected by RLS. Never place a service-role/secret key in the app.
+7. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL and local development URL to the allowed redirect URLs.
+8. Open the app and create an account using the email/password form. Choose **معلم** or **دانش‌آموز**.
+9. To make the first administrator, find the account UUID in **Authentication → Users**, then run:
    ```sql
    update public.profiles
    set role='admin', approval_status='approved'
    where id='PASTE-ADMIN-USER-UUID-HERE';
    ```
-9. Sign out and back in. The admin account can approve/reject teacher registrations from the administrator panel.
+10. Sign out and back in. The admin account can approve/reject teacher registrations from the administrator panel.
 
 ## Roles
 - **Admin:** approve teachers; manage shared content and system accounts.
