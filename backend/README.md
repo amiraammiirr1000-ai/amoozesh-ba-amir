@@ -17,7 +17,7 @@ The repository does not contain a Supabase project URL or public client key, and
 3. Then run `multiuser-v2.sql` in the same SQL Editor. This adds unique student handles, administrator registration directory, class invitation codes, privacy-safe class rosters and student self-enrollment.
 4. Run migrations in order: `migrations/003_admin_notifications.sql`, `migrations/004_optional_phone.sql`, `migrations/005_assignment_security.sql`, and finally `migrations/006_online_quizzes.sql`. Migration 006 enables teacher-created online quizzes, answer-safe student delivery, server-side scoring and teacher result summaries. Do not run 006 before the base schema and multi-user SQL.
 5. In Project Settings → API, copy the Project URL and publishable/anon key.
-4. In **Project Settings → API**, copy the Project URL and publishable/anon key.
+5. In **Project Settings → API**, copy the Project URL and publishable/anon key.
 
 6. Put those two values in `backend-config.js` and commit the file. These are public client values; database access is protected by RLS. Never place a service-role/secret key in the app.
 7. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL and local development URL to the allowed redirect URLs.
