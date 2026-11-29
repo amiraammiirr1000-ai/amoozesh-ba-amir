@@ -55,8 +55,8 @@ begin
        or (case when jsonb_typeof(q->'options')='array' then jsonb_array_length(q->'options') else 0 end) not between 2 and 4
        or coalesce(q->>'answer','') not in ('A','B','C','D')
        or not exists (
-         select 1 from jsonb_array_elements(q->'options') opt
-         where opt->>'key' = q->>'answer' and coalesce(opt->>'text','') <> ''
+         select 1 from jsonb_array_elements(q->'options') as options(option)
+         where option->>'key' = q->>'answer' and coalesce(option->>'text','') <> ''
        ) then
       raise exception 'ساختار سؤال یا گزینه پاسخ درست معتبر نیست.';
     end if;
