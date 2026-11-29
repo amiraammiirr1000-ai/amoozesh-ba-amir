@@ -35,6 +35,8 @@ create index if not exists online_quiz_attempts_quiz_idx
   on public.online_quiz_attempts(quiz_id,submitted_at desc);
 create index if not exists online_quiz_attempts_student_idx
   on public.online_quiz_attempts(student_id,submitted_at desc);
+create unique index if not exists online_quiz_attempts_one_per_student_uidx
+  on public.online_quiz_attempts(quiz_id,student_id);
 
 create or replace function public.validate_online_quiz_content()
 returns trigger language plpgsql security definer set search_path=public
@@ -108,6 +110,20 @@ as $$
     and exists (select 1 from public.class_members cm where cm.class_id=q.class_id and cm.student_id=auth.uid());
 $$;
 
+create or replace function public.list_teacher_online_quiz_attempts(p_quiz_id uuid)
+returns table(student_display_name text,score integer,total integer,submitted_at timestamptz)
+language sql stable security definer set search_path=public
+as $
+  select p.display_name,a.score,a.total,a.submitted_at
+  from public.online_quiz_attempts a
+  join public.online_quizzes q on q.id=a.quiz_id
+  join public.profiles p on p.id=a.student_id
+  where q.id=p_quiz_id and q.teacher_id=auth.uid()
+    and public.current_role()='teacher' and public.is_approved()
+    and public.is_class_teacher(q.class_id)
+  order by a.submitted_at desc;
+$;
+
 create or replace function public.score_online_quiz_attempt()
 returns trigger language plpgsql security definer set search_path=public
 as $$
@@ -176,9 +192,11 @@ revoke all on function public.validate_online_quiz_content() from public;
 revoke all on function public.can_submit_online_quiz(uuid) from public;
 revoke all on function public.list_student_online_quizzes() from public;
 revoke all on function public.get_student_online_quiz(uuid) from public;
+revoke all on function public.list_teacher_online_quiz_attempts(uuid) from public;
 grant execute on function public.can_submit_online_quiz(uuid) to authenticated;
 grant execute on function public.list_student_online_quizzes() to authenticated;
 grant execute on function public.get_student_online_quiz(uuid) to authenticated;
+grant execute on function public.list_teacher_online_quiz_attempts(uuid) to authenticated;
 revoke all on function public.score_online_quiz_attempt() from public;
 grant select,insert,update,delete on public.online_quizzes to authenticated;
 grant select,insert on public.online_quiz_attempts to authenticated;
