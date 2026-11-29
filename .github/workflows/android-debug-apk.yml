@@ -112,6 +112,19 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Add resilient Maven Central mirror
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('android/settings.gradle')
+          s = p.read_text()
+          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }"
+          if mirror not in s:
+              s = s.replace('mavenCentral()', mirror + "\\n        mavenCentral()")
+              p.write_text(s)
+          print('Google-hosted Maven Central mirror configured before Maven Central fallback.')
+          PY
+
       - name: Sync app files
         run: npx cap sync android
 
