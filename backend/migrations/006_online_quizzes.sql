@@ -24,7 +24,7 @@ create table if not exists public.online_quiz_attempts (
   id uuid primary key default gen_random_uuid(),
   quiz_id uuid not null references public.online_quizzes(id) on delete cascade,
   student_id uuid not null references auth.users(id) on delete cascade,
-  answers jsonb not null default '{}'::jsonb,
+  answers jsonb not null default '{}'::jsonb check (jsonb_typeof(answers)='object'),
   score integer not null default 0 check (score >= 0),
   total integer not null default 0 check (total between 2 and 30),
   submitted_at timestamptz not null default now()
@@ -46,7 +46,7 @@ begin
   end if;
   for q in select value from jsonb_array_elements(new.questions) loop
     if coalesce(q->>'prompt','') = ''
-       or jsonb_typeof(q->'options') <> 'array'
+       or jsonb_typeof(q->'options') is distinct from 'array'
        or jsonb_array_length(q->'options') not between 2 and 4
        or coalesce(q->>'answer','') not in ('A','B','C','D')
        or not exists (
@@ -63,6 +63,45 @@ drop trigger if exists trg_validate_online_quiz_content on public.online_quizzes
 create trigger trg_validate_online_quiz_content
 before insert or update on public.online_quizzes
 for each row execute function public.validate_online_quiz_content();
+
+create or replace function public.can_submit_online_quiz(p_quiz_id uuid)
+returns boolean language sql stable security definer set search_path=public
+as $
+  select auth.uid() is not null and public.current_role()='student' and public.is_approved()
+  and exists (
+    select 1 from public.online_quizzes q
+    join public.class_members cm on cm.class_id=q.class_id
+    where q.id=p_quiz_id and q.is_published=true and cm.student_id=auth.uid()
+  );
+$;
+
+create or replace function public.list_student_online_quizzes()
+returns table(id uuid,title text,grade text,subject text,created_at timestamptz)
+language sql stable security definer set search_path=public
+as $
+  select q.id,q.title,q.grade,q.subject,q.created_at
+  from public.online_quizzes q
+  join public.class_members cm on cm.class_id=q.class_id
+  where q.is_published=true and cm.student_id=auth.uid()
+    and public.current_role()='student' and public.is_approved()
+  order by q.created_at desc;
+$;
+
+create or replace function public.get_student_online_quiz(p_quiz_id uuid)
+returns jsonb language sql stable security definer set search_path=public
+as $
+  select jsonb_build_object(
+    'id',q.id,'title',q.title,'grade',q.grade,'subject',q.subject,
+    'questions',(
+      select jsonb_agg(jsonb_build_object('prompt',item->>'prompt','options',item->'options') order by ord)
+      from jsonb_array_elements(q.questions) with ordinality as x(item,ord)
+    )
+  )
+  from public.online_quizzes q
+  where q.id=p_quiz_id and q.is_published=true
+    and public.current_role()='student' and public.is_approved()
+    and exists (select 1 from public.class_members cm where cm.class_id=q.class_id and cm.student_id=auth.uid());
+$;
 
 create or replace function public.score_online_quiz_attempt()
 returns trigger language plpgsql security definer set search_path=public
@@ -109,12 +148,12 @@ create policy "teachers manage own online quizzes" on public.online_quizzes
 for all to authenticated
 using (teacher_id=auth.uid() and public.current_role()='teacher' and public.is_approved() and public.is_class_teacher(class_id))
 with check (teacher_id=auth.uid() and public.current_role()='teacher' and public.is_approved() and public.is_class_teacher(class_id));
+-- Students never receive the stored answer keys through direct table reads.
+-- They receive answer-free question payloads through the security-definer RPCs below.
 drop policy if exists "students read published class quizzes" on public.online_quizzes;
-create policy "students read published class quizzes" on public.online_quizzes
-for select to authenticated using (
-  is_published=true and public.current_role()='student' and public.is_approved()
-  and exists (select 1 from public.class_members cm where cm.class_id=online_quizzes.class_id and cm.student_id=auth.uid())
-);
+drop policy if exists "admins read online quizzes" on public.online_quizzes;
+create policy "admins read online quizzes" on public.online_quizzes
+for select to authenticated using (public.current_role()='admin');
 drop policy if exists "users read own quiz attempts or teacher class attempts" on public.online_quiz_attempts;
 create policy "users read own quiz attempts or teacher class attempts" on public.online_quiz_attempts
 for select to authenticated using (
@@ -126,13 +165,14 @@ drop policy if exists "students submit own online quiz attempts" on public.onlin
 create policy "students submit own online quiz attempts" on public.online_quiz_attempts
 for insert to authenticated with check (
   student_id=auth.uid() and public.current_role()='student' and public.is_approved()
-  and exists (
-    select 1 from public.online_quizzes q
-    join public.class_members cm on cm.class_id=q.class_id
-    where q.id=online_quiz_attempts.quiz_id and q.is_published=true and cm.student_id=auth.uid()
-  )
+  and public.can_submit_online_quiz(quiz_id)
 );
 revoke all on function public.validate_online_quiz_content() from public;
+revoke all on function public.can_submit_online_quiz(uuid) from public;
+revoke all on function public.list_student_online_quizzes() from public;
+revoke all on function public.get_student_online_quiz(uuid) from public;
+grant execute on function public.list_student_online_quizzes() to authenticated;
+grant execute on function public.get_student_online_quiz(uuid) to authenticated;
 revoke all on function public.score_online_quiz_attempt() from public;
 grant select,insert,update,delete on public.online_quizzes to authenticated;
 grant select,insert on public.online_quiz_attempts to authenticated;
