@@ -74,9 +74,9 @@ async function openQuiz(id){
 async function showResults(id){
  const db=client(),host=$('oa-results-'+id);if(!db||!host)return;
  host.textContent='در حال دریافت نتیجه‌ها…';
- const {data,error}=await db.from('online_quiz_attempts').select('score,total,submitted_at').eq('quiz_id',id).order('submitted_at',{ascending:false});
+ const {data,error}=await db.rpc('list_teacher_online_quiz_attempts',{p_quiz_id:id});
  if(error){host.textContent='دریافت نتیجه‌ها ناموفق بود: '+error.message;return;}
- host.innerHTML=(data||[]).map(x=>'<p class="oa-muted">نمره: <b>'+fa(x.score)+' از '+fa(x.total)+'</b> · '+new Date(x.submitted_at).toLocaleString('fa-IR')+'</p>').join('')||'<p class="oa-muted">هنوز پاسخی ثبت نشده است.</p>';
+ host.innerHTML=(data||[]).map(x=>'<p class="oa-muted">'+esc(x.student_display_name||'دانش‌آموز')+' · نمره: <b>'+fa(x.score)+' از '+fa(x.total)+'</b> · '+new Date(x.submitted_at).toLocaleString('fa-IR')+'</p>').join('')||'<p class="oa-muted">هنوز پاسخی ثبت نشده است.</p>';
 }
 async function onSubmit(e){
  if(e.target.id==='oaCreateForm'){
