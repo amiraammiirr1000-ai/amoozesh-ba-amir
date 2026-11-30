@@ -139,9 +139,9 @@ async function search(q='',skipOnline=false){
  const local=all.filter(w=>{
   const hay=[w.english,w.localMeaning,w.localExample,...getPersianMeanings(w)].join(' ').toLocaleLowerCase();
   return hay.includes(normalized);
- }).sort((a,b)=>(a.english||'').localeCompare(b.english||''));
+ }).sort((a,b)=>{const x=String(a.english||'').toLowerCase(),y=String(b.english||'').toLowerCase();const xp=x.startsWith(normalized)?0:1,yp=y.startsWith(normalized)?0:1;return xp-yp||x.localeCompare(y)});
  renderRows(local,'نتایج ذخیره‌شده');
- if(skipOnline||!navigator.onLine||query.length<2)return;
+ if(skipOnline||!navigator.onLine||query.length<1)return;
  clearTimeout(searchTimer);
  const token=my;
  searchTimer=setTimeout(async()=>{
@@ -183,9 +183,9 @@ function renderDetail(w,queried){
  const offlineMsg=(!senses.length&&!w?.localMeaning)?'<div class="mutedbox">این واژه در فهرست آفلاین موجود است، اما معنی آن هنوز ذخیره نشده. برای دریافت معنی به اینترنت وصل شو و «تلاش دوباره» را بزن.</div>':'';
  const f=favorites(),isFav=f.includes(String(w?.english||queried).toLowerCase());
  box.innerHTML='<article class="eng-dict-entry" style="display:block"><button type="button" class="english-chip" id="abaDictV2Back">← بازگشت به نتایج</button><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px"><div><h2 dir="ltr" style="margin:0">'+esc(w?.english||queried)+'</h2><small>'+esc(w?.level||'')+' '+(w?.resolved_from?'· شکل صرفی':'')+'</small></div><span class="english-icon">Aa</span></div>'+(phon.ipa?'<p dir="ltr" class="small">IPA: '+esc(phon.ipa)+'</p>':'')+(phon.audio_url?'<button class="english-chip" id="abaDictV2Audio">🔊 تلفظ آمریکایی</button>':'')+senseHtml+localHtml+offlineMsg+'<div class="btnrow" style="margin-top:12px"><button class="english-chip" id="abaDictV2Fav">'+(isFav?'★ حذف از نشان‌شده‌ها':'☆ افزودن به نشان‌شده‌ها')+'</button><button class="english-chip" id="abaDictV2Retry">↻ تلاش دوباره</button></div><p class="small">منبع واژگان: Openjam · مجوز MIT · ترجمه‌ها برای یادگیری‌اند و ممکن است به بازبینی انسانی نیاز داشته باشند.</p></article>';
- $('abaDictV2Back').onclick=()=>search(lastQuery,true);
+ $('abaDictV2Back').onclick=()=>search(lastQuery,true);\n $('abaDictV2SpeakWord')?.addEventListener('click',()=>window.speakEnglish?.(String(w?.english||queried)));
  $('abaDictV2Fav').onclick=()=>{const word=String(w?.english||queried).toLowerCase(),a=favorites();saveFavorites(a.includes(word)?a.filter(x=>x!==word):[...a,word]);renderDetail(w,queried)};
- $('abaDictV2Retry').onclick=async()=>{const fresh=await forceFetchWord(queried);renderDetail(fresh||w,queried)};
+ box.querySelectorAll('p[dir="ltr"].small').forEach(p=>{const phrase=p.textContent.trim();if(phrase&&phrase.length>8&&!p.querySelector('button')){const b=document.createElement('button');b.type='button';b.className='english-chip';b.textContent='🔊 شنیدن جمله';b.addEventListener('click',()=>window.speakEnglish?.(phrase));p.append(' ',b)}});\n $('abaDictV2Retry').onclick=async()=>{const fresh=await forceFetchWord(queried);renderDetail(fresh||w,queried)};
  $('abaDictV2Audio')?.addEventListener('click',()=>{const audio=new Audio(phon.audio_url);audio.play().catch(()=>setStatus('پخش تلفظ در این دستگاه ممکن نشد.'))});
 }
 async function forceFetchWord(word){
