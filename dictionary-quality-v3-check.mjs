@@ -11,6 +11,13 @@ const sw=read('./sw.js'),webSw=read('./web/sw.js');
 assert.equal(index,webIndex,'root and web HTML must stay synchronized');
 assert.equal(sw,webSw,'root and web service workers must stay synchronized');
 assert.match(hybrid,/\['tea','چای','Would you like a cup of tea\?'/,'tea must exist in offline dictionary');
+
+const commonBlock=hybrid.match(/const commonWords=\[([\s\S]*?)\n\];/);
+assert.ok(commonBlock,'common word bank must exist');
+const commonEntries=[...commonBlock[1].matchAll(/\['([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\]/g)];
+assert.ok(commonEntries.length>=300,'offline common vocabulary should contain at least 300 entries; got '+commonEntries.length);
+for(const word of ['tea','water','breakfast','shirt','computer','doctor','hungry','weather','Monday','dictionary','sentence','meaning'])assert.ok(commonEntries.some(x=>x[1].toLowerCase()===word.toLowerCase()),'missing practical word '+word);
+
 assert.match(hybrid,/\.\.\.commonWords/,'common words must be merged into offline dictionary');
 for(const word of ['coffee','milk','bread','water','school','teacher','book','family'])assert.ok(hybrid.includes("['"+word+"'"),'missing everyday offline word '+word);
 assert.ok(dict.includes('abaDictV2SpeakWord'),'dictionary details need a speech button for every word');
