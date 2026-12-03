@@ -4,6 +4,7 @@ const API='https://openjam.amirj4m.com/v1';
 const DB='ABA-English-Dictionary-v2', STORE='words', META='meta';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normText=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[’‘`]/g,"'").replace(/[^\p{L}\p{N}\s'-]/gu,' ').replace(/\s+/g,' ').trim();
 let bookWords=[],lastQuery='',requestNo=0,searchTimer=0,dbPromise=null,activeDetail=null;
 const favKey='abaDictionaryFavoritesV2';
 const favorites=()=>{try{return JSON.parse(localStorage.getItem(favKey)||'[]')}catch(e){return []}};
@@ -134,10 +135,10 @@ async function search(q='',skipOnline=false){
   renderRows(ordered.slice(0,55),'آفلاین');
   return;
  }
- const normalized=query.toLocaleLowerCase();
+ const normalized=normText(query);
  const all=await dbAll();
  const local=all.filter(w=>{
-  const hay=[w.english,w.localMeaning,w.localExample,...getPersianMeanings(w)].join(' ').toLocaleLowerCase();
+  const hay=normText([w.english,w.localMeaning,w.localExample,...getPersianMeanings(w)].join(' '));
   return hay.includes(normalized);
  }).sort((a,b)=>{const x=String(a.english||'').toLowerCase(),y=String(b.english||'').toLowerCase();const xp=x.startsWith(normalized)?0:1,yp=y.startsWith(normalized)?0:1;return xp-yp||x.localeCompare(y)});
  renderRows(local,'نتایج ذخیره‌شده');
