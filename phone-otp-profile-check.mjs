@@ -9,6 +9,8 @@ assert.ok(sql.includes('profiles_username_ci_uidx'));
 assert.ok(sql.includes('new.phone'));
 assert.ok(sql.includes('requested_username !~'));
 assert.ok(schema.includes('username text') && schema.includes('phone text'));
+assert.ok(schema.toLowerCase().includes('enable row level security'), 'base schema must retain RLS policies');
+assert.ok(schema.includes('create table if not exists public.classes'), 'full base schema must be preserved');
 assert.ok(auth.includes("signInWithOtp({phone"));
 assert.ok(auth.includes("verifyOtp({phone,token,type:'sms'}"));
 console.log('Phone OTP profile schema checks passed.');
