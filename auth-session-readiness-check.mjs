@@ -9,4 +9,7 @@ assert.match(root,/auth\.refreshSession\(\)/,'expired access tokens must be refr
 assert.match(root,/expiresAt\*1000<Date\.now\(\)\+60000/,'token refresh must start before expiry');
 assert.match(root,/authResult\?\.error/,'auth lookup errors must be handled explicitly');
 assert.match(root,/amir:user-changed/,'account changes must notify dependent modules');
+assert.match(root,/signInWithOtp/,'phone OTP signup and login must be supported');
+assert.match(root,/verifyOtp/,'phone OTP verification must be supported');
+assert.match(root,/type:'sms'/,'phone OTP must use SMS verification');
 console.log('Auth session resilience checks passed.');
