@@ -23,7 +23,12 @@
   $('amirProfileShortcut').onclick=()=>window.showView?.('profile');
   const overlay=document.createElement('div');overlay.id='amirAuthOverlay';overlay.className='amir-auth-overlay';
   overlay.innerHTML='<div class="amir-auth-panel" role="dialog" aria-modal="true"><h2>حساب کاربری آموزش با امیر</h2><p class="small">همه کاربران به محتوای پایه دسترسی دارند.</p><label>نام نمایشی</label><input id="amirAuthName" placeholder="نام نمایشی"><label>آیدی دلخواه (۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط)</label><input id="amirAuthUsername" maxlength="24" autocomplete="username" placeholder="مثلاً student_ali"><label>شماره تماس (اختیاری)</label><input id="amirAuthPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثلاً 09xxxxxxxxx"><label>ایمیل</label><input id="amirAuthEmail" type="email" autocomplete="email" placeholder="name@example.com"><label>رمز عبور</label><input id="amirAuthPassword" type="password" minlength="8" autocomplete="current-password" placeholder="حداقل ۸ نویسه"><label>نوع حساب</label><select id="amirAuthRole"><option value="student">دانش‌آموز</option><option value="teacher">معلم (پس از تأیید مدیر)</option></select><div id="amirAuthMessage" class="amir-msg">'+(ready?'ثبت‌نام دانش‌آموز آزاد است؛ حساب معلم نیازمند تأیید مدیر کل است.':'اتصال آنلاین هنوز تنظیم نشده؛ برنامه در حالت مهمان/محلی است.')+'</div><div class="amir-actions"><button id="amirAuthLogin" class="btn" '+(ready?'':'disabled')+'>ورود</button><button id="amirAuthSignup" class="btn gold" '+(ready?'':'disabled')+'>ثبت‌نام</button><button id="amirAuthClose" class="btn outline">بستن</button></div></div>';
+  const emailPanel=overlay.querySelector('.amir-auth-panel');
+  emailPanel.insertAdjacentHTML('beforeend','<div class="amir-actions"><button id="amirPhoneMode" class="amir-account-btn" type="button">ورود / ثبت‌نام با پیامک</button></div><section id="amirPhoneAuthPanel" class="amir-role-panel hidden"><h3>تأیید شماره تلفن با پیامک</h3><p class="small">شماره را وارد کن؛ کد یک‌بارمصرف برایت ارسال می‌شود. آیدی انتخابی باید یکتا باشد.</p><label>نام نمایشی (برای ثبت‌نام)</label><input id="amirOtpName" placeholder="نام و نام خانوادگی"><label>آیدی دلخواه</label><input id="amirOtpUsername" maxlength="24" placeholder="مثلاً amir_student"><label>شماره تلفن همراه</label><input id="amirOtpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+98912xxxxxxx یا 0912xxxxxxx"><label>نوع حساب جدید</label><select id="amirOtpRole"><option value="student">دانش‌آموز</option><option value="teacher">معلم (نیازمند تأیید مدیر)</option></select><div class="amir-actions"><button id="amirOtpSend" class="btn gold" type="button">ارسال کد پیامک</button></div><label>کد تأیید پیامک</label><input id="amirOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد دریافتی"><div class="amir-actions"><button id="amirOtpVerify" class="btn" type="button">تأیید و ورود</button><button id="amirEmailMode" class="btn outline" type="button">بازگشت به ورود با ایمیل</button></div><div id="amirOtpMessage" class="amir-msg" aria-live="polite">ارسال پیامک به فعال بودن ورود تلفنی و تنظیم سرویس پیامک در پنل احراز هویت وابسته است.</div></section>');
   document.body.appendChild(overlay);$('amirAccountOpen').onclick=()=>profile?logout():overlay.classList.add('open');$('amirAuthClose').onclick=()=>overlay.classList.remove('open');overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});$('amirAuthLogin').onclick=login;$('amirAuthSignup').onclick=signup;
+  $('amirPhoneMode').onclick=()=>{$('amirPhoneAuthPanel').classList.remove('hidden');emailPanel.querySelectorAll('label,input,select,.amir-msg,.amir-actions').forEach(el=>{if(el.id!=='amirPhoneMode'&&!el.contains($('amirPhoneMode')))el.classList.add('hidden')});};
+  $('amirEmailMode').onclick=()=>{$('amirPhoneAuthPanel').classList.add('hidden');emailPanel.querySelectorAll('label,input,select,.amir-msg,.amir-actions').forEach(el=>el.classList.remove('hidden'));};
+  $('amirOtpSend').onclick=sendPhoneCode;$('amirOtpVerify').onclick=verifyPhoneCode;
  }
  const message=t=>{if($('amirAuthMessage'))$('amirAuthMessage').textContent=t};
  let progressSyncTimer=null,progressSyncBusy=false,progressSyncPending=false;
@@ -38,6 +43,26 @@
  }
  function queueProgressSync(){if(progressSyncTimer)clearTimeout(progressSyncTimer);progressSyncTimer=setTimeout(syncStudentProgress,900);}
 
+
+ function normalizePhone(raw){let p=String(raw||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s()-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))return null;return p;}
+ async function sendPhoneCode(){
+  if(!client)return $('amirOtpMessage').textContent='اتصال امن برنامه آماده نیست.';
+  const phone=normalizePhone($('amirOtpPhone').value),name=$('amirOtpName').value.trim(),username=$('amirOtpUsername').value.trim().toLowerCase(),role=$('amirOtpRole').value;
+  if(!phone)return $('amirOtpMessage').textContent='شماره را با قالب معتبر وارد کن؛ نمونه: 09123456789';
+  if(!name||!/^[a-z0-9_]{3,24}$/.test(username))return $('amirOtpMessage').textContent='برای ساخت حساب، نام و آیدی ۳ تا ۲۴ حرفی انگلیسی/عدد/زیرخط لازم است.';
+  $('amirOtpMessage').textContent='در حال درخواست کد تأیید…';
+  const {error}=await client.auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{display_name:name,username,phone,requested_role:role}}});
+  if(error){$('amirOtpMessage').textContent='ارسال کد انجام نشد: '+error.message+'. اگر ورود تلفنی فعال نیست یا سرویس پیامک تنظیم نشده، مدیر باید تنظیمات SMS را در Supabase کامل کند.';return;}
+  $('amirOtpPhone').dataset.normalized=phone;$('amirOtpMessage').textContent='درخواست ارسال کد ثبت شد. پیامک را بررسی کن؛ در صورت نرسیدن، پس از کمی صبر دوباره تلاش کن.';
+ }
+ async function verifyPhoneCode(){
+  const phone=$('amirOtpPhone').dataset.normalized||normalizePhone($('amirOtpPhone').value),token=$('amirOtpCode').value.trim();
+  if(!phone||!/^[0-9]{4,8}$/.test(token))return $('amirOtpMessage').textContent='شماره معتبر و کد پیامک را وارد کن.';
+  $('amirOtpMessage').textContent='در حال تأیید کد…';
+  const {error}=await client.auth.verifyOtp({phone,token,type:'sms'});
+  if(error){$('amirOtpMessage').textContent='کد تأیید نشد: '+error.message;return;}
+  $('amirOtpMessage').textContent='شماره تأیید شد؛ در حال ورود به حساب…';await loadProfile();
+ }
  async function login(){const {error}=await client.auth.signInWithPassword({email:$('amirAuthEmail').value.trim(),password:$('amirAuthPassword').value});if(error)return message(error.message);await loadProfile()}
  async function signup(){
   const email=$('amirAuthEmail').value.trim(),password=$('amirAuthPassword').value,name=$('amirAuthName').value.trim(),username=$('amirAuthUsername').value.trim().toLowerCase(),phone=$('amirAuthPhone').value.trim(),role=$('amirAuthRole').value;
