@@ -1,6 +1,7 @@
 /* Video library: safe YouTube/Vimeo embeds, direct HTTPS media and temporary local playback. */
 (()=>{'use strict';
-const MAX_LOCAL_VIDEO_BYTES=180*1024*1024;\nconst KEY='amirVideoLibraryV1',fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAX_LOCAL_VIDEO_BYTES=180*1024*1024;
+const KEY='amirVideoLibraryV1',fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items=[],objectUrl=null,storageKey=KEY;
 const $=id=>document.getElementById(id);
 function read(){try{const x=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.title==='string'&&typeof v.url==='string'):[]}catch{return[]}}
