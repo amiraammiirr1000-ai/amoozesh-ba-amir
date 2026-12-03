@@ -1,6 +1,6 @@
 /* Video library: safe YouTube/Vimeo embeds, direct HTTPS media and temporary local playback. */
 (()=>{'use strict';
-const KEY='amirVideoLibraryV1',fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAX_LOCAL_VIDEO_BYTES=180*1024*1024;\nconst KEY='amirVideoLibraryV1',fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items=[],objectUrl=null,storageKey=KEY;
 const $=id=>document.getElementById(id);
 function read(){try{const x=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.title==='string'&&typeof v.url==='string'):[]}catch{return[]}}
@@ -59,16 +59,16 @@ function playLocal(e){
  const name=String(file.name||'video').toLowerCase(),type=String(file.type||'').toLowerCase();
  const extensionOK=/\.(mp4|m4v|mov|webm|ogg)$/i.test(name),mimeOK=type.startsWith('video/');
  if(!mimeOK&&!extensionOK){$('abaVideoMsg').textContent='این فایل ویدئویی شناخته نشد. یک فایل MP4، MOV، WebM یا OGG انتخاب کن.';if(input)input.value='';return;}
- if(file.size>700*1024*1024){$('abaVideoMsg').textContent='حجم فایل بیشتر از ۷۰۰ مگابایت است؛ برای جلوگیری از بسته‌شدن برنامه، یک نسخه کم‌حجم‌تر انتخاب کن.';if(input)input.value='';return;}
+ if(!file.size){$('abaVideoMsg').textContent='فایل انتخاب‌شده خالی یا غیرقابل‌خواندن است؛ فایل دیگری را امتحان کن.';if(input)input.value='';return;}\n if(file.size>MAX_LOCAL_VIDEO_BYTES){$('abaVideoMsg').textContent='حجم فایل بیشتر از ۱۸۰ مگابایت است؛ برای جلوگیری از بسته‌شدن برنامه در گوشی، نسخه کم‌حجم‌تر انتخاب کن.';if(input)input.value='';return;}
  const box=$('abaVideoPlayer');if(!box){if(input)input.value='';return;}
  try{
   if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
   const nextUrl=URL.createObjectURL(file);objectUrl=nextUrl;box.replaceChildren();
-  const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.style.width='100%';v.style.maxHeight='62vh';v.style.background='#101827';v.src=nextUrl;
+  const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';v.style.width='100%';v.style.maxHeight='62vh';v.style.background='#101827';
   v.addEventListener('error',()=>{$('abaVideoMsg').textContent='فایل انتخاب شد، اما کدک آن در این دستگاه پشتیبانی نمی‌شود. MP4 با کدک H.264 را امتحان کن.';},{once:true});
   v.addEventListener('loadedmetadata',()=>{$('abaVideoMsg').textContent='ویدئو آماده پخش است. برای شروع، دکمه پخش را بزن.';},{once:true});
-  box.append(v);$('abaVideoNow').textContent=(file.name||'ویدئوی گوشی')+' · فایل محلی';
-  $('abaVideoMsg').textContent='فایل از گوشی انتخاب شد. برای شروع پخش، دکمه ▶ را بزن؛ فایل روی دستگاه ذخیره دائمی نمی‌شود.';
+  box.append(v);v.src=nextUrl;v.load();$('abaVideoNow').textContent=(file.name||'ویدئوی گوشی')+' · فایل محلی';
+  $('abaVideoMsg').textContent='فایل از گوشی انتخاب شد ('+fa(Math.ceil(file.size/1024/1024))+' مگابایت). برای شروع پخش، دکمه ▶ را بزن؛ فایل روی دستگاه ذخیره دائمی نمی‌شود.';
  }catch(err){console.error('Could not create local video URL:',err);$('abaVideoMsg').textContent='مرورگر نتوانست فایل را باز کند. دسترسی فایل‌ها را بررسی کن و دوباره تلاش کن.';if(objectUrl){try{URL.revokeObjectURL(objectUrl)}catch{}objectUrl=null;}}
  if(input)input.value='';
 }
