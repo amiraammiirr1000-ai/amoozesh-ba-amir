@@ -29,7 +29,7 @@ update public.profiles
 set username = 'user_' || substr(replace(id::text,'-',''),1,12)
 where username is null or btrim(username) = '';
 
-create unique index if not exists profiles_username_lower_uidx
+create unique index if not exists profiles_username_ci_uidx
 on public.profiles (lower(username));
 create index if not exists profiles_phone_idx on public.profiles(phone);create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public
@@ -68,6 +68,8 @@ begin
     case when requested_role = 'teacher' then 'pending' else 'approved' end
   );
   return new;
+exception when unique_violation then
+  raise exception 'این آیدی قبلاً انتخاب شده است؛ آیدی دیگری انتخاب کن.';
 end;
 $$;
 
