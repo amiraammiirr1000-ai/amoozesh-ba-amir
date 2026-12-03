@@ -1231,7 +1231,6 @@ function renderEnglishBook(){
  return '<article class="english-unit"><h4>Unit '+(i+1)+': '+t[0]+'</h4><div class="english-vocab">'+words+'</div><div class="english-practice"><b>جمله نمونه:</b><div dir="ltr">'+t[3]+'</div><b>تمرین:</b> سه واژه را انتخاب کن؛ با هرکدام یک جمله بساز. سپس جمله نمونه را با صدای بلند بخوان.<br><button class="btn outline" data-speak="'+t[3]+'">🔊 شنیدن جمله</button></div></article>';
  }).join('');
 }
-function speakEnglish(word){if(!('speechSynthesis'in window)){alert('تلفظ صوتی در این مرورگر پشتیبانی نمی‌شود.');return;}const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-speak]');if(b)speakEnglish(b.dataset.speak);});
 </script>
 <script>
@@ -1244,7 +1243,6 @@ function searchEnglishDictionary(q){
  box.innerHTML=rows.length?rows.map(w=>'<article class="dictionary-entry"><div><strong>'+eEsc(w[0])+'</strong> · '+eEsc(w[1])+'<div class="example">'+eEsc(w[2])+'</div></div><div class="dictionary-actions"><button data-dict-speak="'+eEsc(w[0])+'">🔊</button><button data-dict-fav="'+eEsc(w[0])+'">'+(fav.includes(w[0])?'★':'☆')+'</button></div></article>').join(''):'<p class="small">واژه‌ای پیدا نشد.</p>';
 }
 function showFavoriteWords(){const fav=getEnglishFavs(),rows=englishWords.filter(w=>fav.includes(w[0])),box=document.getElementById('dictionaryResults');document.getElementById('dictionaryCount').textContent=fa(rows.length)+' واژه نشان‌شده';box.innerHTML=rows.length?rows.map(w=>'<article class="dictionary-entry"><div><strong>'+eEsc(w[0])+'</strong> · '+eEsc(w[1])+'<div class="example">'+eEsc(w[2])+'</div></div><div class="dictionary-actions"><button data-dict-speak="'+eEsc(w[0])+'">🔊</button><button data-dict-fav="'+eEsc(w[0])+'">★</button></div></article>').join(''):'<p class="small">هنوز واژه‌ای نشان نکرده‌ای.</p>';}
-document.addEventListener('click',e=>{const s=e.target.closest('[data-dict-speak]'),f=e.target.closest('[data-dict-fav]');if(s)speakEnglish(s.dataset.dictSpeak);if(f){let a=getEnglishFavs();a=a.includes(f.dataset.dictFav)?a.filter(x=>x!==f.dataset.dictFav):a.concat(f.dataset.dictFav);localStorage.setItem('amirEnglishFavoritesV1',JSON.stringify(a));searchEnglishDictionary(document.getElementById('dictionarySearch').value);}});
 </script>
 <script>
 /* English Studio: US pronunciation, licensed local files, and stable dictionary escaping */
@@ -1272,7 +1270,6 @@ function initEnglishStudio(){
  document.querySelectorAll('[data-etab]').forEach(b=>{if(!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>{document.querySelectorAll('[data-etab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.english-pane').forEach(x=>x.classList.toggle('active',x.id==='english-pane-'+b.dataset.etab));});}});
  loadEnglishVoices();if(window.speechSynthesis&&!window.speechSynthesis.onvoiceschanged)window.speechSynthesis.onvoiceschanged=loadEnglishVoices;
 }
-document.addEventListener('click',e=>{const s=e.target.closest('[data-dict-speak]'),f=e.target.closest('[data-dict-fav]');if(s)speakEnglish(s.dataset.dictSpeak);if(f){let a=getEnglishFavs();a=a.includes(f.dataset.dictFav)?a.filter(x=>x!==f.dataset.dictFav):a.concat(f.dataset.dictFav);localStorage.setItem('amirEnglishFavoritesV1',JSON.stringify(a));searchEnglishDictionary(document.getElementById('dictionarySearch')?.value||'');}});
 const oldEnglishInit=initEnglishHub;initEnglishHub=function(){oldEnglishInit();initEnglishStudio();};
 </script>
 <script src="backend-config.js"></script>
