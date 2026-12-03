@@ -54,6 +54,8 @@ on:
       - 'app-tree-menu.js'
       - 'visual-polish-v14.css'
       - 'dictionary-navigation-check.mjs'
+      - 'navigation-routes-check.mjs'
+      - 'video-library-safety-check.mjs'
       - 'group-progress-board-v1.js'
       - 'group-progress-board-check.mjs'
       - 'math-game-engine-v2.js'
