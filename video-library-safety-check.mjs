@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const src=fs.readFileSync(new URL('./video-library-v1.js',import.meta.url),'utf8');
+assert.match(src,/accept="video\/\*.*\.mp4.*\.mov/,'phone picker accepts common video formats');
+assert.match(src,/700\*1024\*1024/,'large videos are guarded');
+assert.match(src,/preload='none'/,'local playback does not eagerly decode metadata');
+assert.match(src,/playsInline=true/,'mobile playback stays inline');
+assert.match(src,/createObjectURL\(file\)/,'local file uses a temporary object URL');
+assert.match(src,/pagehide/,'temporary object URL is released when leaving the page');
+assert.match(src,/کدک آن در این دستگاه پشتیبانی نمی‌شود/,'unsupported codecs show a recoverable message');
+console.log('Local video safety checks passed.');
