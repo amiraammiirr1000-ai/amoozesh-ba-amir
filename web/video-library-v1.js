@@ -1,4 +1,4 @@
-/* Video library: safe YouTube/Vimeo embeds, direct HTTPS media and temporary local playback. */
+/* Video library v108: mobile-safe local playback, 180 MB cap, recoverable codec errors. */
 (()=>{'use strict';
 const MAX_LOCAL_VIDEO_BYTES=180*1024*1024;
 const KEY='amirVideoLibraryV1',fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
