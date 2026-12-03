@@ -30,4 +30,12 @@ api.switchUser('teacher-B');
 assert.equal(api.snapshot().groupCount,4);
 api.switchUser('guest');
 assert.equal(api.snapshot().groups.length,4);
-console.log('PASS: A3 board has 9 months × 4 weeks, per-group calculations and account-scoped storage.');
+const backupData=api.snapshot();backupData.groupCount=8;while(backupData.groups.length<8)backupData.groups.push({id:String(backupData.groups.length+1),name:'گروه '+(backupData.groups.length+1),leader:'',deputy:'',subgroups:{a:'',b:'',c:''},weeks:Array.from({length:36},()=>({date:'',score:''}))});backupData.groups[1].weeks[7]={date:'۱۴۰۵/۰۸/۰۱',score:'18'};
+const restored=api.importBackup({app:'amoozesh-ba-amir',type:'aba-group-board-backup',version:2,data:backupData});
+assert.equal(restored.groupCount,8,'restore must preserve the configured number of groups');
+assert.equal(restored.groups[1].weeks[7].score,'18','restore must preserve group two weekly scores');
+assert.equal(restored.groups[1].weeks[7].date,'۱۴۰۵/۰۸/۰۱','restore must preserve group two dates');
+const legacyRestore=api.parseBackupPayload(backupData);
+assert.equal(legacyRestore.groups[1].weeks[7].score,'18','legacy raw JSON backups must remain compatible');
+
+console.log('PASS: A3 board, 9 months × 4 weeks, calculations, account isolation and group-two backup restoration.');
