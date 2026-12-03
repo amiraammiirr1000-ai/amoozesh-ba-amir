@@ -10,5 +10,5 @@ assert.ok(source.includes("event.key==='Escape'"),'Escape should clear the searc
 assert.ok(source.includes('aria-label'),'Search input must have an accessible label');
 assert.ok(index.includes('english-dictionary-search-refinement-v1.js'),'Enhancement script must be loaded in the app');
 assert.ok(sw.includes('english-dictionary-search-refinement-v1.js'),'Enhancement script must be cached offline');
-assert.ok(sw.includes('amoozesh-ba-amir-v112'),'Service worker cache must be versioned for this release');
+assert.ok(sw.includes('amoozesh-ba-amir-v114'),'Service worker cache must be versioned for this release');
 console.log('English dictionary search refinement checks passed.');
