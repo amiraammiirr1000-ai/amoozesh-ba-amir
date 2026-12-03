@@ -33,6 +33,6 @@ assert.ok(index.includes('worksheet-quality-v3.js')&&sw.includes('./worksheet-qu
 for(const file of ['english-hybrid-library-v1.js','dictionary-unified-v1.js','english-studio-v3.js','worksheet-quality-v3.js'])execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
 console.log('PASS: offline tea/common vocabulary, dictionary word/sentence speech, prefix search, and expanded worksheet checks.');
 
-const html=await readFile(new URL('./index.html',import.meta.url),'utf8');
+const html=read('./index.html');
 assert.equal((html.match(/function speakEnglish\(/g)||[]).length,1,'English pronunciation must have one authoritative implementation');
 assert.equal((html.match(/data-dict-speak/g)||[]).length>=1,true,'dictionary pronunciation buttons must remain available');
