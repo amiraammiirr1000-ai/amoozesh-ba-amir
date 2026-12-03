@@ -15,14 +15,14 @@ The repository does not contain a Supabase project URL or public client key, and
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste and run `schema.sql`.
 3. Then run `multiuser-v2.sql` in the same SQL Editor. This adds unique student handles, administrator registration directory, class invitation codes, privacy-safe class rosters and student self-enrollment.
-4. Run migrations in order: `migrations/003_admin_notifications.sql`, `migrations/004_optional_phone.sql`, `migrations/005_assignment_security.sql`, and finally `migrations/006_online_quizzes.sql`. Migration 006 enables teacher-created online quizzes, answer-safe student delivery, server-side scoring and teacher result summaries. Do not run 006 before the base schema and multi-user SQL.
-5. In Project Settings → API, copy the Project URL and publishable/anon key.
-5. In **Project Settings → API**, copy the Project URL and publishable/anon key.
-
-6. Put those two values in `backend-config.js` and commit the file. These are public client values; database access is protected by RLS. Never place a service-role/secret key in the app.
-7. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL and local development URL to the allowed redirect URLs.
-8. Open the app and create an account using the email/password form. Choose **معلم** or **دانش‌آموز**.
-9. To make the first administrator, find the account UUID in **Authentication → Users**, then run:
+4. Run migrations in order: `migrations/003_admin_notifications.sql`, `migrations/004_optional_phone.sql`, `migrations/005_assignment_security.sql`, and `migrations/006_online_quizzes.sql`.
+5. Run `migrations/phone-otp-profiles-v1.sql`. This adds the unique username (آیدی), phone and email fields to profiles, backfills existing users, and makes the profile trigger work with phone-only accounts. It is safe to run on an existing installation.
+6. In **Project Settings → API**, copy the Project URL and publishable/anon key.
+7. Put those two values in `backend-config.js` and commit the file. These are public client values; database access is protected by RLS. Never place a service-role/secret key in the app.
+8. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL and local development URL to the allowed redirect URLs.
+9. In **Authentication → Providers → Phone**, enable phone authentication and configure an SMS provider and sender/template in the SMS settings. Test delivery with a number you control. Delivery depends on the provider, destination country, and provider restrictions; enabling the UI alone does not send SMS.
+10. Open the app and register using SMS or email/password. Choose **معلم** or **دانش‌آموز**. The SMS code verifies the phone number; the chosen username is the account's unique ID.
+11. To make the first administrator, find the account UUID in **Authentication → Users**, then run:
    ```sql
    update public.profiles
    set role='admin', approval_status='approved'
