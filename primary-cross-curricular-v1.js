@@ -78,10 +78,10 @@ const style=`
 function mount(){
  const hub=$('primaryGradesHub');if(!hub||$('primaryCrossCurricular'))return;
  const st=document.createElement('style');st.textContent=style;document.head.append(st);
- const box=document.createElement('section');box.id='primaryCrossCurricular';box.innerHTML='<div class="pcc-hero"><b>🌱 مسیرهای فارسی و علوم · پایه‌های اول تا پنجم</b><div style="font-size:11px;opacity:.9;margin-top:5px">درس‌نامه‌های مکمل، فعالیت یادگیری و تمرین تعاملی با ذخیره پیشرفت روی همین دستگاه</div></div><div class="pcc-controls"><select id="pccGrade" aria-label="انتخاب پایه">'+[1,2,3,4,5].map(n=>'<option value="'+n+'">پایه '+fa(n)+'</option>').join('')+'</select><select id="pccSubject" aria-label="انتخاب درس"><option>فارسی</option><option>علوم</option></select><select id="pccLesson" aria-label="انتخاب مبحث"></select></div><div id="pccLessonHost"></div><div class="pcc-actions"><button class="btn outline" id="pccPrint" type="button">🖨️ چاپ تمرین</button><button class="btn gold" id="pccNext" type="button">مبحث بعدی ←</button></div><div id="pccPrint" hidden></div>';
+ const box=document.createElement('section');box.id='primaryCrossCurricular';box.innerHTML='<div class="pcc-hero"><b>🌱 مسیرهای فارسی و علوم · پایه‌های اول تا پنجم</b><div style="font-size:11px;opacity:.9;margin-top:5px">درس‌نامه‌های مکمل، فعالیت یادگیری و تمرین تعاملی با ذخیره پیشرفت روی همین دستگاه</div></div><div class="pcc-controls"><select id="pccGrade" aria-label="انتخاب پایه">'+[1,2,3,4,5].map(n=>'<option value="'+n+'">پایه '+fa(n)+'</option>').join('')+'</select><select id="pccSubject" aria-label="انتخاب درس"><option>فارسی</option><option>علوم</option></select><select id="pccLesson" aria-label="انتخاب مبحث"></select></div><div id="pccLessonHost"></div><div class="pcc-actions"><button class="btn outline" id="pccPrintBtn" type="button">🖨️ چاپ تمرین</button><button class="btn gold" id="pccNext" type="button">مبحث بعدی ←</button></div><div id="pccPrintArea" hidden></div>';
  hub.append(box);
- box.addEventListener('change',e=>{if(e.target.id==='pccGrade')grade=Number(e.target.value);if(e.target.id==='pccSubject')subject=e.target.value;if(e.target.id==='pccLesson')lesson=Number(e.target.value);lesson=0;render();});
- box.addEventListener('click',e=>{const check=e.target.closest('[data-pcc-check]');if(check)checkAnswer(Number(check.dataset.pccCheck));if(e.target.id==='pccNext'){lesson=(lesson+1)%lessons().length;render();}if(e.target.id==='pccPrint')printSheet();});
+ box.addEventListener('change',e=>{if(e.target.id==='pccGrade'){grade=Number(e.target.value);lesson=0;}if(e.target.id==='pccSubject'){subject=e.target.value;lesson=0;}if(e.target.id==='pccLesson')lesson=Number(e.target.value);render();});
+ box.addEventListener('click',e=>{const check=e.target.closest('[data-pcc-check]');if(check)checkAnswer(Number(check.dataset.pccCheck));if(e.target.id==='pccNext'){lesson=(lesson+1)%lessons().length;render();}if(e.target.id==='pccPrintBtn')printSheet();});
  render();
 }
 function render(){
@@ -101,7 +101,7 @@ function checkAnswer(i){
  const count=(done[id]||[]).length,progress=$('pccProgress');if(progress)progress.textContent='پاسخ‌های درست ثبت‌شده: '+fa(count)+' از '+fa(t[4].length);
 }
 function printSheet(){
- const t=lessons()[lesson],box=$('pccPrint');if(!box)return;
+ const t=lessons()[lesson],box=$('pccPrintArea');if(!box)return;
  box.innerHTML='<h1>کاربرگ '+esc(subject)+' · پایه '+fa(grade)+'</h1><h2>'+esc(t[0])+'</h2><p>نام و نام خانوادگی: ........................................ تاریخ: ........................</p><p>'+esc(t[1])+'</p><ol>'+t[4].map(q=>'<li>'+esc(q[0])+'<p>پاسخ: ....................................................................</p></li>').join('')+'</ol>';
  document.body.classList.add('pcc-printing');window.print();setTimeout(()=>document.body.classList.remove('pcc-printing'),1000);
 }
