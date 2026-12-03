@@ -5,7 +5,7 @@ const schema=fs.readFileSync('backend/schema.sql','utf8');
 const auth=fs.readFileSync('auth.js','utf8');
 assert.ok(sql.includes('add column if not exists username text'));
 assert.ok(sql.includes('add column if not exists phone text'));
-assert.ok(sql.includes('profiles_username_lower_uidx'));
+assert.ok(sql.includes('profiles_username_ci_uidx'));
 assert.ok(sql.includes('new.phone'));
 assert.ok(sql.includes('requested_username !~'));
 assert.ok(schema.includes('username text') && schema.includes('phone text'));
