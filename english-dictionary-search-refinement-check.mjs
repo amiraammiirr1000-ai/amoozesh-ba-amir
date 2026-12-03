@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync('english-dictionary-search-refinement-v1.js','utf8');
+const index=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+assert.match(source,/replace\(\/[يى]\/g,'ی'\)/,'Arabic Yeh normalization is required');
+assert.match(source,/replace\(\/ك\/g,'ک'\)/,'Arabic Kaf normalization is required');
+assert.match(source,/window\.searchEnglishDictionary=q=>original\(normalize\(q\)\)/,'Existing dictionary search must be wrapped, not replaced');
+assert.match(source,/event\.key==='Escape'/,'Escape should clear the search field');
+assert.match(source,/aria-label/,'Search input must have an accessible label');
+assert.match(index,/english-dictionary-search-refinement-v1\.js/,'Enhancement script must be loaded in the app');
+assert.match(sw,/english-dictionary-search-refinement-v1\.js/,'Enhancement script must be cached offline');
+assert.match(sw,/amoozesh-ba-amir-v112/,'Service worker cache must be versioned for this release');
+console.log('English dictionary search refinement checks passed.');
