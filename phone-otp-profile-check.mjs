@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const sql=fs.readFileSync('backend/migrations/phone-otp-profiles-v1.sql','utf8');
+const schema=fs.readFileSync('backend/schema.sql','utf8');
+const auth=fs.readFileSync('auth.js','utf8');
+assert.ok(sql.includes('add column if not exists username text'));
+assert.ok(sql.includes('add column if not exists phone text'));
+assert.ok(sql.includes('profiles_username_lower_uidx'));
+assert.ok(sql.includes('new.phone'));
+assert.ok(sql.includes('requested_username !~'));
+assert.ok(schema.includes('username text') && schema.includes('phone text'));
+assert.ok(auth.includes("signInWithOtp({phone"));
+assert.ok(auth.includes("verifyOtp({phone,token,type:'sms'}"));
+console.log('Phone OTP profile schema checks passed.');
