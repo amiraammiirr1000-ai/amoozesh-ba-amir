@@ -59,7 +59,8 @@ function playLocal(e){
  const name=String(file.name||'video').toLowerCase(),type=String(file.type||'').toLowerCase();
  const extensionOK=/\.(mp4|m4v|mov|webm|ogg)$/i.test(name),mimeOK=type.startsWith('video/');
  if(!mimeOK&&!extensionOK){$('abaVideoMsg').textContent='این فایل ویدئویی شناخته نشد. یک فایل MP4، MOV، WebM یا OGG انتخاب کن.';if(input)input.value='';return;}
- if(!file.size){$('abaVideoMsg').textContent='فایل انتخاب‌شده خالی یا غیرقابل‌خواندن است؛ فایل دیگری را امتحان کن.';if(input)input.value='';return;}\n if(file.size>MAX_LOCAL_VIDEO_BYTES){$('abaVideoMsg').textContent='حجم فایل بیشتر از ۱۸۰ مگابایت است؛ برای جلوگیری از بسته‌شدن برنامه در گوشی، نسخه کم‌حجم‌تر انتخاب کن.';if(input)input.value='';return;}
+ if(!file.size){$('abaVideoMsg').textContent='فایل انتخاب‌شده خالی یا غیرقابل‌خواندن است؛ فایل دیگری را امتحان کن.';if(input)input.value='';return;}
+ if(file.size>MAX_LOCAL_VIDEO_BYTES){$('abaVideoMsg').textContent='حجم فایل بیشتر از ۱۸۰ مگابایت است؛ برای جلوگیری از بسته‌شدن برنامه در گوشی، نسخه کم‌حجم‌تر انتخاب کن.';if(input)input.value='';return;}
  const box=$('abaVideoPlayer');if(!box){if(input)input.value='';return;}
  try{
   if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
