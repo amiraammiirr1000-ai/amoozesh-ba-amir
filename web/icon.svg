@@ -1,9 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-<title id="title">نشان آموزش با امیر</title><desc id="desc">کتاب گشوده با ستاره‌ای طلایی، نماد یادگیری و کشف</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102f4b"/><stop offset="1" stop-color="#5145a8"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe59a"/><stop offset="1" stop-color="#f2b83f"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">نشان دانارستان</title><desc id="d">کتاب گشوده، درخت دانش، ستاره و کلاه فارغ‌التحصیلی</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#092b49"/><stop offset=".55" stop-color="#145c78"/><stop offset="1" stop-color="#283d83"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".55" stop-color="#ffc84b"/><stop offset="1" stop-color="#e99a20"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5f36c"/><stop offset="1" stop-color="#2ab783"/></linearGradient>
+ <filter id="sh"><feGaussianBlur stdDeviation="2.4"/></filter>
+</defs>
 <rect width="128" height="128" rx="29" fill="url(#bg)"/>
-<circle cx="98" cy="27" r="18" fill="#ffffff" opacity=".08"/><path d="M64 37c-13-9-27-10-42-5v57c16-5 30-4 42 6 12-10 26-11 42-6V32c-15-5-29-4-42 5Z" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".9" stroke-width="4" stroke-linejoin="round"/>
-<path d="M64 38v56M28 43c11-2 22 0 30 5M28 57c11-2 22 0 30 5M100 43c-11-2-22 0-30 5M100 57c-11-2-22 0-30 5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
-<path d="m88 17 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1 4-9Z" fill="url(#gold)"/>
-<path d="M64 77c-8-7-18-9-29-7v10c12-2 21 1 29 9 8-8 17-11 29-9V70c-11-2-21 0-29 7Z" fill="url(#gold)" opacity=".95"/>
+<circle cx="102" cy="27" r="20" fill="#fff" opacity=".055"/>
+<path d="M64 42 13 27 64 10l51 17-51 15Z" fill="url(#gold)" stroke="#fff1bc" stroke-width="1.5"/>
+<path d="M102 32v18" stroke="#ffd76a" stroke-width="3" stroke-linecap="round"/><path d="M102 49c-6 4-6 12 0 15 6-3 6-11 0-15Z" fill="url(#gold)"/>
+<path d="M64 52c-15-10-31-10-47-5v50c18-5 33-3 47 8 14-11 29-13 47-8V47c-16-5-32-5-47 5Z" fill="#fff" fill-opacity=".12" stroke="#f8fbff" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M64 54v50" stroke="#f8fbff" stroke-width="2.5" opacity=".8"/>
+<path d="M64 86c-9-8-18-10-29-8-1-11 5-21 16-23 6 6 10 14 13 23 3-9 7-17 13-23 11 2 17 12 16 23-11-2-20 0-29 8Z" fill="url(#leaf)"/>
+<path d="M64 88v13" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+<path d="m64 27 3.5 7.5 8.2 1.1-6 5.7 1.5 8-7.2-4-7.2 4 1.5-8-6-5.7 8.2-1.1Z" fill="url(#gold)" stroke="#fff1bc" stroke-width="1"/>
+<path d="M21 112c15-7 29-6 43 2 14-8 28-9 43-2" fill="none" stroke="#ffd56a" stroke-width="3" stroke-linecap="round"/>
 </svg>
