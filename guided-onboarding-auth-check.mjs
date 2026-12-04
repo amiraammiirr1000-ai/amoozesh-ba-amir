@@ -7,5 +7,5 @@ assert.ok(tour.includes('abaAccountGate')&&tour.includes('abaGateSms'),'First la
 assert.ok(tour.includes('amir:user-changed'),'Successful sign-in must start the guided tour');
 assert.ok(auth.includes(':scope > label,:scope > input'),'Switching to SMS mode must not hide OTP form fields');
 assert.ok(html.includes('guided-onboarding-v1.js'),'Tour script must load');
-assert.ok(sw.includes('guided-onboarding-v1.js')&&sw.includes('amoozesh-ba-amir-v114'),'Tour script must be cached in v113');
+assert.ok(sw.includes('guided-onboarding-v1.js')&&/const CACHE\s*=\s*['\"]danarestan-v\d+['\"]/.test(sw),'Tour script must be cached in the current versioned service worker');
 console.log('Guided onboarding and phone OTP UI checks passed.');
