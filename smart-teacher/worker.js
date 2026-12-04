@@ -133,7 +133,7 @@ async function supabaseClassRequest(env, authorization, path, method="GET", body
 async function classroomCreate(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
-  if(ctx.profile.role!=="teacher" || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم تأییدشده می‌تواند کلاس بسازد."},403,origin);
+  if(!["teacher","admin"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس بسازد."},403,origin);
   if(!realtimeKitReady(env)) return classroomJson({error:"زیرساخت کلاس زنده هنوز پیکربندی نشده است."},503,origin);
   let body; try{body=await request.json();}catch{return classroomJson({error:"اطلاعات کلاس معتبر نیست."},400,origin);}
   const title=String(body.title||"").trim().slice(0,100);
@@ -171,7 +171,7 @@ async function classroomJoin(request, env) {
   const rows=await get.json().catch(()=>[]);
   const cls=rows?.[0];
   if(!get.ok || !cls) return classroomJson({error:"کلاس پیدا نشد یا اجازه دسترسی نداری."},404,origin);
-  const isTeacher=ctx.profile.role==="teacher" && cls.teacher_id===ctx.user.id && ctx.profile.approval_status==="approved";
+  const isTeacher=["teacher","admin"].includes(ctx.profile.role) && cls.teacher_id===ctx.user.id && ctx.profile.approval_status==="approved";
   const isStudent=ctx.profile.role==="student" && ctx.profile.approval_status==="approved";
   if(!isTeacher && !isStudent) return classroomJson({error:"نقش حساب اجازه ورود به این کلاس را ندارد."},403,origin);
   if(!cls.live_enabled) return classroomJson({error:"این کلاس غیرفعال است."},403,origin);
@@ -183,15 +183,13 @@ async function classroomJoin(request, env) {
   }
   try {
     let meetingId=cls.realtimekit_meeting_id;
+    const shouldMarkLive=isTeacher && cls.live_status!=="live";
     if(isTeacher && cls.live_status==="ended") {
       const fresh=await realtimeKitRequest(env,"/meetings","POST",{title:"دانارستان | "+cls.title});
       meetingId=fresh?.id;
       if(!meetingId) throw new Error("Missing meeting id");
-      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{realtimekit_meeting_id:meetingId,live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
+      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{realtimekit_meeting_id:meetingId,live_status:"ready",live_started_at:null,live_ended_at:null},"return=minimal");
       if(!save.ok) throw new Error("Could not save restarted meeting");
-    } else if(isTeacher && cls.live_status!=="live") {
-      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
-      if(!save.ok) throw new Error("Could not set class live");
     }
     if(!meetingId) throw new Error("Meeting has not been configured");
     const preset= isTeacher ? (env.CF_REALTIME_HOST_PRESET||"webinar-host") : (env.CF_REALTIME_STUDENT_PRESET||"webinar-participant");
@@ -202,6 +200,10 @@ async function classroomJoin(request, env) {
       token:{not_before:new Date(Date.now()-60000).toISOString(),expires_on:new Date(Date.now()+12*60*60*1000).toISOString()}
     });
     if(!participant?.token) throw new Error("RealtimeKit did not return participant token");
+    if(shouldMarkLive) {
+      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
+      if(!save.ok) throw new Error("Could not mark class as live");
+    }
     return classroomJson({ok:true,authToken:participant.token,meetingId,title:cls.title,participantRole:isTeacher?"host":"student"},200,origin);
   } catch(error) {
     console.error("[Classroom] join failed",error?.message||error);
@@ -212,7 +214,7 @@ function userName(user) { return String(user?.user_metadata?.display_name || use
 async function classroomEnd(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
-  if(ctx.profile.role!=="teacher" || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم تأییدشده می‌تواند کلاس را پایان دهد."},403,origin);
+  if(!["teacher","admin"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس را پایان دهد."},403,origin);
   let body;try{body=await request.json();}catch{return classroomJson({error:"درخواست معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
@@ -312,7 +314,9 @@ export default {
         accessProtected: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
         service: "amoozesh-ba-amir-smart-teacher",
         provider: "Cloudflare Workers AI",
-        model: "@cf/openai/gpt-oss-120b"
+        model: "@cf/openai/gpt-oss-120b",
+        classroomConfigured: realtimeKitReady(env),
+        smsHookConfigured: Boolean(env.SMSIR_API_KEY && env.SMSIR_TEMPLATE_ID && env.SUPABASE_SMS_HOOK_SECRET)
       }, 200, origin);
     }
     if (url.pathname !== "/api/tutor" || request.method !== "POST") {
