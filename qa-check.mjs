@@ -74,12 +74,12 @@ assert.equal(html, webHtml, 'root and web index.html must be synchronized');
 assert.equal(sw, webSw, 'root and web service worker must be synchronized');
 assert.ok(sw.includes('primary-grades-v1.js') && sw.includes('math-game-engine-v2.js'), 'interactive math modules must be included in offline cache');
 assert.match(sw, /const CACHE = 'danarestan-v\d+'/, 'PWA cache version must be declared');
-assert.ok(Number(sw.match(/danarestan-v(\d+)/)?.[1]) >= 116, 'PWA cache version must include the latest app fixes');
+assert.ok(Number(sw.match(/danarestan-v(\d+)/)?.[1]) >= 117, 'PWA cache version must include the latest app fixes');
 assert.equal(manifestText, webManifestText, 'root and web manifests must be synchronized');
 assert.equal(cap.webDir, 'web', 'Capacitor must package the synchronized web directory');
 assert.equal(manifest.lang, 'fa-IR');
 assert.equal(manifest.dir, 'rtl');
-assert.equal(pkg.version, '3.2.2', 'package version must match the 3.2.2 release candidate');
+assert.equal(pkg.version, '3.2.3', 'package version must match the 3.2.3 release candidate');
 
 for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js','study-hero.svg','primary-grade-extension-v1.js','primary-resource-center-v1.js','assets/illustrations/math-lab-premium.svg']) {
   await access(resolve(root,'web',f), constants.R_OK);
