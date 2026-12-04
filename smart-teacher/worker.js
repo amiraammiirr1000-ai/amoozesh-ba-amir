@@ -22,6 +22,60 @@ function json(data, status, origin) {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(origin) }
   });
 }
+
+async function sendSmsFromSupabase(request, env) {
+  const secret = env.SUPABASE_SMS_HOOK_SECRET || "";
+  if (!secret.startsWith("v1,whsec_") || !env.SMSIR_API_KEY) {
+    return new Response("SMS hook configuration missing", { status: 503 });
+  }
+  const raw = await request.text();
+  const id = request.headers.get("webhook-id") || "";
+  const ts = request.headers.get("webhook-timestamp") || "";
+  const sig = request.headers.get("webhook-signature") || "";
+  const stamp = Number(ts);
+  if (!id || !ts || !sig || !Number.isFinite(stamp) || Math.abs(Date.now()/1000-stamp)>300) {
+    return new Response("Invalid webhook headers", { status: 401 });
+  }
+  let keyBytes;
+  try {
+    const binary = atob(secret.slice(9));
+    keyBytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  } catch { return new Response("Invalid hook secret", { status: 500 }); }
+  const key = await crypto.subtle.importKey("raw", keyBytes, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  const signed = new TextEncoder().encode(id + "." + ts + "." + raw);
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, signed));
+  let binary = "";
+  for (const b of digest) binary += String.fromCharCode(b);
+  const expected = btoa(binary);
+  const verified = sig.split(" ").some(s => {
+    const p=s.split(",");
+    return p.length===2 && p[0]==="v1" && p[1]===expected;
+  });
+  if (!verified) return new Response("Invalid webhook signature", {status:401});
+  let event;
+  try { event=JSON.parse(raw); } catch { return new Response("Invalid JSON", {status:400}); }
+  let mobile=String(event?.user?.phone||"").replace(/\\D/g,"");
+  if (mobile.startsWith("0098")) mobile=mobile.slice(4);
+  else if (mobile.startsWith("98")) mobile=mobile.slice(2);
+  if (mobile.startsWith("0")) mobile=mobile.slice(1);
+  const otp=String(event?.sms?.otp||"");
+  if (!/^9\\d{9}$/.test(mobile) || !/^\\d{4,10}$/.test(otp)) {
+    return new Response("Invalid phone or OTP", {status:400});
+  }
+  const templateId=Number(env.SMSIR_TEMPLATE_ID||"665371");
+  const sms=await fetch("https://api.sms.ir/v1/send/verify", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json","X-API-KEY":env.SMSIR_API_KEY},
+    body:JSON.stringify({mobile,templateId,parameters:[{name:"Otp",value:otp}]})
+  });
+  const result=await sms.json().catch(()=>null);
+  if (!sms.ok || !result || Number(result.status)!==1) {
+    console.error("[SMS.ir] send failed", sms.status, result?.message || "provider error");
+    return new Response("SMS provider send failed", {status:502});
+  }
+  return new Response("",{status:200});
+}
+
 const INSTRUCTIONS = `تو «معلم هوشمند آموزش با امیر» هستی؛ یک معلم خصوصی دقیق، خوش‌بیان، صبور و باتجربه برای دانش‌آموزان ایرانی، به‌ویژه پایه‌های اول تا ششم. هدف تو یادگیری واقعی است، نه تولید متن طولانی.
 
 اصل صفر ــ تشخیص سطح و شخصی‌سازی آموزش:
@@ -91,6 +145,9 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
     const url = new URL(request.url);
+    if (url.pathname === "/api/supabase-sms-hook" && request.method === "POST") {
+      return sendSmsFromSupabase(request, env);
+    }
     if (url.pathname === "/health" && request.method === "GET") {
       return json({
         ok: true,
