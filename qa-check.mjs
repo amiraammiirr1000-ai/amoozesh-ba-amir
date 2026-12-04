@@ -79,7 +79,7 @@ assert.equal(manifestText, webManifestText, 'root and web manifests must be sync
 assert.equal(cap.webDir, 'web', 'Capacitor must package the synchronized web directory');
 assert.equal(manifest.lang, 'fa-IR');
 assert.equal(manifest.dir, 'rtl');
-assert.equal(pkg.version, '3.2.1', 'package version must match the 3.2.1 release candidate');
+assert.equal(pkg.version, '3.2.2', 'package version must match the 3.2.2 release candidate');
 
 for (const f of ['index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js','study-hero.svg','primary-grade-extension-v1.js','primary-resource-center-v1.js','assets/illustrations/math-lab-premium.svg']) {
   await access(resolve(root,'web',f), constants.R_OK);
