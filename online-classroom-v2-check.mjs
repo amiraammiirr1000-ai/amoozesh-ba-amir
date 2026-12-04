@@ -8,8 +8,11 @@ const migration=fs.readFileSync('backend/migrations/007_native_live_classroom.sq
 for(const route of ['/api/classroom/create','/api/classroom/join','/api/classroom/end']) assert.ok(worker.includes(route),'Missing secure classroom route '+route);
 for(const feature of ['rtk-meeting','join_class_by_code','data-enter','data-end']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
 for(const preset of ['webinar-host','webinar-participant']) assert.ok(worker.includes(preset),'Missing protected RealtimeKit preset '+preset);
+assert.ok(worker.includes('classroomConfigured: realtimeKitReady(env)'),'Health endpoint must report classroom configuration');
+assert.ok(worker.includes('includes(ctx.profile.role)'),'Admin and teacher role authorization must be supported');
+assert.ok(ui.includes('abaClassroomRefresh'),'Class list must have a refresh control');
 assert.ok(html.includes('online-classroom-v2.js'),'Native classroom module must load');
-assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v116'"),'Native classroom must be cached in v116');
+assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v117'"),'Native classroom must be cached in v116');
 for(const field of ['realtimekit_meeting_id','live_status','live_enabled','live_started_at','live_ended_at']) assert.ok(migration.includes(field),'Missing database field '+field);
 assert.ok(!ui.includes('meet.google.com')&&!ui.includes('zoom.us'),'Native classroom must not depend on external meeting links');
 console.log('Native classroom integration checks passed.');
