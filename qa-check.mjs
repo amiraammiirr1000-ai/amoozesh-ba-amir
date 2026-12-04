@@ -201,7 +201,7 @@ assert.ok(html.includes('online-classroom-v2.js'), 'online classroom module miss
 assert.ok(sw.includes('online-classroom-v2.js'), 'online classroom module missing from offline cache');
 assert.match(classroomModule, /join_class_by_code/);
 assert.match(classroomModule, /rtk-meeting/);
-assert.match(classroomModule, /api\\/classroom\\/join/);
+assert.ok(classroomModule.includes('/api/classroom/join'));
 assert.equal(classroomModule, await read('web/online-classroom-v2.js'), 'root and web live classroom modules must be synchronized');
 const videoModule = await read('video-library-v1.js');
 assert.ok(videoModule.includes('function parseUrl('));
