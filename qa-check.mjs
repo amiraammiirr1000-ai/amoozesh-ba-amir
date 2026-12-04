@@ -248,7 +248,7 @@ assert.match(gameModule, /function coordinateGrid\(/, 'coordinate game must rend
 assert.match(gameModule, /شبکهٔ زیر مشخص شده/, 'coordinate game must ask students to identify the plotted point');
 assert.match(gameModule, /state\.points=\(Number\(state\.points\)\|\|0\)\+10/, 'correct game answers must add saved learning points');
 
-assert.match(sw, /const CACHE = 'amoozesh-ba-amir-v\d+'/);
+assert.match(sw, /const CACHE = 'danarestan-v\d+'/);
 const englishModule = await read('english-studio-v3.js');
 assert.match(englishModule, /window\.openEnglishUnit/);
 assert.match(englishModule, /window\.checkEnglishUnit/);
@@ -268,7 +268,7 @@ assert.match(englishModule, /eng-level-extension/);
 
 
 
-assert.match(sw, /const CACHE = 'amoozesh-ba-amir-v\d+'/);
+assert.match(sw, /const CACHE = 'danarestan-v\d+'/);
 assert.match(html, /id="classSessionList"/);
 assert.match(html, /function saveClassSession\(/);
 assert.match(html, /id="studentSearch"/);
