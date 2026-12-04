@@ -54,12 +54,12 @@ async function sendSmsFromSupabase(request, env) {
   if (!verified) return new Response("Invalid webhook signature", {status:401});
   let event;
   try { event=JSON.parse(raw); } catch { return new Response("Invalid JSON", {status:400}); }
-  let mobile=String(event?.user?.phone||"").replace(/\\D/g,"");
+  let mobile=String(event?.user?.phone||"").replace(/\D/g,"");
   if (mobile.startsWith("0098")) mobile=mobile.slice(4);
   else if (mobile.startsWith("98")) mobile=mobile.slice(2);
   if (mobile.startsWith("0")) mobile=mobile.slice(1);
   const otp=String(event?.sms?.otp||"");
-  if (!/^9\\d{9}$/.test(mobile) || !/^\\d{4,10}$/.test(otp)) {
+  if (!/^9\d{9}$/.test(mobile) || !/^\d{4,10}$/.test(otp)) {
     return new Response("Invalid phone or OTP", {status:400});
   }
   const templateId=Number(env.SMSIR_TEMPLATE_ID||"665371");
