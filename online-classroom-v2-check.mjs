@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const ui=fs.readFileSync('online-classroom-v2.js','utf8');
+const worker=fs.readFileSync('smart-teacher/worker.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+const migration=fs.readFileSync('backend/migrations/007_native_live_classroom.sql','utf8');
+for(const route of ['/api/classroom/create','/api/classroom/join','/api/classroom/end']) assert.ok(worker.includes(route),'Missing secure classroom route '+route);
+for(const feature of ['rtk-meeting','webinar-host','webinar-participant','join_class_by_code','data-enter','data-end']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
+assert.ok(html.includes('online-classroom-v2.js'),'Native classroom module must load');
+assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v116'"),'Native classroom must be cached in v116');
+for(const field of ['realtimekit_meeting_id','live_status','live_enabled','live_started_at','live_ended_at']) assert.ok(migration.includes(field),'Missing database field '+field);
+assert.ok(!ui.includes('meet.google.com')&&!ui.includes('zoom.us'),'Native classroom must not depend on external meeting links');
+console.log('Native classroom integration checks passed.');
