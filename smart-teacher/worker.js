@@ -130,6 +130,25 @@ async function supabaseClassRequest(env, authorization, path, method="GET", body
     ...(body ? {body:JSON.stringify(body)} : {})
   });
 }
+async function consumeClassEntitlement(env, authorization, feature) {
+  const response = await fetch(env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/consume_subscription_entitlement", {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: authorization,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ p_feature: feature })
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+    console.error("[Classroom] entitlement check failed", response.status);
+    throw new Error("بررسی سهمیه اشتراک انجام نشد؛ لطفاً دوباره تلاش کن.");
+  }
+  return result === true;
+}
+
 async function classroomCreate(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
@@ -139,6 +158,10 @@ async function classroomCreate(request, env) {
   const grade=String(body.grade||"").trim().slice(0,30);
   const subject=String(body.subject||"").trim().slice(0,60);
   if(!title) return classroomJson({error:"عنوان کلاس را وارد کن."},400,origin);
+  let classSlot;
+  try { classSlot = await consumeClassEntitlement(env, ctx.authorization, "teacher_classes"); }
+  catch (error) { return classroomJson({error:error.message},502,origin); }
+  if (!classSlot) return classroomJson({error:"سهمیه ساخت کلاس در طرح فعلی تمام شده است. برای ساخت کلاس بیشتر، اشتراک خود را ارتقا بده."},402,origin);
   const startsAt=body.startsAt ? new Date(body.startsAt) : null;
   if(startsAt && Number.isNaN(startsAt.getTime())) return classroomJson({error:"زمان شروع کلاس معتبر نیست."},400,origin);
   const insert=await supabaseClassRequest(env,ctx.authorization,"classes","POST",{
@@ -174,6 +197,10 @@ async function classroomJoin(request, env) {
     if(cls.live_status!=="live") return classroomJson({error:"هنوز معلم کلاس را شروع نکرده است."},409,origin);
   }
   if(isTeacher && cls.live_status!=="live") {
+    let sessionSlot;
+    try { sessionSlot = await consumeClassEntitlement(env, ctx.authorization, "online_sessions_monthly"); }
+    catch (error) { return classroomJson({error:error.message},502,origin); }
+    if (!sessionSlot) return classroomJson({error:"سهمیه برگزاری کلاس آنلاین در طرح فعلی تمام شده است. برای ادامه، اشتراک خود را ارتقا بده."},402,origin);
     const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
     if(!save.ok) return classroomJson({error:"ثبت شروع کلاس در پایگاه داده انجام نشد."},502,origin);
   }

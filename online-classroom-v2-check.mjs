@@ -9,6 +9,8 @@ for(const route of ['/api/classroom/create','/api/classroom/join','/api/classroo
 for(const feature of ['JitsiMeetExternalAPI','meet.jit.si','join_class_by_code','data-enter','data-end']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
 assert.ok(worker.includes('provider:"jitsi"'),'Worker must issue Jitsi classroom sessions');
 assert.ok(worker.includes('class_members?class_id='),'Student membership must be checked before joining');
+assert.ok(worker.includes('consumeClassEntitlement(env, ctx.authorization, "teacher_classes")'),'Class creation must enforce server-side subscription quota');
+assert.ok(worker.includes('consumeClassEntitlement(env, ctx.authorization, "online_sessions_monthly")'),'Starting a live class must enforce server-side monthly quota');
 assert.ok(worker.includes('classroomConfigured: true')&&worker.includes('classroomProvider'),'Health endpoint must report the active Jitsi fallback');
 assert.ok(worker.includes('includes(ctx.profile.role)'),'Admin and teacher role authorization must be supported');
 assert.ok(ui.includes('abaClassroomRefresh'),'Class list must have a refresh control');
