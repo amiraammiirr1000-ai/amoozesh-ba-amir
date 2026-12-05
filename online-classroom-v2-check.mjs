@@ -12,7 +12,7 @@ assert.ok(worker.includes('classroomConfigured: realtimeKitReady(env)'),'Health 
 assert.ok(worker.includes('includes(ctx.profile.role)'),'Admin and teacher role authorization must be supported');
 assert.ok(ui.includes('abaClassroomRefresh'),'Class list must have a refresh control');
 assert.ok(html.includes('online-classroom-v2.js'),'Native classroom module must load');
-assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v117'"),'Native classroom must be cached in v116');
+assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v118'"),'Native classroom must be cached in the current release cache');
 for(const field of ['realtimekit_meeting_id','live_status','live_enabled','live_started_at','live_ended_at']) assert.ok(migration.includes(field),'Missing database field '+field);
 assert.ok(!ui.includes('meet.google.com')&&!ui.includes('zoom.us'),'Native classroom must not depend on external meeting links');
 console.log('Native classroom integration checks passed.');
