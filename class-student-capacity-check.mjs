@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('backend/migrations/010_class_student_capacity.sql','utf8');
+const previous=fs.readFileSync('backend/multiuser-v2.sql','utf8');
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+assert.ok(migration.includes('create or replace function public.join_class_by_code(p_code text)'),'join RPC must be replaced');
+assert.ok(migration.includes('for update'),'class row must be locked to prevent concurrent over-enrollment');
+assert.ok(migration.includes("sp.limits")&&migration.includes("'class_students'"),'capacity must come from the teacher active plan');
+assert.ok(migration.includes("code = 'free'"),'free plan fallback must be applied');
+assert.ok(migration.includes('v_count >= v_limit'),'capacity must be checked before enrollment');
+assert.ok(migration.includes("v_teacher_role = 'admin'"),'central admin-created classes must not be restricted');
+assert.ok(migration.includes('return v_class_id'),'successful and repeated joins must return class id');
+assert.ok(previous.includes('create or replace function public.join_class_by_code(p_code text)'),'migration must extend the existing enrollment RPC');
+assert.ok(pkg.scripts.qa.includes('class-student-capacity-check.mjs'),'QA suite must include class capacity regression checks');
+console.log('Class student capacity subscription checks passed.');
