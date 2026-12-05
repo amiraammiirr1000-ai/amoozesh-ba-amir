@@ -370,3 +370,5 @@ assert.match(html, /amirSupportFeedbackV1:user:/, 'account-scoped support drafts
 
 // Global subscription checks
 const subscriptionModule=await read('subscriptions-v1.js');const subscriptionSql=await read('backend/migrations/008_global_subscriptions.sql');assert.equal(subscriptionModule,await read('web/subscriptions-v1.js'));assert.equal(await read('subscriptions-v1.css'),await read('web/subscriptions-v1.css'));assert.ok(html.includes('subscriptions-v1.js')&&webHtml.includes('subscriptions-v1.js'));assert.ok(sw.includes('subscriptions-v1.js')&&sw.includes('subscriptions-v1.css'));assert.ok(subscriptionSql.includes('get_my_subscription_status')&&subscriptionSql.includes('consume_subscription_entitlement')&&subscriptionSql.includes('admin_review_subscription_request'));assert.match(subscriptionModule,/window\.DanarestanSubscriptions/);
+
+const subscriptionSyntax=spawnSync(process.execPath,['--check','-'],{input:subscriptionModule,encoding:'utf8'});assert.equal(subscriptionSyntax.status,0,'subscription module syntax failed: '+subscriptionSyntax.stderr);
