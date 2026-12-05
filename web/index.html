@@ -836,7 +836,9 @@ worksheetBanks.mixed.push(
  ['کوچک‌ترین عدد چهاررقمی بر ۵ که بر ۳ هم بخش‌پذیر است، یک نمونه بنویس.','۱۰۲۰؛ یکان ۰ و مجموع رقم‌ها ۳ است.','hard']
 );
 
-function generateWorksheet(){
+async function generateWorksheet(){
+ const consume=window.DanarestanSubscriptions?.consume;
+ if(consume && !(await consume('worksheet_exports_monthly'))) return;
  const topic=document.getElementById('wsTopic').value,level=document.getElementById('wsLevel').value,count=Number(document.getElementById('wsCount').value);
  let bank=[...(worksheetBanks[topic]||worksheetBanks.mixed)];
  // سطح انتخابی اولویت دارد؛ اگر بانک یک سطح کوچک باشد، سؤال‌های سطح‌های دیگر هم برای پرشدن کاربرگ استفاده می‌شوند.
@@ -861,7 +863,7 @@ function updateWorksheetPrintKey(){
 }
 
 function toggleWorksheetAnswers(){const el=document.getElementById('wsAnswers');el.classList.toggle('hidden');}
-function printWorksheet(){if(!currentWorksheet.length)generateWorksheet();window.print();}
+async function printWorksheet(){if(!currentWorksheet.length)await generateWorksheet();if(!currentWorksheet.length)return;window.print();}
 // وایت‌برد: پشتیبانی از لمس، ماوس، بازگشت و خروجی PNG
 let wbCtx=null,wbDrawing=false,wbLast=null,wbErase=false,wbUndo=[];
 function initWhiteboard(){const c=document.getElementById('whiteboardCanvas');if(!c||c.dataset.ready)return;const rect=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(rect.width*dpr);c.height=Math.round(360*dpr);wbCtx=c.getContext('2d');wbCtx.scale(dpr,dpr);wbCtx.lineCap='round';wbCtx.lineJoin='round';wbCtx.strokeStyle='#183b56';wbCtx.lineWidth=4;c.dataset.ready='1';c.addEventListener('pointerdown',wbStart);c.addEventListener('pointermove',wbMove);['pointerup','pointercancel','pointerleave'].forEach(ev=>c.addEventListener(ev,wbEnd));}
