@@ -6,8 +6,8 @@ const web = fs.readFileSync(new URL('./web/subscriptions-v1.js', import.meta.url
 new vm.Script(root, { filename: 'subscriptions-v1.js' });
 new vm.Script(web, { filename: 'web/subscriptions-v1.js' });
 assert.equal(root, web, 'root and web subscription modules must stay synchronized');
-assert.match(root, /function usagePeriod\\(k,now=new Date\\(\\)\\)/, 'period helper is missing');
-assert.match(root, /select\\('feature_key,used,period_key'\\)/, 'usage query must include period_key');
-assert.match(root, /r\\.period_key===usagePeriod\\(r\\.feature_key\\)/, 'old usage periods must not affect current counters');
-assert.match(root, /danarestan_free_usage:/, 'guest usage counter must be restored in the UI');
+assert.ok(root.includes('function usagePeriod(k,now=new Date())'), 'period helper is missing');
+assert.ok(root.includes("select('feature_key,used,period_key')"), 'usage query must include period_key');
+assert.ok(root.includes('r.period_key===usagePeriod(r.feature_key)'), 'old usage periods must not affect current counters');
+assert.ok(root.includes('danarestan_free_usage:'), 'guest usage counter must be restored in the UI');
 console.log('Subscription usage readiness checks passed.');
