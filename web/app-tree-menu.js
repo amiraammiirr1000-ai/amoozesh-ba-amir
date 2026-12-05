@@ -59,6 +59,7 @@ panel.innerHTML=`
 <button class="aba-tree-item" data-view="onlineClassroom">کلاس‌های من و ورود آنلاین</button>
 <button class="aba-tree-item" data-view="teacher">برنامه‌ریزی و مدیریت کلاس</button>
 <button class="aba-tree-item" data-view="groupBoard">تابلوی پیشرفت گروهی A3</button>
+<button class="aba-tree-item" data-view="subscriptions">💎 اشتراک و امکانات دانارستان</button>
 <button class="aba-tree-item" data-view="profile">👤 حساب کاربری و اعلان‌ها</button>
 <button class="aba-tree-item" data-view="about">درباره برنامه</button>
 </div></details>
