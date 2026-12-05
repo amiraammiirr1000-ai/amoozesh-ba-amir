@@ -134,7 +134,6 @@ async function classroomCreate(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
   if(!["teacher","admin"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس بسازد."},403,origin);
-  if(!realtimeKitReady(env)) return classroomJson({error:"زیرساخت کلاس زنده هنوز پیکربندی نشده است."},503,origin);
   let body; try{body=await request.json();}catch{return classroomJson({error:"اطلاعات کلاس معتبر نیست."},400,origin);}
   const title=String(body.title||"").trim().slice(0,100);
   const grade=String(body.grade||"").trim().slice(0,30);
@@ -148,26 +147,19 @@ async function classroomCreate(request, env) {
   const created=await insert.json().catch(()=>[]);
   if(!insert.ok || !created?.[0]) return classroomJson({error:"ذخیره کلاس در پایگاه داده انجام نشد."},502,origin);
   const row=created[0];
-  try {
-    const meeting=await realtimeKitRequest(env,"/meetings","POST",{title:"دانارستان | "+title});
-    if(!meeting?.id) throw new Error("RealtimeKit did not return meeting id");
-    const updated=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(row.id),"PATCH",{realtimekit_meeting_id:meeting.id},"return=minimal");
-    if(!updated.ok) throw new Error("Could not save live meeting id");
-    return classroomJson({ok:true,classId:row.id,title,grade,subject,inviteCode:row.invite_code||null,liveStatus:"ready"},201,origin);
-  } catch(error) {
-    await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(row.id),"DELETE");
-    console.error("[Classroom] create failed",error?.message||error);
-    return classroomJson({error:"ساخت اتاق زنده انجام نشد. تنظیمات RealtimeKit را بررسی کن."},502,origin);
-  }
+  return classroomJson({
+    ok:true,classId:row.id,title,grade,subject,inviteCode:row.invite_code||null,
+    liveStatus:"ready",provider:"jitsi",domain:"meet.jit.si",
+    roomName:"danarestan-"+String(row.id).toLowerCase()
+  },201,origin);
 }
 async function classroomJoin(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
-  if(!realtimeKitReady(env)) return classroomJson({error:"زیرساخت کلاس زنده هنوز پیکربندی نشده است."},503,origin);
   let body; try{body=await request.json();}catch{return classroomJson({error:"درخواست ورود معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
-  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,title,teacher_id,realtimekit_meeting_id,live_status,live_enabled");
+  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,title,teacher_id,live_status,live_enabled");
   const rows=await get.json().catch(()=>[]);
   const cls=rows?.[0];
   if(!get.ok || !cls) return classroomJson({error:"کلاس پیدا نشد یا اجازه دسترسی نداری."},404,origin);
@@ -181,34 +173,15 @@ async function classroomJoin(request, env) {
     if(!membership.ok || !members?.length) return classroomJson({error:"ابتدا با کد دعوت عضو این کلاس شو."},403,origin);
     if(cls.live_status!=="live") return classroomJson({error:"هنوز معلم کلاس را شروع نکرده است."},409,origin);
   }
-  try {
-    let meetingId=cls.realtimekit_meeting_id;
-    const shouldMarkLive=isTeacher && cls.live_status!=="live";
-    if(isTeacher && cls.live_status==="ended") {
-      const fresh=await realtimeKitRequest(env,"/meetings","POST",{title:"دانارستان | "+cls.title});
-      meetingId=fresh?.id;
-      if(!meetingId) throw new Error("Missing meeting id");
-      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{realtimekit_meeting_id:meetingId,live_status:"ready",live_started_at:null,live_ended_at:null},"return=minimal");
-      if(!save.ok) throw new Error("Could not save restarted meeting");
-    }
-    if(!meetingId) throw new Error("Meeting has not been configured");
-    const preset= isTeacher ? (env.CF_REALTIME_HOST_PRESET||"webinar-host") : (env.CF_REALTIME_STUDENT_PRESET||"webinar-participant");
-    const participant=await realtimeKitRequest(env,"/meetings/"+encodeURIComponent(meetingId)+"/participants","POST",{
-      name:String(ctx.profile.display_name||userName(ctx.user)).slice(0,80),
-      preset_name:preset,
-      custom_participant_id:ctx.user.id,
-      token:{not_before:new Date(Date.now()-60000).toISOString(),expires_on:new Date(Date.now()+12*60*60*1000).toISOString()}
-    });
-    if(!participant?.token) throw new Error("RealtimeKit did not return participant token");
-    if(shouldMarkLive) {
-      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
-      if(!save.ok) throw new Error("Could not mark class as live");
-    }
-    return classroomJson({ok:true,authToken:participant.token,meetingId,title:cls.title,participantRole:isTeacher?"host":"student"},200,origin);
-  } catch(error) {
-    console.error("[Classroom] join failed",error?.message||error);
-    return classroomJson({error:"ورود به اتاق زنده انجام نشد. تنظیمات اتاق و دسترسی‌های RealtimeKit را بررسی کن."},502,origin);
+  if(isTeacher && cls.live_status!=="live") {
+    const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
+    if(!save.ok) return classroomJson({error:"ثبت شروع کلاس در پایگاه داده انجام نشد."},502,origin);
   }
+  return classroomJson({
+    ok:true,provider:"jitsi",domain:"meet.jit.si",
+    roomName:"danarestan-"+String(classId).toLowerCase(),
+    title:cls.title,participantRole:isTeacher?"host":"student"
+  },200,origin);
 }
 function userName(user) { return String(user?.user_metadata?.display_name || user?.user_metadata?.full_name || "دانش‌آموز"); }
 async function classroomEnd(request, env) {
@@ -218,20 +191,13 @@ async function classroomEnd(request, env) {
   let body;try{body=await request.json();}catch{return classroomJson({error:"درخواست معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
-  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,teacher_id,realtimekit_meeting_id");
+  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,teacher_id");
   const rows=await get.json().catch(()=>[]),cls=rows?.[0];
   if(!get.ok || !cls || cls.teacher_id!==ctx.user.id) return classroomJson({error:"کلاس پیدا نشد یا اجازه پایان‌دادن نداری."},403,origin);
-  try {
-    if(cls.realtimekit_meeting_id) await realtimeKitRequest(env,"/meetings/"+encodeURIComponent(cls.realtimekit_meeting_id),"PATCH",{status:"INACTIVE"});
-    const update=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"ended",live_ended_at:new Date().toISOString()},"return=minimal");
-    if(!update.ok) throw new Error("Could not update class status");
-    return classroomJson({ok:true},200,origin);
-  } catch(error) {
-    console.error("[Classroom] end failed",error?.message||error);
-    return classroomJson({error:"پایان‌دادن به جلسه انجام نشد."},502,origin);
-  }
+  const update=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"ended",live_ended_at:new Date().toISOString()},"return=minimal");
+  if(!update.ok) return classroomJson({error:"پایان‌دادن به کلاس در پایگاه داده انجام نشد."},502,origin);
+  return classroomJson({ok:true},200,origin);
 }
-
 const INSTRUCTIONS = `تو «معلم هوشمند آموزش با امیر» هستی؛ یک معلم خصوصی دقیق، خوش‌بیان، صبور و باتجربه برای دانش‌آموزان ایرانی، به‌ویژه پایه‌های اول تا ششم. هدف تو یادگیری واقعی است، نه تولید متن طولانی.
 
 اصل صفر ــ تشخیص سطح و شخصی‌سازی آموزش:
@@ -315,7 +281,9 @@ export default {
         service: "amoozesh-ba-amir-smart-teacher",
         provider: "Cloudflare Workers AI",
         model: "@cf/openai/gpt-oss-120b",
-        classroomConfigured: realtimeKitReady(env),
+        classroomConfigured: true,
+        classroomProvider: "Jitsi Meet public test instance",
+        realtimeKitConfigured: realtimeKitReady(env),
         smsHookConfigured: Boolean(env.SMSIR_API_KEY && env.SMSIR_TEMPLATE_ID && env.SUPABASE_SMS_HOOK_SECRET)
       }, 200, origin);
     }
