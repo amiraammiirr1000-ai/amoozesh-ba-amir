@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const ui=fs.readFileSync('subscriptions-v1.js','utf8');
 const webUi=fs.readFileSync('web/subscriptions-v1.js','utf8');
 const migration=fs.readFileSync('backend/migrations/011_role_neutral_feature_subscriptions.sql','utf8');
+const annualMigration=fs.readFileSync('backend/migrations/012_annual_school_year_subscriptions.sql','utf8');
 const worker=fs.readFileSync('smart-teacher/worker.js','utf8');
 const gradeHome=fs.readFileSync('app-home-v3.js','utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
@@ -24,6 +25,9 @@ assert.ok(worker.includes('checkSubscriptionFeature(env, auth, "ai_tutor")'),'AI
 assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "class_management")'),'class creation must be checked on the server');
 assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "online_classroom")'),'live classroom access must be checked for teachers and students');
 assert.ok(ui.includes('یکسان برای معلم و دانش‌آموز'),'UI must show same subscription for every role');
+assert.ok(ui.includes('یک سال تحصیلی (۳۶۵ روز)'),'paid plans must display one school-year term');
+assert.ok(ui.includes('p_days:365')&&!ui.includes("prompt('مدت اعتبار اشتراک به روز؟"),'admin approval must use a fixed annual term without asking for days');
+assert.ok(annualMigration.includes("now() + interval '365 days'") && annualMigration.includes('admin_review_subscription_request'),'database must enforce a fixed 365-day paid subscription term');
 assert.ok(ui.includes("onlineAssessments:'assessments'")&&ui.includes("tutor:'ai_tutor'"),'navigation must gate premium pages by feature');
 assert.ok(pkg.scripts.qa.includes('subscription-architecture-check.mjs'),'full QA must include architecture checks');
 console.log('Unified role-neutral subscription architecture checks passed.');
