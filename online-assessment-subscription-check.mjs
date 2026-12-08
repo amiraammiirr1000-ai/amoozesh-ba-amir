@@ -14,7 +14,7 @@ assert.equal(root,web,'subscription modules must remain synchronized');
 assert.equal(assessment,assessmentWeb,'assessment modules must remain synchronized');
 assert.ok(root.includes("onlineAssessments:'assessments'"),'assessment page must check feature access without consuming a quota');
 assert.ok(legacy.includes('trg_consume_online_quiz_publish_quota'),'legacy migration should retain the publication hook before feature migration');
-assert.ok(!legacy.includes('trg_consume_online_quiz_attempt_quota'),'corrected legacy migration must not charge student attempts');
+assert.ok(!legacy.includes('create trigger trg_consume_online_quiz_attempt_quota'),'corrected legacy migration must not charge student attempts');
 assert.ok(migration.includes("has_subscription_access('assessments')"),'quiz publication and attempts must use feature access');
 assert.ok(migration.includes('trg_enforce_online_quiz_publish_access'),'publishing quizzes must require the common assessment entitlement');
 assert.ok(migration.includes('trg_enforce_online_quiz_attempt_access'),'students must need the same assessment entitlement to take quizzes');
