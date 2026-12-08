@@ -65,7 +65,7 @@ function canAccess(key){return Boolean(s.features?.[featureKey(key)]);}
 function gate(key){
  const name=({ai_tutor:'معلم هوشمند',online_classroom:'کلاس آنلاین',assessments:'آزمون آنلاین',worksheets:'کاربرگ‌ها',learning_content:'محتوای آموزشی',class_management:'مدیریت کلاس'})[featureKey(key)]||'این قابلیت';
  const msg=name+' در سطح اشتراک فعلی در دسترس نیست. برای استفاده، اشتراک حرفه‌ای یا کامل تهیه کن.';
- if(v){v.querySelector('.subscription-gate')?.remove();const el=document.createElement('div');el.className='subscription-gate';el.innerHTML='<b>نیاز به ارتقای اشتراک</b><div>'+esc(msg)+'</div><button id="subOpen" class="btn gold">مشاهده پلن‌ها</button>';v.prepend(el);$('subOpen')?.addEventListener('click',()=>window.showView?.('subscriptions'));}
+ if(v){window.showView?.('subscriptions');v.querySelector('.subscription-gate')?.remove();const el=document.createElement('div');el.className='subscription-gate';el.innerHTML='<b>نیاز به ارتقای اشتراک</b><div>'+esc(msg)+'</div>';v.prepend(el);}
  else alert(msg);
 }
 async function consume(key){
