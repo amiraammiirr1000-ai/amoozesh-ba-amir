@@ -18,6 +18,7 @@ declare
   requested_username text;
   requested_name text;
   requested_email text;
+  requested_phone text;
 begin
   requested_role := coalesce(new.raw_user_meta_data->>'requested_role','student');
   if requested_role not in ('teacher','student') then requested_role := 'student'; end if;
@@ -36,6 +37,7 @@ begin
     nullif(new.phone,''),
     'کاربر'
   );
+  requested_phone := coalesce(new.phone, nullif(btrim(new.raw_user_meta_data->>'phone'),''));
   requested_email := coalesce(
     nullif(lower(btrim(new.raw_user_meta_data->>'email')),''),
     nullif(lower(btrim(new.email)),'')
@@ -47,7 +49,7 @@ begin
     requested_name,
     requested_username,
     requested_email,
-    new.phone,
+    requested_phone,
     requested_role,
     case when requested_role = 'teacher' then 'pending' else 'approved' end
   );
