@@ -33,7 +33,7 @@ function start(){
  }
  window.addEventListener('amir:user-changed',event=>{if(event.detail?.userId)showTour()});
  if(window.AmirAuth?.profile)showTour();
- else setTimeout(showGate,900);
+ else if(document.body.classList.contains('app-entered'))setTimeout(showGate,900);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,250),{once:true});else setTimeout(start,250);
 })();
