@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const root=fs.readFileSync('index.html','utf8');
+const web=fs.readFileSync('web/index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+const webSw=fs.readFileSync('web/sw.js','utf8');
+assert.equal(root,web,'Root and web HTML copies must stay synchronized');
+assert.equal(sw,webSw,'Root and web service workers must stay synchronized');
+for (const phrase of ['دانارستان | آموزش با امیر','خدمات و امکانات دانارستان','کاربرگ و آزمون','آموزش زبان انگلیسی','سیاست حریم خصوصی','ورود و ثبت‌نام در دانارستان']) assert.ok(root.includes(phrase),'Missing public content: '+phrase);
+assert.ok(root.includes('id="publicLanding"'),'Public landing section is missing');
+assert.ok(root.includes('function(){') && root.includes('enterLearningApp'),'App entry handler is missing');
+assert.ok(root.includes('body:not(.app-entered) .app{display:none!important}'),'App should remain behind the public landing until entry');
+assert.ok(sw.includes('danarestan-v124'),'Service worker cache must be bumped');
+console.log('Public landing checks passed.');
