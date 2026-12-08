@@ -17,5 +17,6 @@ assert.ok(auth.includes('window.completeDanarestanEntry?.()'),'Successful profil
 assert.ok(root.includes('window.openDanarestanAccount()'),'Public landing must open the account gate');
 assert.ok(!root.includes("sessionStorage.setItem(key,'1')"),'Public landing must not bypass authentication by remembering entry');
 assert.ok(migration.includes("new.raw_user_meta_data->>'email'"),'Phone signup email must be persisted into profiles');
+assert.ok(migration.includes("new.raw_user_meta_data->>'phone'"),'Email signup mobile metadata must be persisted into profiles');
 assert.ok(sw.includes('danarestan-v125'),'Service worker cache must be bumped');
 console.log('Beautiful account gate and profile registration checks passed.');
