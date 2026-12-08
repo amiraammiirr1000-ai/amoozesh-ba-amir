@@ -222,7 +222,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $function$
 begin
   if new.teacher_id = auth.uid()
      and not public.has_subscription_access('class_management') then
@@ -230,7 +230,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists trg_enforce_class_management_access on public.classes;
 create trigger trg_enforce_class_management_access
