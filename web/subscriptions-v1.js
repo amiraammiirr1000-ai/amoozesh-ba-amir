@@ -9,6 +9,25 @@ const ALIASES={ai_requests_daily:'ai_tutor',online_sessions_monthly:'online_clas
 let s={plan:'free',plan_title:'رایگان',features:FREE,role_neutral:true},v;
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dateFa(value){return value?new Date(value).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'}):'—';}
+function remainingDays(end){if(!end)return null;return Math.max(0,Math.ceil((new Date(end).getTime()-Date.now())/86400000));}
+function statusText(status,plan){if(plan==='free')return 'رایگان دائمی';return status==='active'?'اشتراک فعال':status==='expired'?'منقضی‌شده':status==='pending'?'در انتظار تأیید':status==='rejected'?'درخواست ردشده':'وضعیت نامشخص';}
+function personalPanel(){
+ const end=s.period_end,days=remainingDays(end),active=(s.plan!=='free'&&s.status==='active'&&days!==null);
+ const latest=(s.records||[]).find(x=>x.status==='active')||(s.records||[])[0];
+ const start=latest?.starts_at||null;
+ const elapsed=start&&end?Math.max(0,Math.min(365,365- Math.max(0,Math.ceil((new Date(end)-Date.now())/86400000)))):null;
+ const percent=active&&elapsed!==null?Math.max(0,Math.min(100,Math.round(elapsed/365*100))):0;
+ const pending=(s.requests||[]).find(x=>x.status==='pending');
+ const recent=(s.requests||[]).slice(0,4);
+ const history=(s.records||[]).slice(0,4);
+ return '<div class="card subscription-account"><div class="subscription-account-head"><div><div class="small">پنل اختصاصی اشتراک من</div><h3>'+esc(s.plan_title||PLANS[s.plan]?.title||'رایگان')+'</h3><span class="chip">'+esc(statusText(s.status,s.plan))+'</span></div><div class="subscription-days"><strong>'+(active?days:'∞')+'</strong><span>'+(active?'روز باقی‌مانده':'اعتبار دائمی')+'</span></div></div>'+
+ (active?'<div class="subscription-meter"><span style="width:'+percent+'%"></span></div><div class="subscription-account-dates"><span>شروع: '+dateFa(start)+'</span><span>پایان: '+dateFa(end)+'</span></div>':s.plan==='free'?'<p class="subscription-note">حساب شما در حال حاضر از طرح رایگان دائمی استفاده می‌کند. برای دسترسی به امکانات بیشتر می‌توانید درخواست اشتراک ثبت کنید.</p>':'<p class="subscription-note">برای مشاهده جزئیات اعتبار، وضعیت اشتراک را تازه‌سازی کنید.</p>')+
+ (pending?'<div class="subscription-pending"><b>درخواست در انتظار بررسی</b><span>طرح '+(pending.plan_code==='pro'?'حرفه‌ای':'کامل')+' · '+dateFa(pending.created_at)+'</span></div>':'')+
+ '<div class="subscription-account-actions"><button class="btn outline" id="subscriptionRefresh">به‌روزرسانی وضعیت</button><button class="btn gold" id="subscriptionChoosePlan">تهیه یا تمدید اشتراک</button></div></div>'+
+ (recent.length?'<div class="card"><h3>آخرین درخواست‌ها</h3>'+recent.map(x=>'<div class="subscription-history-row"><span>'+esc(x.plan_code==='pro'?'حرفه‌ای':'کامل')+' · '+dateFa(x.created_at)+'</span><b>'+({pending:'در انتظار بررسی',approved:'تأییدشده',rejected:'ردشده'}[x.status]||esc(x.status))+'</b></div>').join('')+'</div>':'')+
+ (history.length?'<div class="card"><h3>سوابق اشتراک</h3>'+history.map(x=>'<div class="subscription-history-row"><span>'+esc(x.plan_code==='pro'?'حرفه‌ای':x.plan_code==='complete'?'کامل':'رایگان')+'<small>'+dateFa(x.starts_at||x.created_at)+' تا '+dateFa(x.ends_at)+'</small></span><b>'+({active:'فعال',expired:'پایان‌یافته',cancelled:'لغوشده',pending:'در انتظار'}[x.status]||esc(x.status))+'</b></div>').join('')+'</div>':'');
+}
 function ensure(){const main=document.querySelector('main.content');if(main&&!$('subscriptions')){v=document.createElement('section');v.id='subscriptions';v.className='view';main.append(v)}else v=$('subscriptions')}
 function planCard(code,featured){
  const p=PLANS[code],current=s.plan===code;
@@ -19,11 +38,11 @@ function render(){
  const role=window.AmirAuth?.profile?.role;
  v.innerHTML='<div class="section-head"><h2>اشتراک دانارستان</h2><span class="small">یکسان برای معلم و دانش‌آموز</span></div>'+
  '<div class="subscription-hero"><h2>یک اشتراک برای همه کاربران ✨</h2><p>قیمت و امکانات هر سطح برای معلم و دانش‌آموز یکسان است. فقط مجوزهای عملیاتی برنامه با نقش کاربر هماهنگ می‌شود.</p></div>'+
- '<div class="card"><div class="subscription-current"><div><div class="small">اشتراک فعلی شما</div><h3>'+esc(s.plan_title||PLANS[s.plan]?.title||'رایگان')+'</h3><div class="small">'+(s.period_end?'اعتبار تا '+new Date(s.period_end).toLocaleDateString('fa-IR'):'بدون تاریخ انقضا')+'</div></div><span class="chip">'+(s.plan==='free'?'رایگان':s.status==='active'?'فعال':'ویژه')+'</span></div></div>'+
+ personalPanel()+
  '<div class="section-head"><h2>سه سطح دسترسی</h2></div><div class="subscription-plans">'+planCard('free',false)+planCard('pro',true)+planCard('complete',false)+'</div>'+
  '<p class="subscription-note">درخواست اشتراک فعلاً برای بررسی و فعال‌سازی توسط مدیر کل ثبت می‌شود. هیچ پرداختی تا زمان اتصال درگاه بانکی از داخل برنامه دریافت نمی‌شود.</p>'+
  '<div class="card"><b>اصل یکپارچگی اشتراک</b><p class="subscription-note">اگر معلم و دانش‌آموز هر دو اشتراک حرفه‌ای داشته باشند، هر دو به مجموعه امکانات حرفه‌ای دسترسی دارند. ایجاد کلاس، عضویت در کلاس و سایر عملیات همچنان بر اساس نقش حساب کنترل می‌شود.</p></div>';
- v.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>request(b.dataset.plan));
+ v.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>request(b.dataset.plan));\n const rf=$('subscriptionRefresh');if(rf)rf.onclick=refresh;const choose=$('subscriptionChoosePlan');if(choose)choose.onclick=()=>v.querySelector('.subscription-plans')?.scrollIntoView({behavior:'smooth',block:'start'});
  if(role==='admin')renderAdmin();
 }
 async function renderAdmin(){
@@ -50,14 +69,21 @@ async function renderAdmin(){
 async function refresh(){
  const a=window.AmirAuth;
  if(!a?.profile){s={plan:'free',plan_title:'رایگان',status:'free',features:FREE,role_neutral:true};render();return;}
- try{const {data,error}=await a.client.rpc('get_my_subscription_status');if(error)throw error;s=data||s;}
+ try{
+  const {data,error}=await a.client.rpc('get_my_subscription_status');if(error)throw error;s=data||s;
+  const [subs,requests]=await Promise.all([
+   a.client.from('user_subscriptions').select('plan_code,status,starts_at,ends_at,created_at').order('created_at',{ascending:false}).limit(5),
+   a.client.from('subscription_requests').select('plan_code,status,created_at,reviewed_at').order('created_at',{ascending:false}).limit(5)
+  ]);
+  s.records=subs.error?[]:(subs.data||[]);s.requests=requests.error?[]:(requests.data||[]);
+ }
  catch(e){s={plan:'free',plan_title:'رایگان',status:'free',features:FREE,role_neutral:true};console.warn('[Danarestan subscriptions] status refresh failed',e?.message||e);}
  render();
 }
 async function request(plan){
  if(plan==='free')return alert('نسخه رایگان برای همه کاربران فعال است.');
  const a=window.AmirAuth;if(!a?.profile)return alert('برای درخواست اشتراک ابتدا وارد حساب کاربری شو.');
- try{const {error}=await a.client.rpc('request_subscription',{p_plan_code:plan});if(error)throw error;alert('درخواست اشتراک ثبت شد؛ پس از بررسی مدیر کل فعال می‌شود.');}
+ try{const {error}=await a.client.rpc('request_subscription',{p_plan_code:plan});if(error)throw error;alert('درخواست اشتراک ثبت شد؛ پس از بررسی مدیر کل فعال می‌شود.');await refresh();}
  catch(e){alert('ثبت درخواست انجام نشد: '+e.message);}
 }
 function featureKey(key){return ALIASES[key]||key;}
