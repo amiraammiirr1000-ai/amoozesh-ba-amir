@@ -42,7 +42,8 @@ function render(){
  '<div class="section-head"><h2>سه سطح دسترسی</h2></div><div class="subscription-plans">'+planCard('free',false)+planCard('pro',true)+planCard('complete',false)+'</div>'+
  '<p class="subscription-note">درخواست اشتراک فعلاً برای بررسی و فعال‌سازی توسط مدیر کل ثبت می‌شود. هیچ پرداختی تا زمان اتصال درگاه بانکی از داخل برنامه دریافت نمی‌شود.</p>'+
  '<div class="card"><b>اصل یکپارچگی اشتراک</b><p class="subscription-note">اگر معلم و دانش‌آموز هر دو اشتراک حرفه‌ای داشته باشند، هر دو به مجموعه امکانات حرفه‌ای دسترسی دارند. ایجاد کلاس، عضویت در کلاس و سایر عملیات همچنان بر اساس نقش حساب کنترل می‌شود.</p></div>';
- v.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>request(b.dataset.plan));\n const rf=$('subscriptionRefresh');if(rf)rf.onclick=refresh;const choose=$('subscriptionChoosePlan');if(choose)choose.onclick=()=>v.querySelector('.subscription-plans')?.scrollIntoView({behavior:'smooth',block:'start'});
+ v.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>request(b.dataset.plan));
+ const rf=$('subscriptionRefresh');if(rf)rf.onclick=refresh;const choose=$('subscriptionChoosePlan');if(choose)choose.onclick=()=>v.querySelector('.subscription-plans')?.scrollIntoView({behavior:'smooth',block:'start'});
  if(role==='admin')renderAdmin();
 }
 async function renderAdmin(){
