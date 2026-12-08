@@ -353,7 +353,7 @@ body:not(.app-entered) .app{display:none!important}
   document.body.classList.add('app-entered');
   const landing=document.getElementById('publicLanding');
   if(landing)landing.hidden=true;
-  window.scrollTo({top:0,behavior:'instant'});
+  window.scrollTo(0,0);
  };
  try{
   if(sessionStorage.getItem(key)==='1'){
