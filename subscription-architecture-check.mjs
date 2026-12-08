@@ -5,6 +5,7 @@ const ui=fs.readFileSync('subscriptions-v1.js','utf8');
 const webUi=fs.readFileSync('web/subscriptions-v1.js','utf8');
 const migration=fs.readFileSync('backend/migrations/011_role_neutral_feature_subscriptions.sql','utf8');
 const worker=fs.readFileSync('smart-teacher/worker.js','utf8');
+const gradeHome=fs.readFileSync('app-home-v3.js','utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 new vm.Script(ui,{filename:'subscriptions-v1.js'});
 assert.equal(ui,webUi,'subscription UI copies must match');
@@ -16,6 +17,9 @@ assert.ok(migration.includes('public.subscription_feature_key(p_feature)'),'lega
 assert.ok(migration.includes('returns boolean')&&migration.includes('select public.has_subscription_access(p_feature)'),'legacy consume RPC must become a non-consuming access check');
 assert.ok(migration.includes('trg_enforce_online_quiz_publish_access')&&migration.includes('trg_enforce_online_quiz_attempt_access'),'both quiz publication and student attempts must enforce the same entitlement');
 assert.ok(!migration.includes('v_count >= v_limit'),'class membership must not be limited by teacher plan capacity');
+assert.ok(migration.includes('trg_enforce_class_management_access'),'class creation must be protected at the database boundary');
+assert.ok(migration.includes("has_subscription_access('class_management')"),'teacher and student class access must use the same entitlement');
+assert.ok(gradeHome.includes("check('learning_content')"),'grade content must be gated by the shared learning-content feature');
 assert.ok(worker.includes('checkSubscriptionFeature(env, auth, "ai_tutor")'),'AI access must be checked on the server');
 assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "class_management")'),'class creation must be checked on the server');
 assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "online_classroom")'),'live classroom access must be checked for teachers and students');
