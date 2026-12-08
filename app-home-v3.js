@@ -46,8 +46,13 @@ body[data-theme="midnight"] .home-v3-card,body[data-theme="midnight"] .home-v3-g
 `;
 if(!document.getElementById('homeV3Style')){const st=document.createElement('style');st.id='homeV3Style';st.textContent=css;document.head.append(st)}
 function openGrade(n){
- if(n===6){showView('grade6FolderView');document.getElementById('grade6FolderView')?.scrollIntoView({behavior:'smooth',block:'start'});return}
- showView('tools');if(typeof window.openPrimaryGradesHub==='function'){window.openPrimaryGradesHub();setTimeout(()=>document.querySelector('[data-grade="'+n+'"]')?.click(),80)}
+ const open=()=>{
+  if(n===6){showView('grade6FolderView');document.getElementById('grade6FolderView')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  showView('tools');if(typeof window.openPrimaryGradesHub==='function'){window.openPrimaryGradesHub();setTimeout(()=>document.querySelector('[data-grade="'+n+'"]')?.click(),80)}
+ };
+ const check=window.DanarestanSubscriptions?.consume;
+ if(typeof check==='function'){check('learning_content').then(ok=>{if(ok)open()});return}
+ open();
 }
 window.openGrade=openGrade;
 function buildGradeView(){
