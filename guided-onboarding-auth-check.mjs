@@ -5,7 +5,9 @@ for(const token of ['signInWithOtp','verifyOtp','type:\'sms\'','amirOtpSend','am
 assert.ok(tour.includes('aba-welcome-tour-v1')&&tour.includes('slides'),'First-launch guided tour required');
 assert.ok(tour.includes('abaAccountGate')&&tour.includes('abaGateSms'),'First launch must offer account activation before the tour');
 assert.ok(tour.includes('amir:user-changed'),'Successful sign-in must start the guided tour');
-assert.ok(auth.includes(':scope > label,:scope > input'),'Switching to SMS mode must not hide OTP form fields');
+assert.ok(auth.includes('amirPhoneModeTab')&&auth.includes('amirEmailModeTab'),'Account form must provide styled email and SMS modes');
+assert.ok(auth.includes('amirOtpSignupMode')&&auth.includes('amirOtpLoginMode'),'Phone flow must distinguish new registration from existing-account login');
+assert.ok(auth.includes('amirOtpEmail')&&auth.includes('email,requested_role:role'),'Phone registration must collect and submit email');
 assert.ok(html.includes('guided-onboarding-v1.js'),'Tour script must load');
 assert.ok(sw.includes('guided-onboarding-v1.js')&&/const CACHE\s*=\s*['\"]danarestan-v\d+['\"]/.test(sw),'Tour script must be cached in the current versioned service worker');
 console.log('Guided onboarding and phone OTP UI checks passed.');

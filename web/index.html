@@ -347,21 +347,20 @@ body:not(.app-entered) .app{display:none!important}
 </section>
 <script>
 (function(){
- const key='danarestan-public-app-entry-v1';
- window.enterLearningApp=function(){
-  try{sessionStorage.setItem(key,'1')}catch(e){}
+ window.completeDanarestanEntry=function(){
   document.body.classList.add('app-entered');
   const landing=document.getElementById('publicLanding');
   if(landing)landing.hidden=true;
   window.scrollTo(0,0);
  };
- try{
-  if(sessionStorage.getItem(key)==='1'){
-   document.body.classList.add('app-entered');
-   const landing=document.getElementById('publicLanding');
-   if(landing)landing.hidden=true;
-  }
- }catch(e){}
+ window.enterLearningApp=function(){
+  if(window.AmirAuth?.profile){window.completeDanarestanEntry();return;}
+  if(typeof window.openDanarestanAccount==='function'){window.openDanarestanAccount();return;}
+  const landing=document.getElementById('publicLanding');
+  if(landing)landing.hidden=true;
+  document.body.classList.add('app-entered');
+  setTimeout(()=>window.openDanarestanAccount?.(),250);
+ };
 })();
 </script>
 <div class="app">
