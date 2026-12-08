@@ -10,5 +10,5 @@ for (const phrase of ['دانارستان | آموزش با امیر','خدما�
 assert.ok(root.includes('id="publicLanding"'),'Public landing section is missing');
 assert.ok(root.includes('function(){') && root.includes('enterLearningApp'),'App entry handler is missing');
 assert.ok(root.includes('body:not(.app-entered) .app{display:none!important}'),'App should remain behind the public landing until entry');
-assert.ok(sw.includes('danarestan-v124'),'Service worker cache must be bumped');
+assert.ok(sw.includes('danarestan-v125'),'Service worker cache must be bumped');
 console.log('Public landing checks passed.');
