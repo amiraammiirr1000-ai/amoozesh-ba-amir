@@ -217,6 +217,26 @@ before insert on public.online_quiz_attempts
 for each row execute function public.enforce_online_quiz_attempt_access();
 
 -- Class membership remains role-controlled, but no longer depends on the teacher's plan capacity.
+create or replace function public.enforce_class_management_access()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if new.teacher_id = auth.uid()
+     and not public.has_subscription_access('class_management') then
+    raise exception 'برای ایجاد کلاس، اشتراک حرفه‌ای یا کامل لازم است.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_enforce_class_management_access on public.classes;
+create trigger trg_enforce_class_management_access
+before insert on public.classes
+for each row execute function public.enforce_class_management_access();
+
 create or replace function public.join_class_by_code(p_code text)
 returns uuid
 language plpgsql
@@ -233,6 +253,10 @@ begin
      or public.current_role() <> 'student'
      or not public.is_approved() then
     raise exception 'برای عضویت باید با حساب فعال دانش‌آموز وارد شوید.';
+  end if;
+
+  if not public.has_subscription_access('class_management') then
+    raise exception 'برای عضویت در کلاس و استفاده از امکانات آموزشی، اشتراک حرفه‌ای یا کامل لازم است.';
   end if;
 
   select c.id, c.teacher_id
@@ -276,6 +300,7 @@ revoke all on function public.has_subscription_access(text) from public;
 revoke all on function public.consume_subscription_entitlement(text) from public;
 revoke all on function public.enforce_online_quiz_publish_access() from public;
 revoke all on function public.enforce_online_quiz_attempt_access() from public;
+revoke all on function public.enforce_class_management_access() from public;
 revoke all on function public.join_class_by_code(text) from public;
 
 grant execute on function public.get_my_subscription_status() to authenticated;
