@@ -130,8 +130,8 @@ async function supabaseClassRequest(env, authorization, path, method="GET", body
     ...(body ? {body:JSON.stringify(body)} : {})
   });
 }
-async function consumeClassEntitlement(env, authorization, feature) {
-  const response = await fetch(env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/consume_subscription_entitlement", {
+async function checkSubscriptionFeature(env, authorization, feature) {
+  const response = await fetch(env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/has_subscription_access", {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
@@ -143,8 +143,8 @@ async function consumeClassEntitlement(env, authorization, feature) {
   });
   const result = await response.json().catch(() => null);
   if (!response.ok) {
-    console.error("[Classroom] entitlement check failed", response.status);
-    throw new Error("بررسی سهمیه اشتراک انجام نشد؛ لطفاً دوباره تلاش کن.");
+    console.error("[Subscription] feature access check failed", response.status);
+    throw new Error("بررسی دسترسی اشتراک انجام نشد؛ لطفاً دوباره تلاش کن.");
   }
   return result === true;
 }
@@ -158,10 +158,10 @@ async function classroomCreate(request, env) {
   const grade=String(body.grade||"").trim().slice(0,30);
   const subject=String(body.subject||"").trim().slice(0,60);
   if(!title) return classroomJson({error:"عنوان کلاس را وارد کن."},400,origin);
-  let classSlot;
-  try { classSlot = await consumeClassEntitlement(env, ctx.authorization, "teacher_classes"); }
+  let classAccess;
+  try { classAccess = await checkSubscriptionFeature(env, ctx.authorization, "class_management"); }
   catch (error) { return classroomJson({error:error.message},502,origin); }
-  if (!classSlot) return classroomJson({error:"سهمیه ساخت کلاس در طرح فعلی تمام شده است. برای ساخت کلاس بیشتر، اشتراک خود را ارتقا بده."},402,origin);
+  if (!classAccess) return classroomJson({error:"برای ساخت و مدیریت کلاس، اشتراک حرفه‌ای یا کامل لازم است."},402,origin);
   const startsAt=body.startsAt ? new Date(body.startsAt) : null;
   if(startsAt && Number.isNaN(startsAt.getTime())) return classroomJson({error:"زمان شروع کلاس معتبر نیست."},400,origin);
   const insert=await supabaseClassRequest(env,ctx.authorization,"classes","POST",{
@@ -196,13 +196,21 @@ async function classroomJoin(request, env) {
     if(!membership.ok || !members?.length) return classroomJson({error:"ابتدا با کد دعوت عضو این کلاس شو."},403,origin);
     if(cls.live_status!=="live") return classroomJson({error:"هنوز معلم کلاس را شروع نکرده است."},409,origin);
   }
-  if(isTeacher && cls.live_status!=="live") {
-    let sessionSlot;
-    try { sessionSlot = await consumeClassEntitlement(env, ctx.authorization, "online_sessions_monthly"); }
+  if(isTeacher) {
+    let liveAccess;
+    try { liveAccess = await checkSubscriptionFeature(env, ctx.authorization, "online_classroom"); }
     catch (error) { return classroomJson({error:error.message},502,origin); }
-    if (!sessionSlot) return classroomJson({error:"سهمیه برگزاری کلاس آنلاین در طرح فعلی تمام شده است. برای ادامه، اشتراک خود را ارتقا بده."},402,origin);
-    const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
-    if(!save.ok) return classroomJson({error:"ثبت شروع کلاس در پایگاه داده انجام نشد."},502,origin);
+    if (!liveAccess) return classroomJson({error:"برای ورود و برگزاری کلاس آنلاین، اشتراک کامل لازم است."},402,origin);
+    if(cls.live_status!=="live") {
+      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
+      if(!save.ok) return classroomJson({error:"ثبت شروع کلاس در پایگاه داده انجام نشد."},502,origin);
+    }
+  }
+  if(isStudent) {
+    let liveAccess;
+    try { liveAccess = await checkSubscriptionFeature(env, ctx.authorization, "online_classroom"); }
+    catch (error) { return classroomJson({error:error.message},502,origin); }
+    if (!liveAccess) return classroomJson({error:"برای ورود به کلاس آنلاین، اشتراک کامل لازم است."},402,origin);
   }
   return classroomJson({
     ok:true,provider:"jitsi",domain:"meet.jit.si",
@@ -338,6 +346,11 @@ export default {
     if (!authCheck.ok) return json({ error: "نشست ورود معتبر نیست یا منقضی شده است؛ دوباره وارد حساب شو." }, 401, origin);
     const user = await authCheck.json().catch(() => null);
     if (!user || !user.id) return json({ error: "هویت کاربر تأیید نشد." }, 401, origin);
+
+    let aiAccess;
+    try { aiAccess = await checkSubscriptionFeature(env, auth, "ai_tutor"); }
+    catch (error) { return json({ error: error.message }, 502, origin); }
+    if (!aiAccess) return json({ error: "برای استفاده از معلم هوشمند، اشتراک کامل دانارستان لازم است." }, 402, origin);
 
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({ error: "اتصال Workers AI با نام AI روی سرور فعال نیست." }, 503, origin);
