@@ -196,13 +196,15 @@ async function classroomJoin(request, env) {
     if(!membership.ok || !members?.length) return classroomJson({error:"ابتدا با کد دعوت عضو این کلاس شو."},403,origin);
     if(cls.live_status!=="live") return classroomJson({error:"هنوز معلم کلاس را شروع نکرده است."},409,origin);
   }
-  if(isTeacher && cls.live_status!=="live") {
+  if(isTeacher) {
     let liveAccess;
     try { liveAccess = await checkSubscriptionFeature(env, ctx.authorization, "online_classroom"); }
     catch (error) { return classroomJson({error:error.message},502,origin); }
-    if (!liveAccess) return classroomJson({error:"برای برگزاری کلاس آنلاین، اشتراک کامل لازم است."},402,origin);
-    const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
-    if(!save.ok) return classroomJson({error:"ثبت شروع کلاس در پایگاه داده انجام نشد."},502,origin);
+    if (!liveAccess) return classroomJson({error:"برای ورود و برگزاری کلاس آنلاین، اشتراک کامل لازم است."},402,origin);
+    if(cls.live_status!=="live") {
+      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"live",live_started_at:new Date().toISOString(),live_ended_at:null},"return=minimal");
+      if(!save.ok) return classroomJson({error:"ثبت شروع کلاس در پایگاه داده انجام نشد."},502,origin);
+    }
   }
   if(isStudent) {
     let liveAccess;
