@@ -2,6 +2,7 @@
 (()=>{'use strict';
 if(window.__ABA_LEXICON_V2__)return;window.__ABA_LEXICON_V2__=true;
 const OPENJAM='https://openjam.amirj4m.com/v1';
+const NEST='https://open.nestapi.ir/apis-1/vajehyab';
 const FREE='https://api.dictionaryapi.dev/api/v2/entries/en/';
 const FA_API='https://fa.wiktionary.org/w/api.php';
 const DB='ABA-Lexicon-Offline-v2',STORE='entries';
@@ -27,6 +28,33 @@ async function importExisting(){
  try{const rows=window.ABAPersianDictionary?.all?.()||[];for(const e of rows){const word=e[0];await put({id:'fa:'+norm(word),lang:'fa',word,record:{definition:e[1],synonyms:e[2],example:e[3]},source:'واژه‌نامه آفلاین دانارستان',updated:Date.now()})}}catch(_){}
 }
 async function fetchJSON(url,timeout=8500){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+function vajehyabRows(payload,q,lang){
+ if(payload?.success===false)return[];
+ const root=payload?.data??payload,rows=[],seen=new Set();
+ const labels={moein:'فرهنگ فارسی معین',dehkhoda:'لغت‌نامه دهخدا',amid:'فرهنگ فارسی عمید',motaradef:'مترادف و متضاد',en2fa:'انگلیسی به فارسی',fa2en:'فارسی به انگلیسی',farhangestan:'فرهنگستان'};
+ function add(title,text,source){
+  title=String(title||q).trim();text=String(text||'').trim();if(!text)return;
+  const key=norm(title)+'|'+norm(text).slice(0,100);if(seen.has(key))return;seen.add(key);
+  rows.push({id:(lang==='fa'?'fa:':'en:')+norm(title),lang,word:title,record:lang==='fa'?{definition:text,source:labels[source]||source||'واژه‌یاب'}:{english:title,localMeaning:text,source:labels[source]||source||'واژه‌یاب'},source:labels[source]||source||'واژه‌یاب',cacheable:false});
+ }
+ function walk(v,key=''){
+  if(v==null)return;
+  if(Array.isArray(v)){v.forEach(x=>walk(x,key));return}
+  if(typeof v==='string'){if(v.trim().length>2)add(q,v,key);return}
+  if(typeof v!=='object')return;
+  const title=v.title||v.word||v.term||v.headword||v.entry||v.name||q;
+  const text=v.text||v.definition||v.meaning||v.description||v.content||v.gloss||v.translation;
+  const source=v.source||v.dictionary||v.dict||v.source_name||key;
+  if(text){add(title,text,source);return}
+  for(const [k,val] of Object.entries(v))walk(val,k);
+ }
+ walk(root);
+ return rows.slice(0,40);
+}
+async function fetchVajehyab(q,dict='all'){
+ const url=NEST+'?q='+encodeURIComponent(q)+'&dict='+encodeURIComponent(dict)+'&detail=true';
+ const payload=await fetchJSON(url);return vajehyabRows(payload,q,dict==='en2fa'||dict==='fa2en'?'en':'fa');
+}
 function localSearch(q,lang,rows){const n=norm(q);return rows.filter(x=>x.lang===lang&&[x.word,x.record?.definition,x.record?.synonyms,x.record?.localMeaning,...(x.record?.senses||[]).flatMap(s=>[s.definition_en,...(s.translations||[]).map(t=>t.meaning)])].some(v=>norm(v).includes(n))).sort((a,b)=>{const aa=norm(a.word),bb=norm(b.word);return (aa.startsWith(n)?0:1)-(bb.startsWith(n)?0:1)||aa.localeCompare(bb)})}
 function getFa(record){const out=[];for(const s of record?.senses||[])for(const t of s.translations||[])if(t.language_code==='fa'&&t.meaning)out.push(t.meaning);if(record?.localMeaning)out.push(record.localMeaning);if(record?.definition)out.push(record.definition);return [...new Set(out)]}
 function renderEnglishRows(rows,q,label){
@@ -42,11 +70,11 @@ async function searchEnglish(q){
  renderEnglishRows(local,query,'حافظه آفلاین');
  if(!navigator.onLine){if(!local.length)status('آفلاین · این واژه هنوز ذخیره نشده است');return}
  clearTimeout(timer);timer=setTimeout(async()=>{
-  const tasks=[openjamSearch(query,lang).catch(()=>[])];
+  const tasks=[openjamSearch(query,lang).catch(()=>[]),fetchVajehyab(query,lang==='en'?'en2fa':'fa2en').catch(()=>[])];
   if(lang==='en'&&/^[a-z][a-z\s'-]{0,60}$/i.test(query))tasks.push(fetchJSON(FREE+encodeURIComponent(query.toLowerCase())).then(a=>[{id:'en:'+norm(query),lang:'en',word:query,record:toFreeRecord(a,query),source:'Free Dictionary'}]).catch(()=>[]));
   const results=await Promise.all(tasks);if(token!==seq)return;
   const remote=results.flat();
-  for(const x of remote){const word=String(x.word||'').trim();if(word)await put({...x,id:(x.lang==='fa'?'fa:':'en:')+norm(word),updated:Date.now()})}
+  for(const x of remote){const word=String(x.word||'').trim();if(word&&x.cacheable!==false)await put({...x,id:(x.lang==='fa'?'fa:':'en:')+norm(word),updated:Date.now()})}
   const merged=[...remote,...local];renderEnglishRows(merged,query,remote.length?'آنلاین + آفلاین':'آفلاین');
   if(!remote.length&&!local.length)status('در منابع فعلی پیدا نشد؛ املای دیگری را امتحان کن');
  },260);
@@ -66,7 +94,7 @@ async function detailEnglish(word){
   ]);
   free=results[0];open=results[1];
   if(free)record={...record,...free,senses:[...(open?.senses||[]),...free.senses],phonetics:free.phonetics};
-  if(open){record={...record,...open,english:open.english||word,senses:[...(open.senses||[]),...(free?.senses||[])],phonetics:[...(open.phonetics||[]),...(free?.phonetics||[])]}}
+  if(open){record={...record,...open,english:open.english||word,senses:[...(open.senses||[]),...(free?.senses||[])],phonetics:[...(open.phonetics||[]),...(free?.phonetics||[])]}}\n  if(moeinRows.length)record.localMeaning=[getFa(record).join('؛ '),...moeinRows.map(x=>x.record.localMeaning)].filter(Boolean).join('؛ ');
   if(!getFa(record).length&&!record.senses?.length){const senses=await wiktionaryEn(word);if(senses.length)record={...record,senses,source:'Wiktionary CC BY-SA'}}
   await put({id:'en:'+key,lang:'en',word:record.english||word,record,source:record.source||'Openjam + Free Dictionary',updated:Date.now()});
  }
