@@ -16,11 +16,15 @@ assert.ok(css.includes('--dana-brand')&&css.includes('#home .home-hero')&&css.in
 assert.ok(css.includes('prefers-reduced-motion')&&css.includes('focus-visible'),'Accessibility and reduced-motion styles must be present');
 assert.ok(icon.includes('viewBox="0 0 512 512"')&&icon.includes('نشان دانارستان'),'New vector app identity must be present');
 assert.ok(manifest.includes('"theme_color": "#173d53"'),'PWA theme color must match the new brand');
-assert.ok(sw.includes("const CACHE = 'danarestan-v128'")&&sw.includes('./danarestan-premium-v22.css')&&sw.includes('./pdf-library-viewer-v1.js'),'New assets and cache version must be precached');
+assert.ok(sw.includes("const CACHE = 'danarestan-v129'")&&sw.includes('./danarestan-premium-v22.css')&&sw.includes('./pdf-library-viewer-v1.js'),'New assets and cache version must be precached');
 assert.ok(root.includes('pdf-library-viewer-v1.js'),'In-app PDF viewer must load');
 assert.ok(pdf.includes('window.openDanarestanPdf')&&pdf.includes('danaPdfViewer')&&pdf.includes('primary-grade-'),'PDF viewer must open bundled learning files in-app');
 const primary=fs.readFileSync('scripts/generate-primary-grade-pdfs.py','utf8');
 const grade6=fs.readFileSync('scripts/generate-grade6-pdfs.py','utf8');
+const openLibrary=fs.readFileSync('scripts/generate-danarestan-open-library.py','utf8');
 assert.ok(primary.includes('primary-grade-{grade}-math-pack.pdf')&&primary.includes('grades 1–5'),'Original primary-grade PDF generator must cover grades 1–5');
 assert.ok(grade6.includes('grade6-lesson-{idx:02d}.pdf')&&grade6.includes('grade6-chapter-{ch}.pdf'),'Original grade-six lesson and chapter PDFs must be generated');
-console.log('Danarestan v22 visual identity, in-app PDF viewer and offline PDF asset checks passed.');
+assert.ok(openLibrary.includes('primary-grade-{g}-english-reader.pdf')&&openLibrary.includes('primary-grade-{g}-science-workbook.pdf')&&openLibrary.includes('primary-grade-{g}-persian-writing.pdf'),'Original open library must generate English, science and Persian PDFs for grades 1–6');
+assert.ok(sw.includes('primary-grade-6-english-reader.pdf')&&sw.includes('primary-grade-6-science-workbook.pdf')&&sw.includes('primary-grade-6-persian-writing.pdf'),'All new PDF books must be precached for offline use');
+assert.ok(pdf.includes('primary-grade-')&&pdf.includes('english-reader.pdf')&&pdf.includes('science-workbook.pdf')&&pdf.includes('persian-writing.pdf'),'In-app PDF shelf must expose the new books');
+console.log('Danarestan v22 visual identity, in-app PDF viewer and 23 offline PDF books checks passed.');
