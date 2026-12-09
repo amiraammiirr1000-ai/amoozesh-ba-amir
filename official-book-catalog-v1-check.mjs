@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
+const index=read('./index.html'),web=read('./web/index.html'),sw=read('./sw.js'),webSw=read('./web/sw.js');
+const catalog=read('./official-book-catalog-v1.js');
+assert.equal(index,web,'web and root app must be synchronized');
+assert.equal(sw,webSw,'web and root service workers must be synchronized');
+assert.ok(index.includes('official-book-catalog-v1.js'),'book catalog must load');
+assert.ok(sw.includes('./official-book-catalog-v1.js'),'book catalog must be cached');
+for(const n of [1,2,3,4,5,6])assert.ok(catalog.includes("n:"+n),'missing primary grade '+n);
+for(const u of ['https://chap.sch.ir/','https://chap.oerp.ir/','https://learnenglishkids.britishcouncil.org/','https://www.gutenberg.org/ebooks/search/'])assert.ok(catalog.includes(u),'missing official/open book source '+u);
+for(const file of ['official-book-catalog-v1.js'])execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
+console.log('PASS: primary grades 1–6, official textbook portal, teacher resources and open English reading catalog.');

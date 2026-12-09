@@ -295,7 +295,7 @@ assert.match(sw, /url\.origin !== self\.location\.origin/);
 assert.match(sw, /pathname\.includes\('\/api\/'\)/);
 
 
-for (const name of ['navigation-history-v1.js','primary-resource-center-v1.js','learning-tools-suite-v1.js','whiteboard-pro-v1.js','student-growth-suite-v1.js','smart-tutor-input-v1.js']) {
+for (const name of ['navigation-history-v2.js','primary-resource-center-v1.js','learning-tools-suite-v1.js','whiteboard-pro-v1.js','student-growth-suite-v1.js','smart-tutor-input-v1.js']) {
   const source = await read(name);
   const check = spawnSync(process.execPath, ['--check','-'], { input: source, encoding: 'utf8' });
   assert.equal(check.status, 0, name + ' syntax check failed: ' + check.stderr);
