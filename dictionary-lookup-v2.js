@@ -85,30 +85,39 @@ async function wiktionaryEn(word){
 }
 function strip(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()}
 async function detailEnglish(word){
- const key=norm(word),box=$('dictionaryResults');if(!box)return;box.innerHTML='<div class="mutedbox">در حال گردآوری معنی‌ها از چند فرهنگ لغت…</div>';
- let cached=await get('en:'+key),record=cached?.record||{english:word,senses:[]},free=record.source?.includes('Free Dictionary')?record:null,open=null;
+ const key=norm(word),box=$('dictionaryResults');if(!box)return;
+ box.innerHTML='<div class="mutedbox">در حال گردآوری معنی‌ها از چند فرهنگ لغت…</div>';
+ const cached=await get('en:'+key);let record=cached?.record||{english:word,senses:[]},moeinRows=[];
  if(navigator.onLine){
-  const results=await Promise.all([
+  const [free,open,moein]=await Promise.all([
    fetchJSON(FREE+encodeURIComponent(word)).then(a=>toFreeRecord(a,word)).catch(()=>null),
-   fetchJSON(OPENJAM+'/words/'+encodeURIComponent(key)).catch(()=>null)
+   fetchJSON(OPENJAM+'/words/'+encodeURIComponent(key)).catch(()=>null),
+   fetchVajehyab(word,'en2fa').catch(()=>[])
   ]);
-  free=results[0];open=results[1];
   if(free)record={...record,...free,senses:[...(open?.senses||[]),...free.senses],phonetics:free.phonetics};
-  if(open){record={...record,...open,english:open.english||word,senses:[...(open.senses||[]),...(free?.senses||[])],phonetics:[...(open.phonetics||[]),...(free?.phonetics||[])]}}\n  if(moeinRows.length)record.localMeaning=[getFa(record).join('؛ '),...moeinRows.map(x=>x.record.localMeaning)].filter(Boolean).join('؛ ');
+  if(open)record={...record,...open,english:open.english||word,senses:[...(open.senses||[]),...(free?.senses||[])],phonetics:[...(open.phonetics||[]),...(free?.phonetics||[])]};
+  moeinRows=moein||[];
   if(!getFa(record).length&&!record.senses?.length){const senses=await wiktionaryEn(word);if(senses.length)record={...record,senses,source:'Wiktionary CC BY-SA'}}
-  await put({id:'en:'+key,lang:'en',word:record.english||word,record,source:record.source||'Openjam + Free Dictionary',updated:Date.now()});
+  if(open||free)await put({id:'en:'+key,lang:'en',word:record.english||word,record,source:record.source||'Openjam + Free Dictionary',updated:Date.now()});
  }
- const senses=record.senses||[],phon=(record.phonetics||[]).find(p=>p.variant==='us'||/us|american/i.test(p.audio_url||p.audio||''))||(record.phonetics||[])[0]||{};
- const fa=getFa(record),def=senses.filter(s=>s.definition_en),syn=[...new Set(senses.flatMap(s=>s.synonyms||[]))].slice(0,18),ant=[...new Set(senses.flatMap(s=>s.antonyms||[]))].slice(0,18);
- box.innerHTML='<article class="eng-dict-entry aba-lex-detail"><button type="button" class="english-chip" id="abaLexBack">← نتایج</button><header><div><h2 dir="ltr">'+esc(record.english||word)+'</h2><small>'+esc(record.level||record.group||'فرهنگ لغت چندمنبعی')+'</small></div><div class="btnrow"><button type="button" class="english-chip" id="abaLexSpeak">🔊 تلفظ</button>'+(phon.audio_url||phon.audio?'<button type="button" class="english-chip" id="abaLexAudio">▶ فایل صوتی</button>':'')+'<button type="button" class="english-chip" id="abaLexFav">'+(favorites().includes('en:'+key)?'★ نشان‌شده':'☆ ذخیره')+'</button></div></header>'+(phon.ipa||phon.text?'<p dir="ltr" class="aba-lex-ipa">'+esc(phon.ipa||phon.text)+'</p>':'')+(fa.length?'<section><h3>معنی فارسی</h3><p>'+esc(fa.join('؛ '))+'</p></section>':'<section><p>ترجمه فارسی این مدخل در منابع متصل پیدا نشد.</p></section>')+def.slice(0,16).map(s=>'<section class="aba-lex-sense"><b>'+esc(s.part_of_speech||'تعریف')+'</b><p dir="ltr">'+esc(s.definition_en)+'</p>'+(s.example_en?'<p dir="ltr" class="small">'+esc(s.example_en)+'</p>':'')+'</section>').join('')+(syn.length?'<section><h3>مترادف‌ها</h3><p dir="ltr">'+syn.map(esc).join(' · ')+'</p></section>':'')+(ant.length?'<section><h3>متضادها</h3><p dir="ltr">'+ant.map(esc).join(' · ')+'</p></section>':'')+'<p class="small">منابع: Openjam (MIT)، Free Dictionary/Wiktionary (CC BY-SA). معنی‌ها ممکن است بسته به بافت جمله متفاوت باشند.</p></article>';
+ const displayRecord={...record};
+ const moeinMeanings=moeinRows.map(x=>x.record?.localMeaning).filter(Boolean);
+ if(moeinMeanings.length)displayRecord.localMeaning=[getFa(record).join('؛ '),...moeinMeanings].filter(Boolean).join('؛ ');
+ const senses=displayRecord.senses||[],phon=(displayRecord.phonetics||[]).find(p=>p.variant==='us'||/us|american/i.test(p.audio_url||p.audio||''))||(displayRecord.phonetics||[])[0]||{};
+ const fa=getFa(displayRecord),def=senses.filter(s=>s.definition_en),syn=[...new Set(senses.flatMap(s=>s.synonyms||[]))].slice(0,18),ant=[...new Set(senses.flatMap(s=>s.antonyms||[]))].slice(0,18);
+ box.innerHTML='<article class="eng-dict-entry aba-lex-detail"><button type="button" class="english-chip" id="abaLexBack">← نتایج</button><header><div><h2 dir="ltr">'+esc(displayRecord.english||word)+'</h2><small>'+esc(displayRecord.level||displayRecord.group||'فرهنگ لغت چندمنبعی')+'</small></div><div class="btnrow"><button type="button" class="english-chip" id="abaLexSpeak">🔊 تلفظ</button>'+(phon.audio_url||phon.audio?'<button type="button" class="english-chip" id="abaLexAudio">▶ فایل صوتی</button>':'')+'<button type="button" class="english-chip" id="abaLexFav">'+(favorites().includes('en:'+key)?'★ نشان‌شده':'☆ ذخیره')+'</button></div></header>'+(phon.ipa||phon.text?'<p dir="ltr" class="aba-lex-ipa">'+esc(phon.ipa||phon.text)+'</p>':'')+(fa.length?'<section><h3>معنی فارسی</h3><p>'+esc(fa.join('؛ '))+'</p></section>':'<section><p>ترجمه فارسی این مدخل در منابع متصل پیدا نشد.</p></section>')+def.slice(0,16).map(s=>'<section class="aba-lex-sense"><b>'+esc(s.part_of_speech||'تعریف')+'</b><p dir="ltr">'+esc(s.definition_en)+'</p>'+(s.example_en?'<p dir="ltr" class="small">'+esc(s.example_en)+'</p>':'')+'</section>').join('')+(syn.length?'<section><h3>مترادف‌ها</h3><p dir="ltr">'+syn.map(esc).join(' · ')+'</p></section>':'')+(ant.length?'<section><h3>متضادها</h3><p dir="ltr">'+ant.map(esc).join(' · ')+'</p></section>':'')+'<p class="small">منابع: Openjam، Free Dictionary/Wiktionary و واژه‌یاب (برای فرهنگ‌های فارسی). محتوای فرهنگ‌های دارای محدودیت بازنشر فقط به‌صورت آنلاین نمایش داده می‌شود.</p></article>';
  $('abaLexBack').onclick=()=>searchEnglish($('dictionarySearch')?.value||word);
  $('abaLexSpeak').onclick=()=>window.speakEnglish?.(word);
  $('abaLexAudio')?.addEventListener('click',()=>{const src=phon.audio_url||phon.audio;if(src){const a=new Audio(src.startsWith('//')?'https:'+src:src);a.play().catch(()=>status('پخش فایل صوتی ممکن نشد'))}});
  $('abaLexFav').onclick=()=>{const a=favorites(),id='en:'+key;favSave(a.includes(id)?a.filter(x=>x!==id):[...a,id]);$('abaLexFav').textContent=favorites().includes(id)?'★ نشان‌شده':'☆ ذخیره'};
 }
 async function searchFaOnline(q){
- const root=$('abaPersianDictionaryResults');if(!root)return;const token=++seq,query=String(q||'').trim();if(query.length<2||!navigator.onLine)return;
+ const root=$('abaPersianDictionaryResults');if(!root)return;
+ const token=++seq,query=String(q||'').trim();if(query.length<2||!navigator.onLine)return;
  try{
+  const moein=await fetchVajehyab(query,'all').catch(()=>[]);
+  if(token!==seq)return;
+  if(moein.length)root.insertAdjacentHTML('beforeend',moein.map(x=>'<article class="aba-fa-dict-entry aba-fa-online"><div class="aba-fa-dict-title"><strong>'+esc(x.word)+'</strong><span>'+esc(x.source)+'</span></div><p>'+esc(x.record.definition||x.record.localMeaning||'')+'</p><small>نتیجه آنلاین · واژه‌یاب / NestAPI</small></article>').join(''));
   const data=await fetchJSON(FA_API+'?action=query&format=json&list=search&srsearch='+encodeURIComponent(query)+'&srlimit=6&origin=*');
   if(token!==seq)return;const hits=data.query?.search||[];if(!hits.length)return;
   const pages=await fetchJSON(FA_API+'?action=query&format=json&prop=extracts&explaintext=1&exsectionformat=plain&origin=*&titles='+encodeURIComponent(hits[0].title));
@@ -116,7 +125,7 @@ async function searchFaOnline(q){
   const record={definition:String(p.extract).slice(0,5000),synonyms:'',example:'',wikiUrl:'https://fa.wiktionary.org/wiki/'+encodeURIComponent(p.title)};
   await put({id:'fa:'+norm(p.title),lang:'fa',word:p.title,record,source:'ویکی‌واژه فارسی · CC BY-SA',updated:Date.now()});
   root.insertAdjacentHTML('beforeend','<article class="aba-fa-dict-entry aba-fa-online"><div class="aba-fa-dict-title"><strong>'+esc(p.title)+'</strong><span>ویکی‌واژه · آنلاین</span></div><p>'+esc(record.definition)+'</p><a target="_blank" rel="noopener" href="'+esc(record.wikiUrl)+'">مشاهده منبع و تاریخچه مدخل</a></article>');
- }catch(e){if(token===seq)status('منبع آنلاین فارسی موقتاً پاسخ نداد؛ مدخل‌های ذخیره‌شده همچنان در دسترس‌اند')}
+ }catch(e){if(token===seq)status('فرهنگ‌های آنلاین فارسی موقتاً پاسخ ندادند؛ مدخل‌های ذخیره‌شده همچنان در دسترس‌اند')}
 }
 function searchPersian(q){
  const root=$('abaPersianDictionaryResults');if(!root)return;const query=String(q||'').trim(),n=norm(query);clearTimeout(faTimer);const token=++seq;
