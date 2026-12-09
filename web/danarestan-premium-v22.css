@@ -208,3 +208,38 @@ body.dana-pdf-open{overflow:hidden}
  .dana-pdf-shelf-head{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.dana-pdf-grade{transition:none}}
+
+
+/* SMS verification experience v23 */
+.dana-sms-panel{padding:0!important;overflow:hidden;border:1px solid #e3e8ec!important;border-radius:24px!important;background:#fff!important;box-shadow:0 18px 48px rgba(17,48,66,.13)!important}
+.dana-sms-heading{display:flex;align-items:center;gap:14px;padding:20px 20px 17px;background:linear-gradient(125deg,#173d53,#245d70);color:#fff}
+.dana-sms-emblem{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#f7dda1,#d4a84d);color:#173d53;font-size:25px;box-shadow:0 8px 18px #091c2a35}
+.dana-sms-eyebrow{display:block;color:#f5dba4;font-size:10px;font-weight:900;letter-spacing:.3px}
+.dana-sms-heading h3{margin:2px 0 0!important;color:#fff!important;font-size:19px!important;font-weight:900}
+.dana-sms-heading p{margin:2px 0 0;color:#e3edf0;font-size:11px}
+.dana-sms-steps{display:flex;gap:8px;padding:15px 18px 4px}
+.dana-sms-step{display:flex;align-items:center;gap:7px;flex:1;padding:8px 10px;border:1px solid #e5eaed;border-radius:12px;background:#f7f9fa;color:#81909a;font-size:10px;font-weight:800}
+.dana-sms-step b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e5eaed;color:#647782;font-size:11px}
+.dana-sms-step.active{border-color:#d6bd87;background:#fbf7ed;color:#674f24}
+.dana-sms-step.active b{background:#b58a43;color:#fff}
+.dana-sms-mode{margin:12px 18px 14px!important;padding:4px!important;border-radius:13px!important;background:#f1f4f5!important}
+.dana-sms-mode button{flex:1;min-height:40px;border-radius:10px!important;font-size:12px!important;font-weight:800!important}
+.dana-sms-mode button.active{background:#fff!important;color:#173d53!important;box-shadow:0 3px 10px #173d5314!important}
+.dana-sms-signup{padding:0 18px;gap:10px!important}
+.dana-sms-panel label{display:block;margin:0 0 5px;color:#304858;font-size:12px;font-weight:900}
+.dana-sms-panel input,.dana-sms-panel select{width:100%;min-width:0;min-height:45px;border:1px solid #dfe6e9!important;border-radius:12px!important;background:#fbfcfc!important;color:#1c3442!important;padding:10px 12px!important;font-size:13px!important;box-shadow:none!important}
+.dana-sms-panel input:focus,.dana-sms-panel select:focus{border-color:#b58a43!important;box-shadow:0 0 0 3px #b58a4320!important;outline:0}
+.dana-sms-phone-field{padding:14px 18px 0}
+.dana-sms-phone-field small{display:block;margin-top:4px;color:#82919a;font-size:10px}
+.dana-sms-send{display:flex!important;align-items:center;justify-content:space-between;width:calc(100% - 36px);margin:14px 18px 12px!important;padding:12px 16px!important;min-height:48px!important;border-radius:13px!important;background:linear-gradient(120deg,#f2d18a,#d9ae5a)!important;color:#35290f!important;box-shadow:0 6px 15px #b58a4328!important}
+.dana-sms-send b{font-size:20px}.dana-sms-send:disabled,.dana-otp-verify:disabled{opacity:.62;cursor:wait}
+.dana-otp-code-wrap{margin:0 18px 14px;padding:15px;border:1px solid #e6dfce;border-radius:16px;background:linear-gradient(145deg,#fcfaf5,#fff)}
+.dana-otp-code-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dana-otp-code-head label{margin:0}.dana-otp-code-head small{display:block;color:#84919a;font-size:10px}
+.dana-otp-lock{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#f4ead3}
+.dana-sms-panel .dana-otp-input{height:58px!important;text-align:center;direction:ltr;letter-spacing:.55em;font-size:25px!important;font-weight:900;font-variant-numeric:tabular-nums;background:#fff!important;border:1px dashed #c7a86c!important}
+.dana-otp-verify{width:100%;margin-top:11px!important;min-height:47px!important;border-radius:12px!important}
+.dana-sms-message{margin:0 18px 12px!important;padding:11px 12px!important;border-radius:12px!important;background:#f3f6f7!important;color:#61747f!important;font-size:11px!important;line-height:1.9}
+.dana-sms-back{display:block;margin:0 auto 17px;padding:7px 12px;background:transparent;color:#607987;font-size:11px;font-weight:800}
+.dana-sms-panel .amir-auth-fieldgrid>div{min-width:0}
+@media(max-width:430px){.dana-sms-heading{padding:17px 15px}.dana-sms-steps{padding-right:14px;padding-left:14px}.dana-sms-signup{padding-right:14px;padding-left:14px}.dana-sms-phone-field{padding-right:14px;padding-left:14px}.dana-sms-send{width:calc(100% - 28px);margin-right:14px!important;margin-left:14px!important}.dana-otp-code-wrap{margin-right:14px;margin-left:14px}.dana-sms-message{margin-right:14px!important;margin-left:14px!important}}

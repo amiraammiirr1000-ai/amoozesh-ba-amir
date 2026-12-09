@@ -9,12 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual-polish-v14.css">
-<link rel="stylesheet" href="visual-polish-v15.css">
-<link rel="stylesheet" href="visual-polish-v16.css">
-<link rel="stylesheet" href="home-refresh-v17.css">
-<link rel="stylesheet" href="support-center-v1.css">
-<link rel="stylesheet" href="subscriptions-v1.css">
+<link rel="stylesheet" href="visual-polish-v14.css?v=23">
+<link rel="stylesheet" href="visual-polish-v15.css?v=23">
+<link rel="stylesheet" href="visual-polish-v16.css?v=23">
+<link rel="stylesheet" href="home-refresh-v17.css?v=23">
+<link rel="stylesheet" href="support-center-v1.css?v=23">
+<link rel="stylesheet" href="subscriptions-v1.css?v=23">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>دانارستان | آموزش با امیر · سامانه یادگیری</title>
 <style>
@@ -226,11 +226,11 @@ body[data-theme="midnight"] .dashboard-action{background:#17243a;border-color:#3
   text-align: center;
 }
 </style>
-<link rel="stylesheet" href="visual-polish-v18.css">
-<link rel="stylesheet" href="visual-polish-v19.css">
-<link rel="stylesheet" href="visual-identity-v20.css">
-<link rel="stylesheet" href="visual-polish-v21.css">
-<link rel="stylesheet" href="learning-tools-grade-v2.css">
+<link rel="stylesheet" href="visual-polish-v18.css?v=23">
+<link rel="stylesheet" href="visual-polish-v19.css?v=23">
+<link rel="stylesheet" href="visual-identity-v20.css?v=23">
+<link rel="stylesheet" href="visual-polish-v21.css?v=23">
+<link rel="stylesheet" href="learning-tools-grade-v2.css?v=23">
 
 <!-- release 2.9.9: redesigned home and organized learning folders -->
 <!-- MathJax: نمایش استاندارد فرمول‌ها، کسرها، توان و رادیکال در پاسخ معلم هوشمند -->
@@ -299,7 +299,7 @@ body:not(.app-entered) .app{display:none!important}
 @media(max-width:720px){#publicLanding .pl-navlinks{display:none}#publicLanding .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#publicLanding .pl-grades{grid-template-columns:repeat(3,1fr)}#publicLanding .pl-steps{grid-template-columns:1fr}#publicLanding .pl-bottom{align-items:flex-start;flex-direction:column}}
 @media(max-width:430px){#publicLanding .pl-grid{grid-template-columns:1fr}#publicLanding .pl-hero{border-radius:22px}#publicLanding .pl-brand{font-size:15px}}
 </style>
-<link rel="stylesheet" href="danarestan-premium-v22.css">
+<link rel="stylesheet" href="danarestan-premium-v22.css?v=23">
 </head>
 <body>
 
@@ -824,7 +824,7 @@ function installApp(){const msg=document.getElementById('installMsg');if(deferre
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.textContent='نصب برنامه';});
 function shareApp(){if(navigator.share){navigator.share({title:'آموزش با امیر',text:'سامانه یادگیری ریاضی ششم با امیر محمدیان'}).catch(()=>{});}else{const t='آموزش با امیر | هدف یادگیری است.';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('متن معرفی کپی شد.'));}else alert(t);}}
 try{const savedPhoto=localStorage.getItem('amirProfilePhoto');if(savedPhoto)document.getElementById('profilePhoto').src=savedPhoto;}catch(e){}
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=130',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}));}
 initTheme();
 
 
@@ -1395,7 +1395,7 @@ const oldEnglishInit=initEnglishHub;initEnglishHub=function(){oldEnglishInit();i
 </script>
 <script src="backend-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth.js"></script>
+<script src="auth.js?v=23"></script>
 <script src="guided-onboarding-v1.js"></script>
 
 <script>
