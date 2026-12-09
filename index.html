@@ -824,7 +824,7 @@ function installApp(){const msg=document.getElementById('installMsg');if(deferre
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installBtn');if(b)b.textContent='نصب برنامه';});
 function shareApp(){if(navigator.share){navigator.share({title:'آموزش با امیر',text:'سامانه یادگیری ریاضی ششم با امیر محمدیان'}).catch(()=>{});}else{const t='آموزش با امیر | هدف یادگیری است.';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('متن معرفی کپی شد.'));}else alert(t);}}
 try{const savedPhoto=localStorage.getItem('amirProfilePhoto');if(savedPhoto)document.getElementById('profilePhoto').src=savedPhoto;}catch(e){}
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=130',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}));}
 initTheme();
 
 
