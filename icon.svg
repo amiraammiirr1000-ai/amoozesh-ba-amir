@@ -1,19 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
-<title id="t">نشان دانارستان</title><desc id="d">کتاب گشوده، درخت دانش، ستاره و کلاه فارغ‌التحصیلی</desc>
-<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#092b49"/><stop offset=".55" stop-color="#145c78"/><stop offset="1" stop-color="#283d83"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".55" stop-color="#ffc84b"/><stop offset="1" stop-color="#e99a20"/></linearGradient>
- <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5f36c"/><stop offset="1" stop-color="#2ab783"/></linearGradient>
- <filter id="sh"><feGaussianBlur stdDeviation="2.4"/></filter>
-</defs>
-<rect width="128" height="128" rx="29" fill="url(#bg)"/>
-<circle cx="102" cy="27" r="20" fill="#fff" opacity=".055"/>
-<path d="M64 42 13 27 64 10l51 17-51 15Z" fill="url(#gold)" stroke="#fff1bc" stroke-width="1.5"/>
-<path d="M102 32v18" stroke="#ffd76a" stroke-width="3" stroke-linecap="round"/><path d="M102 49c-6 4-6 12 0 15 6-3 6-11 0-15Z" fill="url(#gold)"/>
-<path d="M64 52c-15-10-31-10-47-5v50c18-5 33-3 47 8 14-11 29-13 47-8V47c-16-5-32-5-47 5Z" fill="#fff" fill-opacity=".12" stroke="#f8fbff" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M64 54v50" stroke="#f8fbff" stroke-width="2.5" opacity=".8"/>
-<path d="M64 86c-9-8-18-10-29-8-1-11 5-21 16-23 6 6 10 14 13 23 3-9 7-17 13-23 11 2 17 12 16 23-11-2-20 0-29 8Z" fill="url(#leaf)"/>
-<path d="M64 88v13" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
-<path d="m64 27 3.5 7.5 8.2 1.1-6 5.7 1.5 8-7.2-4-7.2 4 1.5-8-6-5.7 8.2-1.1Z" fill="url(#gold)" stroke="#fff1bc" stroke-width="1"/>
-<path d="M21 112c15-7 29-6 43 2 14-8 28-9 43-2" fill="none" stroke="#ffd56a" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">نشان دانارستان</title><desc id="desc">کتاب گشوده با مسیر رشد و نشان طلایی دانش</desc>
+<defs><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102d42"/><stop offset=".58" stop-color="#1b5264"/><stop offset="1" stop-color="#2b6b70"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e2a8"/><stop offset=".55" stop-color="#d5aa60"/><stop offset="1" stop-color="#a97835"/></linearGradient><linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7efec"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#071b27" flood-opacity=".28"/></filter></defs>
+<rect x="12" y="12" width="488" height="488" rx="112" fill="url(#navy)"/>
+<path d="M75 132c65-33 128-28 181 15 53-43 116-48 181-15v239c-66-25-127-18-181 26-54-44-115-51-181-26z" fill="#fff" opacity=".035"/>
+<g filter="url(#shadow)"><path d="M256 174c-57-43-119-52-181-27v190c68-18 126-8 181 38z" fill="url(#paper)" stroke="#d7e4df" stroke-width="8" stroke-linejoin="round"/><path d="M256 174c57-43 119-52 181-27v190c-68-18-126-8-181 38z" fill="url(#paper)" stroke="#d7e4df" stroke-width="8" stroke-linejoin="round"/><path d="M256 176v198" stroke="#9eafab" stroke-width="7" stroke-linecap="round"/><path d="M104 198c45-12 87-7 125 15M104 236c43-11 84-6 125 14M104 274c42-10 82-6 125 13M408 198c-45-12-87-7-125 15M408 236c-43-11-84-6-125 14M408 274c-42-10-82-6-125 13" fill="none" stroke="#c7d5d1" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M256 329c-9-43-29-78-63-104 4 51 24 87 63 104zm0 0c9-43 29-78 63-104-4 51-24 87-63 104zm0 0c-40-7-70-2-96 18 34 22 67 21 96-18zm0 0c40-7 70-2 96 18-34 22-67 21-96-18z" fill="#4d9b7e" stroke="#2d775f" stroke-width="5" stroke-linejoin="round"/>
+<path d="M256 330v56" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/><path d="M256 78l16 34 37 5-27 26 7 37-33-18-33 18 7-37-27-26 37-5z" fill="url(#gold)" stroke="#fff0c7" stroke-width="5" stroke-linejoin="round"/><circle cx="256" cy="117" r="7" fill="#fff5d6"/><path d="M112 422c48-16 96-13 144 11 48-24 96-27 144-11" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
 </svg>
