@@ -1,0 +1,56 @@
+/* Danarestan v21 — calm, premium educational interface */
+:root{
+ --aba-brand:#243d70;--aba-brand-2:#345c96;--aba-accent:#d69b36;--aba-surface:#fff;
+ --aba-bg:#f4f6fa;--aba-ink:#17243a;--aba-muted:#68768a;--aba-line:#e1e7f0;
+ --aba-shadow:0 12px 32px rgba(24,43,78,.075);--aba-radius:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:"Vazirmatn",Tahoma,sans-serif;background:var(--aba-bg);color:var(--aba-ink);font-size:15px;line-height:1.9;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e6b958;outline-offset:3px}
+.app{max-width:1120px;background:transparent}
+.content{padding:clamp(14px,3vw,26px)}
+.top{background:linear-gradient(122deg,#182e53 0%,#294d82 58%,#42679a 100%);border-radius:0 0 30px 30px;padding:24px clamp(18px,4vw,34px) 30px;box-shadow:0 12px 32px #1a315022}
+.brand{font-size:clamp(19px,2.4vw,24px);letter-spacing:-.35px}
+.logo{border-radius:17px;box-shadow:0 7px 18px #091a3440}
+.welcome{margin-top:24px}.welcome h1{font-size:clamp(22px,3vw,30px);line-height:1.55;letter-spacing:-.4px}.welcome p{font-size:14px;max-width:650px}
+.section-head{margin:24px 2px 13px}.section-head h2{font-size:18px;font-weight:900;letter-spacing:-.2px}
+.card,.english-card,.english-unit,.eng-unit-detail,.g6pdf-card{border:1px solid var(--aba-line);border-radius:var(--aba-radius);box-shadow:var(--aba-shadow);padding:clamp(15px,2.5vw,21px)}
+.grid{gap:13px}
+.btn,.english-primary,.english-secondary,.english-chip,.g6pdf-link{min-height:44px;border-radius:13px;font-size:13px;font-weight:800;padding:10px 16px;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn{background:linear-gradient(130deg,var(--aba-brand),var(--aba-brand-2));box-shadow:0 5px 13px #243d7020}
+.btn.gold{background:linear-gradient(130deg,#f3d28a,#e5b34f);color:#38290e}
+.btn.light,.btn.outline{background:#f1f4f9;color:#2d466f;border:1px solid #e0e6f0;box-shadow:none}
+.btn:active,.english-chip:active,.g6pdf-link:active{transform:translateY(1px) scale(.985)}
+input.input, .amir-auth-panel input,.amir-auth-panel select,.english-search input{min-height:46px;border-radius:13px;border:1px solid #dce3ed;background:#fff;padding:11px 14px;font-size:14px}
+input.input:focus,.amir-auth-panel input:focus,.amir-auth-panel select:focus{border-color:#6f8fc2;box-shadow:0 0 0 4px #6f8fc21c;outline:0}
+.small,.muted{font-size:12px;line-height:1.85;color:var(--aba-muted)}
+.nav{height:calc(76px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:#ffffffed;border-top:1px solid #e5eaf2;box-shadow:0 -8px 28px #152b4b12}
+.navinner button{height:64px;border-radius:14px 14px 8px 8px;font-size:11px;font-weight:800}
+.navinner button.active{background:#edf2fb;color:#24477d}
+.navinner button .ico{font-size:22px}
+.aba-global-backbar{position:sticky;top:8px;z-index:20;margin:0 0 15px;padding:7px 0;background:color-mix(in srgb,var(--aba-bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid #e4e9f1}
+.aba-global-back{min-height:43px;padding:8px 15px;border-radius:13px;background:#fff;border:1px solid #dfe6f0;color:#263f6b;box-shadow:0 4px 12px #203b6410;font-size:13px}
+.aba-back-arrow{font-size:24px}
+.aba-back-context{font-size:12px;color:#718096}
+.view{animation:abaViewIn .2s ease-out}
+@keyframes abaViewIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.visual-card,.dashboard-action,.eng-unit-card,.g6pdf-chapter{border-radius:18px;overflow:hidden;box-shadow:0 6px 18px #1a31500c;transition:transform .16s ease,box-shadow .16s ease}
+.visual-card img{height:clamp(100px,16vw,145px);object-fit:cover}
+.visual-card b{font-size:13px}.visual-card small{font-size:11px}
+.dashboard-launch{border-radius:22px;padding:19px;background:linear-gradient(125deg,#fff,#f0f4fc 62%,#fff8ed);border:1px solid #e0e7f2;box-shadow:var(--aba-shadow)}
+.dashboard-action{padding:14px 12px;min-height:112px}
+.dashboard-action b{font-size:13px}.dashboard-action small{font-size:11px}
+.english-hero,.g6pdf-hero{border-radius:23px;box-shadow:var(--aba-shadow)}
+.english-card-head h3{font-size:18px}
+.english-label{font-size:13px}
+.eng-word-card{border-radius:14px;background:#f4f7fc}
+.eng-word-card b{font-size:17px}
+.dictionary-entry,.eng-dict-entry,.aba-fa-dict-entry{border-radius:15px}
+.amir-auth-panel{border-radius:26px!important}
+.amir-auth-panel input,.amir-auth-panel select{font-size:14px}
+.amir-auth-panel label{font-size:13px;font-weight:800}
+@media(min-width:760px){.grid{gap:16px}.card{margin-bottom:16px}.content{padding:26px 30px}}
+@media(max-width:430px){body{font-size:14px}.top{padding:20px 16px 24px}.content{padding:13px}.card{padding:14px;border-radius:17px}.section-head h2{font-size:16px}.btn{padding:10px 12px}.navinner button{flex-basis:76px!important;min-width:76px!important}.dashboard-launch-grid{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -1,0 +1,210 @@
+/* Danarestan premium design system v22 — restrained editorial identity, consistent surfaces, accessible mobile UI */
+:root{
+ --dana-ink:#172b3b;--dana-muted:#667989;--dana-brand:#173d53;--dana-brand-2:#245a70;
+ --dana-accent:#b58a43;--dana-accent-soft:#f5eddd;--dana-teal:#2e776e;
+ --dana-bg:#f3f5f6;--dana-surface:#fff;--dana-surface-2:#f7f8f8;--dana-line:#e0e6e8;
+ --dana-shadow:0 10px 28px rgba(19,48,64,.07);--dana-shadow-hover:0 16px 34px rgba(19,48,64,.12);
+ --dana-radius:19px;--dana-radius-sm:13px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{background:linear-gradient(180deg,#f7f8f7 0,#f1f4f4 100%);color:var(--dana-ink);font-family:"Vazirmatn","Estedad",Tahoma,sans-serif;font-size:14px;line-height:1.9;letter-spacing:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{font-family:inherit;font-size:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c39b57;outline-offset:3px}
+.app{max-width:1160px;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.top{position:relative;overflow:hidden;padding:22px clamp(17px,4vw,36px) 25px;border-radius:0 0 30px 30px;background:linear-gradient(118deg,#102e42 0%,#17475a 58%,#315f68 100%);box-shadow:0 14px 34px rgba(14,42,57,.16);isolation:isolate}
+.top:before{content:"";position:absolute;z-index:-1;inset:auto auto -150px -70px;width:340px;height:340px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 24px #ffffff08,0 0 0 54px #ffffff06}
+.top:after{content:"";position:absolute;z-index:-1;right:58%;top:-120px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ffffff0d,transparent 70%)}
+.brandrow{gap:14px;align-items:center}
+.top .logo{width:60px;height:60px;object-fit:contain;border:1px solid #ffffff60;border-radius:18px;background:#fff;box-shadow:0 8px 22px #071d2b50;padding:2px}
+.top .brand{font-size:clamp(19px,4.4vw,23px);font-weight:900;letter-spacing:-.3px;color:#fff}
+.top .sub{font-size:11px;color:#d4e2e7;letter-spacing:.1px}
+.top .welcome{margin-top:20px;max-width:760px}
+.top .welcome h1{font-size:clamp(21px,4.8vw,29px);line-height:1.65;letter-spacing:-.45px;font-weight:900;color:#fff;text-shadow:none}
+.top .welcome p{max-width:680px;color:#dce7ea;font-size:13px;line-height:2}
+.top .pill{border:1px solid #ffffff40;background:#ffffff12;color:#f1e7d3;padding:5px 12px;font-weight:700;backdrop-filter:blur(8px)}
+.content{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+.global-search{margin:0 0 20px;padding:13px 15px;border:1px solid var(--dana-line);border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(19,48,64,.045)}
+.global-search>label{font-size:12px;font-weight:900;color:var(--dana-brand);margin-bottom:7px}
+.global-search-row{gap:9px}
+.global-search-row>span{display:grid;place-items:center;width:34px;height:38px;border-radius:10px;background:#edf3f3;color:var(--dana-brand);font-size:18px}
+.global-search-row .input{background:#f8faf9;border-color:#e4e9e9;min-height:44px}
+.global-search-row .btn{min-height:44px}
+.section-head{margin:22px 1px 12px;gap:12px}
+.section-head h2,.section-head h3{color:var(--dana-brand);font-size:17px;font-weight:900;letter-spacing:-.2px}
+.section-head .tag{background:var(--dana-accent-soft);color:#785a27;border:1px solid #eadfc9}
+.card,.view>.card,.view .card{background:var(--dana-surface);border:1px solid var(--dana-line);border-radius:var(--dana-radius);box-shadow:var(--dana-shadow);padding:clamp(14px,2.4vw,21px)}
+.card:has(> .section-head){padding-top:17px}
+.small,.mutedbox,.muted{color:var(--dana-muted);font-size:12px;line-height:1.95}
+.mutedbox{background:#f5f7f7;border:1px solid #e7ebeb;border-radius:14px;padding:12px}
+.btn,.english-primary,.english-secondary,.english-chip,.g6pdf-link{min-height:43px;border-radius:12px;font-weight:800;letter-spacing:0}
+.btn{padding:10px 15px;background:linear-gradient(130deg,#173e54,#285f70);border:1px solid transparent;box-shadow:0 4px 11px #173e5418;color:#fff}
+.btn.gold{background:linear-gradient(130deg,#e4c27f,#c99b4d);color:#2c2a23;box-shadow:0 4px 12px #9c743522}
+.btn.light{background:#edf2f2;border:1px solid #e0e7e7;color:#294a59;box-shadow:none}
+.btn.outline{background:#fff;border:1px solid #d6e0e1;color:#315365;box-shadow:none}
+.btn:active{transform:translateY(1px);filter:brightness(.97)}
+.input,input.input,textarea.input,select.input,.view input,.view textarea,.view select{min-height:44px;border:1px solid #dce4e5;border-radius:12px;background:#fff;color:var(--dana-ink);padding:10px 13px}
+.input:focus,input:focus,textarea:focus,select:focus{border-color:#6e9298;box-shadow:0 0 0 3px #6e92981c;outline:0}
+.grid{gap:12px}
+.stat{border-top:2px solid #c5a263;background:linear-gradient(145deg,#fff,#fbfaf6);border-radius:16px}
+.stat strong{color:var(--dana-brand)}
+.lesson-icon{border-radius:14px;background:#edf3f2;color:#2c6c68}
+.progress{height:9px;background:#e8eded;border-radius:99px;overflow:hidden}
+.progress span{border-radius:99px;background:linear-gradient(90deg,#2c8273,#b89a5c)}
+.tag,.chip{border-radius:999px}
+.view:not(#home){min-height:55vh}
+.view>.section-head{padding:12px 15px;border:1px solid var(--dana-line);border-radius:15px;background:linear-gradient(110deg,#fff,#f7f8f6);box-shadow:0 4px 15px #153d5108;margin:0 0 16px}
+.view>.section-head h2{margin:0;color:var(--dana-brand);font-size:18px}
+.view .lesson,.view .product,.view .student-row,.view .assignment-row,.view .memory-item{border-radius:15px}
+.view .option{min-height:47px;border:1px solid #e1e7e8;border-radius:13px;background:#f8faf9;padding:12px 14px}
+.view .option.selected{border-color:#6d9691;background:#edf5f2}
+.view .option.correct{border-color:#388a70;background:#eaf5ef}
+.view .option.wrong{border-color:#c66c65;background:#fbefed}
+#lesson .lesson-body{border:1px solid var(--dana-line);border-radius:18px;background:#fff;box-shadow:var(--dana-shadow);padding:clamp(15px,3vw,24px)}
+#lesson .lesson-body h3{color:var(--dana-brand);font-size:17px;font-weight:900}
+#lesson .example{border:1px solid #dfe9e7;border-right:4px solid #56877d;border-radius:14px;background:#f3f8f6;padding:13px}
+#quiz .question{font-size:16px;line-height:2}
+#tutor .chatlog{border:1px solid #e0e7e9;border-radius:16px;background:#f5f8f8}
+#tutor .bubble{border-radius:15px;line-height:2.05}
+#tutor .bubble.bot{background:#fff;border:1px solid #e1e8e9}
+#tutor .bubble.user{background:#e8f1f0;border:1px solid #d6e5e2}
+#english .english-hero{background:linear-gradient(120deg,#153b54,#246c70);border:1px solid #3c7b7a}
+#english .english-tab.active{background:#1b5360;border-color:#1b5360}
+#english .english-card{border:1px solid var(--dana-line);border-radius:17px;box-shadow:0 6px 20px #173d5010}
+#english .english-icon{background:#edf3f2;color:#315f64}
+#english .english-note{background:#f4f7f6;border-color:#dfe8e5;color:#596e72}
+.dictionary-entry,.eng-dict-entry,.aba-fa-dict-entry{border:1px solid #e1e7e8;border-radius:13px;background:#fff}
+.nav{height:calc(76px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:rgba(255,255,255,.96);border-top:1px solid #dfe6e7;box-shadow:0 -8px 28px rgba(19,48,64,.09);backdrop-filter:blur(18px);z-index:100}
+.navinner{max-width:1160px;min-width:0!important;align-items:stretch;gap:3px}
+.navinner button{position:relative;min-height:62px;height:64px;flex:0 0 78px!important;min-width:78px!important;border-radius:12px 12px 7px 7px;background:transparent;color:#73838b;font-size:10px;font-weight:800;padding:7px 4px}
+.navinner button.active{background:#eff4f2;color:#1e5b61;border-top:0}
+.navinner button.active:after{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 4px 4px;background:#b58a43}
+.navinner button .ico{font-size:21px;line-height:1.25}
+.nav .nav-arrow{border:1px solid #e1e8e8;background:#f2f5f4;color:#345a61}
+.aba-global-backbar{border-color:#e0e7e7}
+.aba-global-back{border-radius:12px;border-color:#dce5e5;color:#315765;background:#fff;box-shadow:0 3px 10px #173d5009}
+.home-v3-photo-hero,.home-hero{border-radius:24px;box-shadow:0 15px 34px rgba(17,49,66,.15);overflow:hidden}
+#home .home-hero{min-height:270px;border:1px solid #ffffff80}
+#home .home-hero-shade{background:linear-gradient(90deg,rgba(9,31,43,.93) 0%,rgba(9,31,43,.76) 48%,rgba(9,31,43,.12) 100%)}
+#home .home-hero-copy{padding:clamp(22px,4vw,34px)}
+#home .home-photo-label{background:#ffffff18;border:1px solid #ffffff45;letter-spacing:.1px}
+#home .home-hero-copy h2{font-size:clamp(22px,4.6vw,32px);line-height:1.7;max-width:500px}
+#home .home-primary-action{background:linear-gradient(120deg,#e6c27b,#c99c52);color:#26343a;border-radius:12px;box-shadow:0 5px 14px #0b233733}
+#home .home-secondary-action{border-radius:12px;background:#ffffff1a;border-color:#ffffff60}
+#home .home-section-title h2{color:var(--dana-brand);font-weight:900}
+#home .home-section-title>div>span{color:#8a7959;letter-spacing:1.3px}
+#home .home-grade-card{border:1px solid #e0e7e7;border-radius:14px;background:#fff;box-shadow:0 3px 12px #173d5008}
+#home .home-grade-card>span{background:#eef3f2;color:#315d61;border-radius:10px}
+#home .home-grade-card.is-active{background:#eff5f2;border-color:#8eaaa0;box-shadow:0 5px 15px #477a6c18}
+#home .home-grade-card.is-active>span{background:#285f63;color:#fff}
+#home .home-subject-card{border:1px solid #e0e7e7;border-radius:16px;background:#fff;box-shadow:0 5px 15px #173d5009}
+#home .home-subject-icon{background:#edf3f2;color:#315f65;border-radius:13px}
+#home .home-subject-english .home-subject-icon{background:#edf4ef;color:#397455}
+#home .home-subject-ai .home-subject-icon{background:#f5f0e5;color:#95713d}
+#home .home-subject-worksheets .home-subject-icon{background:#f2eeee;color:#8b5d58}
+#home .home-progress-card{border:1px solid #e0e7e7;border-radius:17px;background:linear-gradient(145deg,#fff,#f8f9f7);box-shadow:0 8px 20px #173d5009}
+#home .home-details{border:1px solid #e1e7e7;border-radius:14px;box-shadow:0 4px 13px #173d5007}
+#home .home-section{margin-top:26px}
+.home-v3-visual-card,.visual-card,.dashboard-action{border:1px solid var(--dana-line);border-radius:17px;box-shadow:0 7px 20px #173d500d;overflow:hidden}
+.home-v3-visual-card img,.visual-card img{filter:saturate(.88) contrast(1.04)}
+.dashboard-launch{border:1px solid #e1e7e6;border-radius:19px;background:linear-gradient(125deg,#fff,#f4f7f5);box-shadow:var(--dana-shadow)}
+.dashboard-action{background:#fff}
+.english-hero,.g6pdf-hero{border-radius:20px}
+.g6pdf-card,.g6pdf-chapter{border-radius:16px;border-color:var(--dana-line);box-shadow:0 5px 15px #173d5009}
+.chapter-card{border-radius:16px;border-color:#e0e7e7;background:#fff}
+.chapter-toggle{padding:14px 15px}
+.chapter-number{background:linear-gradient(145deg,#285d68,#b58a43);box-shadow:none;border-radius:12px}
+.chapter-explain{border-radius:13px;background:#f4f7f5}
+.worksheet,.aba-ws-premium{border-radius:16px}
+.aba-tree-group,.aba-tree-item{border-radius:13px}
+#abaTreeFab{background:linear-gradient(145deg,#174a59,#2f7771);border-radius:17px;box-shadow:0 8px 22px #123c4b35}
+#abaTreePanel{border-radius:0 0 0 20px;box-shadow:0 14px 35px #0d25333a}
+footer{color:#859399}
+body[data-theme="midnight"]{
+ --dana-ink:#e7edf0;--dana-muted:#aab8bf;--dana-bg:#0d1820;--dana-surface:#14232d;--dana-surface-2:#192b35;--dana-line:#2b404b;
+ background:radial-gradient(ellipse at 12% 0,#1b3741,transparent 38%),#0d1820;color:var(--dana-ink)
+}
+body[data-theme="midnight"] .card,body[data-theme="midnight"] .view>.section-head,body[data-theme="midnight"] .view .card,body[data-theme="midnight"] .global-search,body[data-theme="midnight"] .nav,body[data-theme="midnight"] .nav button{background:var(--dana-surface);color:var(--dana-ink);border-color:var(--dana-line)}
+body[data-theme="midnight"] .section-head h2,body[data-theme="midnight"] .section-head h3,body[data-theme="midnight"] .view>.section-head h2,body[data-theme="midnight"] #home .home-section-title h2{color:#e7edf0}
+body[data-theme="midnight"] .input,body[data-theme="midnight"] input,body[data-theme="midnight"] textarea,body[data-theme="midnight"] select,body[data-theme="midnight"] .option{background:#10202a;color:#e7edf0;border-color:#304652}
+body[data-theme="midnight"] #home .home-grade-card,body[data-theme="midnight"] #home .home-subject-card,body[data-theme="midnight"] #home .home-details,body[data-theme="midnight"] #home .home-progress-card{background:#14232d;border-color:#2b404b}
+body[data-theme="midnight"] .mutedbox,body[data-theme="midnight"] #lesson .example,body[data-theme="midnight"] #tutor .chatlog{background:#192d37;color:#dce5e8;border-color:#304652}
+body[data-theme="midnight"] #tutor .bubble.bot{background:#14232d;color:#e7edf0;border-color:#304652}
+body[data-theme="midnight"] .dashboard-launch,body[data-theme="midnight"] .dashboard-action{background:#14232d;border-color:#2b404b}
+body[data-theme="midnight"] .navinner button.active{background:#203943;color:#e5f0ec}
+body[data-theme="rose"]{--dana-brand:#713f5a;--dana-accent:#b96b86;--dana-teal:#9a526e}
+@media(min-width:760px){
+ .top{border-radius:0 0 34px 34px}
+ .content{padding:25px 32px}
+ .navinner{justify-content:center;overflow:visible}
+ .navinner button{flex:1 1 0!important;min-width:0!important;max-width:116px}
+ #home .home-hero{min-height:320px}
+ #home .home-subject-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:430px){
+ body{font-size:13px}
+ .top{padding:18px 15px 22px;border-radius:0 0 24px 24px}
+ .top .logo{width:54px;height:54px;border-radius:16px}
+ .top .welcome{margin-top:15px}
+ .top .welcome h1{font-size:21px}
+ .content{padding:12px}
+ .global-search{padding:10px;border-radius:14px}
+ .view>.section-head{padding:10px 12px}
+ .view>.section-head h2{font-size:16px}
+ .card,.view .card{padding:13px;border-radius:16px}
+ .btn{padding:9px 12px;font-size:12px}
+ .navinner button{flex-basis:73px!important;min-width:73px!important}
+ #home .home-hero{min-height:275px}
+ #home .home-hero-copy{padding:20px 17px}
+ #home .home-hero-copy p{max-width:74%}
+ #home .home-grade-grid{gap:6px}
+ #home .home-grade-card{padding:9px 2px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* Integrated PDF reader and bundled primary-grade library shelf */
+.dana-pdf-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:clamp(0px,2vw,18px);background:rgba(7,22,31,.78);backdrop-filter:blur(8px)}
+.dana-pdf-overlay[hidden]{display:none!important}
+.dana-pdf-dialog{width:min(1120px,100%);height:min(94dvh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5dfdf;border-radius:20px;background:#f7f9f8;box-shadow:0 24px 80px #06141f70}
+.dana-pdf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#173d53;color:#fff}
+.dana-pdf-heading{display:flex;align-items:center;gap:11px;min-width:0}
+.dana-pdf-heading>div{display:grid;gap:1px;min-width:0}
+.dana-pdf-heading b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dana-pdf-heading small{font-size:10px;color:#d0e0e4}
+.dana-pdf-symbol{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:11px;background:#ffffff1a;border:1px solid #ffffff50;color:#f1d59d;font-size:12px;font-weight:900;letter-spacing:.5px}
+.dana-pdf-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dana-pdf-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 10px;border:1px solid #ffffff45;border-radius:10px;background:#ffffff12;color:#fff;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap}
+.dana-pdf-close{background:#ffffff;color:#23495a;border-color:#fff}
+.dana-pdf-frame-wrap{position:relative;flex:1;min-height:0;background:#e8eded}
+.dana-pdf-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.dana-pdf-fallback{position:absolute;bottom:10px;left:10px;right:10px;max-width:520px;margin:auto;padding:7px 10px;border:1px solid #dce5e5;border-radius:9px;background:#fffffff0;color:#52666e;text-align:center;font-size:10px;pointer-events:none}
+body.dana-pdf-open{overflow:hidden}
+.dana-pdf-shelf{margin:0 0 16px;padding:0!important;overflow:hidden}
+.dana-pdf-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px;background:linear-gradient(115deg,#173d53,#28666b);color:#fff}
+.dana-pdf-shelf-head>div>span{font-size:9px;font-weight:900;letter-spacing:1px;color:#e3c991}
+.dana-pdf-shelf-head h3{margin:3px 0;color:#fff;font-size:16px}
+.dana-pdf-shelf-head p{margin:0;color:#d9e7e8;font-size:11px}
+.dana-pdf-shelf-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #ffffff50;border-radius:14px;background:#ffffff15;color:#f1d59d;font-size:13px;font-weight:900}
+.dana-pdf-grade-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:13px}
+.dana-pdf-grade{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 8px;border:1px solid #e1e8e8;border-radius:13px;background:#fbfcfb;color:#244757;text-decoration:none;transition:transform .15s,border-color .15s}
+.dana-pdf-grade:active{transform:scale(.98)}
+.dana-pdf-grade-no{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#edf3f1;color:#315f63;font-size:16px;font-weight:900}
+.dana-pdf-grade>span:nth-child(2){display:grid;gap:1px;min-width:0}
+.dana-pdf-grade b{font-size:11px}.dana-pdf-grade small{font-size:9px;color:#74858b;line-height:1.6}
+.dana-pdf-grade i{margin-inline-start:auto;color:#a27c42;font-style:normal;font-size:11px;white-space:nowrap}
+.dana-pdf-shelf-note{margin:0 13px 13px;padding:10px 12px;border:1px solid #e7e8df;border-radius:12px;background:#faf9f3;color:#69736f;font-size:10px;line-height:1.9}
+@media(max-width:620px){
+ .dana-pdf-overlay{padding:0}
+ .dana-pdf-dialog{width:100%;height:100dvh;border:0;border-radius:0}
+ .dana-pdf-toolbar{padding:10px;gap:7px;align-items:flex-start}
+ .dana-pdf-heading{gap:7px}
+ .dana-pdf-heading b{max-width:34vw;font-size:11px}
+ .dana-pdf-actions{gap:4px}
+ .dana-pdf-action{min-height:34px;padding:6px 7px;font-size:9px}
+ .dana-pdf-grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dana-pdf-shelf-head{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.dana-pdf-grade{transition:none}}

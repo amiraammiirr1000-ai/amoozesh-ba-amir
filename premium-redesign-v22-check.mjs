@@ -9,6 +9,8 @@ const icon=fs.readFileSync('icon.svg','utf8');
 const webIcon=fs.readFileSync('web/icon.svg','utf8');
 const manifest=fs.readFileSync('manifest.webmanifest','utf8');
 const pdf=fs.readFileSync('pdf-library-viewer-v1.js','utf8');
+const webRefs=[...web.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)=["']([^"']+)/g)].map(m=>m[1]).filter(x=>!/^https?:|^data:|^#/.test(x));
+for(const ref of webRefs){const path=ref.replace(/^\.\//,'');assert.ok(fs.existsSync('web/'+path),'Capacitor web bundle is missing referenced asset: '+path)}
 assert.equal(root,web,'Root and web HTML must stay synchronized');
 assert.equal(icon,webIcon,'Root and web launcher identity icons must stay synchronized');
 assert.equal(sw,webSw,'Root and web service workers must stay synchronized');
