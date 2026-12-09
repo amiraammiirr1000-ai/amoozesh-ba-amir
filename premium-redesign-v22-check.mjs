@@ -25,6 +25,6 @@ const openLibrary=fs.readFileSync('scripts/generate-danarestan-open-library.py',
 assert.ok(primary.includes('primary-grade-{grade}-math-pack.pdf')&&primary.includes('grades 1–5'),'Original primary-grade PDF generator must cover grades 1–5');
 assert.ok(grade6.includes('grade6-lesson-{idx:02d}.pdf')&&grade6.includes('grade6-chapter-{ch}.pdf'),'Original grade-six lesson and chapter PDFs must be generated');
 assert.ok(openLibrary.includes('primary-grade-{g}-english-reader.pdf')&&openLibrary.includes('primary-grade-{g}-science-workbook.pdf')&&openLibrary.includes('primary-grade-{g}-persian-writing.pdf'),'Original open library must generate English, science and Persian PDFs for grades 1–6');
-assert.ok(sw.includes('primary-grade-6-english-reader.pdf')&&sw.includes('primary-grade-6-science-workbook.pdf')&&sw.includes('primary-grade-6-persian-writing.pdf'),'All new PDF books must be precached for offline use');
+assert.ok(sw.includes("'./assets/pdfs/primary-grade-'+(i+1)+'-english-reader.pdf'")&&sw.includes("'./assets/pdfs/primary-grade-'+(i+1)+'-science-workbook.pdf'")&&sw.includes("'./assets/pdfs/primary-grade-'+(i+1)+'-persian-writing.pdf'"),'All new PDF books must be precached for offline use');
 assert.ok(pdf.includes('primary-grade-')&&pdf.includes('english-reader.pdf')&&pdf.includes('science-workbook.pdf')&&pdf.includes('persian-writing.pdf'),'In-app PDF shelf must expose the new books');
 console.log('Danarestan v22 visual identity, in-app PDF viewer and 23 offline PDF books checks passed.');
