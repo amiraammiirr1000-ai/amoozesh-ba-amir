@@ -164,3 +164,47 @@ body[data-theme="rose"]{--dana-brand:#713f5a;--dana-accent:#b96b86;--dana-teal:#
  html{scroll-behavior:auto}
  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Integrated PDF reader and bundled primary-grade library shelf */
+.dana-pdf-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:clamp(0px,2vw,18px);background:rgba(7,22,31,.78);backdrop-filter:blur(8px)}
+.dana-pdf-overlay[hidden]{display:none!important}
+.dana-pdf-dialog{width:min(1120px,100%);height:min(94dvh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5dfdf;border-radius:20px;background:#f7f9f8;box-shadow:0 24px 80px #06141f70}
+.dana-pdf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#173d53;color:#fff}
+.dana-pdf-heading{display:flex;align-items:center;gap:11px;min-width:0}
+.dana-pdf-heading>div{display:grid;gap:1px;min-width:0}
+.dana-pdf-heading b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dana-pdf-heading small{font-size:10px;color:#d0e0e4}
+.dana-pdf-symbol{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:11px;background:#ffffff1a;border:1px solid #ffffff50;color:#f1d59d;font-size:12px;font-weight:900;letter-spacing:.5px}
+.dana-pdf-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dana-pdf-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 10px;border:1px solid #ffffff45;border-radius:10px;background:#ffffff12;color:#fff;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap}
+.dana-pdf-close{background:#ffffff;color:#23495a;border-color:#fff}
+.dana-pdf-frame-wrap{position:relative;flex:1;min-height:0;background:#e8eded}
+.dana-pdf-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.dana-pdf-fallback{position:absolute;bottom:10px;left:10px;right:10px;max-width:520px;margin:auto;padding:7px 10px;border:1px solid #dce5e5;border-radius:9px;background:#fffffff0;color:#52666e;text-align:center;font-size:10px;pointer-events:none}
+body.dana-pdf-open{overflow:hidden}
+.dana-pdf-shelf{margin:0 0 16px;padding:0!important;overflow:hidden}
+.dana-pdf-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px;background:linear-gradient(115deg,#173d53,#28666b);color:#fff}
+.dana-pdf-shelf-head>div>span{font-size:9px;font-weight:900;letter-spacing:1px;color:#e3c991}
+.dana-pdf-shelf-head h3{margin:3px 0;color:#fff;font-size:16px}
+.dana-pdf-shelf-head p{margin:0;color:#d9e7e8;font-size:11px}
+.dana-pdf-shelf-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #ffffff50;border-radius:14px;background:#ffffff15;color:#f1d59d;font-size:13px;font-weight:900}
+.dana-pdf-grade-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:13px}
+.dana-pdf-grade{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 8px;border:1px solid #e1e8e8;border-radius:13px;background:#fbfcfb;color:#244757;text-decoration:none;transition:transform .15s,border-color .15s}
+.dana-pdf-grade:active{transform:scale(.98)}
+.dana-pdf-grade-no{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#edf3f1;color:#315f63;font-size:16px;font-weight:900}
+.dana-pdf-grade>span:nth-child(2){display:grid;gap:1px;min-width:0}
+.dana-pdf-grade b{font-size:11px}.dana-pdf-grade small{font-size:9px;color:#74858b;line-height:1.6}
+.dana-pdf-grade i{margin-inline-start:auto;color:#a27c42;font-style:normal;font-size:11px;white-space:nowrap}
+.dana-pdf-shelf-note{margin:0 13px 13px;padding:10px 12px;border:1px solid #e7e8df;border-radius:12px;background:#faf9f3;color:#69736f;font-size:10px;line-height:1.9}
+@media(max-width:620px){
+ .dana-pdf-overlay{padding:0}
+ .dana-pdf-dialog{width:100%;height:100dvh;border:0;border-radius:0}
+ .dana-pdf-toolbar{padding:10px;gap:7px;align-items:flex-start}
+ .dana-pdf-heading{gap:7px}
+ .dana-pdf-heading b{max-width:34vw;font-size:11px}
+ .dana-pdf-actions{gap:4px}
+ .dana-pdf-action{min-height:34px;padding:6px 7px;font-size:9px}
+ .dana-pdf-grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dana-pdf-shelf-head{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.dana-pdf-grade{transition:none}}
