@@ -23,10 +23,22 @@ function json(data, status, origin) {
   });
 }
 
+function smsHookError(status, message) {
+  return new Response(JSON.stringify({
+    error: { http_code: status, message }
+  }), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
 async function sendSmsFromSupabase(request, env) {
   const secret = env.SUPABASE_SMS_HOOK_SECRET || "";
   if (!secret.startsWith("v1,whsec_") || !env.SMSIR_API_KEY) {
-    return new Response("SMS hook configuration missing", { status: 503 });
+    return smsHookError(503, "SMS hook configuration missing");
   }
   const raw = await request.text();
   const id = request.headers.get("webhook-id") || "";
@@ -34,13 +46,13 @@ async function sendSmsFromSupabase(request, env) {
   const sig = request.headers.get("webhook-signature") || "";
   const stamp = Number(ts);
   if (!id || !ts || !sig || !Number.isFinite(stamp) || Math.abs(Date.now()/1000-stamp)>300) {
-    return new Response("Invalid webhook headers", { status: 401 });
+    return smsHookError(401, "Invalid webhook headers");
   }
   let keyBytes;
   try {
     const binary = atob(secret.slice(9));
     keyBytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
-  } catch { return new Response("Invalid hook secret", { status: 500 }); }
+  } catch { return smsHookError(500, "Invalid hook secret"); }
   const key = await crypto.subtle.importKey("raw", keyBytes, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
   const signed = new TextEncoder().encode(id + "." + ts + "." + raw);
   const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, signed));
@@ -51,16 +63,16 @@ async function sendSmsFromSupabase(request, env) {
     const p=s.split(",");
     return p.length===2 && p[0]==="v1" && p[1]===expected;
   });
-  if (!verified) return new Response("Invalid webhook signature", {status:401});
+  if (!verified) return smsHookError(401, "Invalid webhook signature");
   let event;
-  try { event=JSON.parse(raw); } catch { return new Response("Invalid JSON", {status:400}); }
+  try { event=JSON.parse(raw); } catch { return smsHookError(400, "Invalid JSON"); }
   let mobile=String(event?.user?.phone||"").replace(/\D/g,"");
   if (mobile.startsWith("0098")) mobile=mobile.slice(4);
   else if (mobile.startsWith("98")) mobile=mobile.slice(2);
   if (mobile.startsWith("0")) mobile=mobile.slice(1);
   const otp=String(event?.sms?.otp||"");
   if (!/^9\d{9}$/.test(mobile) || !/^\d{4,10}$/.test(otp)) {
-    return new Response("Invalid phone or OTP", {status:400});
+    return smsHookError(400, "Invalid phone or OTP");
   }
   const templateId=Number(env.SMSIR_TEMPLATE_ID||"665371");
   const sms=await fetch("https://api.sms.ir/v1/send/verify", {
@@ -71,7 +83,7 @@ async function sendSmsFromSupabase(request, env) {
   const result=await sms.json().catch(()=>null);
   if (!sms.ok || !result || Number(result.status)!==1) {
     console.error("[SMS.ir] send failed", sms.status, result?.message || "provider error");
-    return new Response("SMS provider send failed", {status:502});
+    return smsHookError(502, "SMS provider send failed");
   }
   return new Response("",{status:200});
 }
