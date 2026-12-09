@@ -199,7 +199,13 @@ async function classroomCreate(request, env) {
       provider="realtimekit";
     }catch(error){
       console.error("[Classroom] RealtimeKit meeting creation failed",String(error?.message||error));
-      return classroomJson({error:"اتاق امن کلاس ساخته نشد. تنظیمات RealtimeKit و مجوز API را بررسی کن؛ کلاس در فهرست ثبت شده و می‌توانی دوباره تلاش کنی."},502,origin);
+      // Avoid leaving an unusable class row when provisioning the live room fails.
+      try {
+        await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(row.id),"DELETE",null,"return=minimal");
+      } catch(cleanupError) {
+        console.error("[Classroom] Failed to clean up class after RealtimeKit provisioning error",String(cleanupError?.message||cleanupError));
+      }
+      return classroomJson({error:"اتاق امن کلاس ساخته نشد. تنظیمات RealtimeKit و مجوز API را بررسی کن؛ ثبت کلاس ناموفق بود و می‌توانی پس از اصلاح تنظیمات دوباره تلاش کنی."},502,origin);
     }
   }
   return classroomJson({
