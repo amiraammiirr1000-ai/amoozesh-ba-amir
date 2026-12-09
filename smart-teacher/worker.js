@@ -188,10 +188,30 @@ async function classroomCreate(request, env) {
   const created=await insert.json().catch(()=>[]);
   if(!insert.ok || !created?.[0]) return classroomJson({error:"ذخیره کلاس در پایگاه داده انجام نشد."},502,origin);
   const row=created[0];
+  let provider="jitsi",meetingId=null;
+  if(realtimeKitReady(env)){
+    try{
+      const meeting=await realtimeKitRequest(env,"/meetings","POST",{title:"دانارستان · "+title});
+      meetingId=meeting?.id||null;
+      if(!meetingId) throw new Error("RealtimeKit meeting ID missing");
+      const save=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(row.id),"PATCH",{realtimekit_meeting_id:meetingId},"return=minimal");
+      if(!save.ok) throw new Error("RealtimeKit meeting ID could not be saved");
+      provider="realtimekit";
+    }catch(error){
+      console.error("[Classroom] RealtimeKit meeting creation failed",String(error?.message||error));
+      // Avoid leaving an unusable class row when provisioning the live room fails.
+      try {
+        await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(row.id),"DELETE",null,"return=minimal");
+      } catch(cleanupError) {
+        console.error("[Classroom] Failed to clean up class after RealtimeKit provisioning error",String(cleanupError?.message||cleanupError));
+      }
+      return classroomJson({error:"اتاق امن کلاس ساخته نشد. تنظیمات RealtimeKit و مجوز API را بررسی کن؛ ثبت کلاس ناموفق بود و می‌توانی پس از اصلاح تنظیمات دوباره تلاش کنی."},502,origin);
+    }
+  }
   return classroomJson({
     ok:true,classId:row.id,title,grade,subject,inviteCode:row.invite_code||null,
-    liveStatus:"ready",provider:"jitsi",domain:"meet.jit.si",
-    roomName:"danarestan-"+String(row.id).toLowerCase()
+    liveStatus:"ready",provider,domain:provider==="jitsi"?"meet.jit.si":undefined,
+    roomName:provider==="jitsi"?"danarestan-"+String(row.id).toLowerCase():undefined
   },201,origin);
 }
 async function classroomJoin(request, env) {
@@ -200,14 +220,14 @@ async function classroomJoin(request, env) {
   let body; try{body=await request.json();}catch{return classroomJson({error:"درخواست ورود معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
-  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,title,teacher_id,live_status,live_enabled");
+  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,title,teacher_id,live_status,live_enabled,realtimekit_meeting_id");
   const rows=await get.json().catch(()=>[]);
   const cls=rows?.[0];
   if(!get.ok || !cls) return classroomJson({error:"کلاس پیدا نشد یا اجازه دسترسی نداری."},404,origin);
   const isTeacher=["teacher","admin"].includes(ctx.profile.role) && cls.teacher_id===ctx.user.id && ctx.profile.approval_status==="approved";
   const isStudent=ctx.profile.role==="student" && ctx.profile.approval_status==="approved";
   if(!isTeacher && !isStudent) return classroomJson({error:"نقش حساب اجازه ورود به این کلاس را ندارد."},403,origin);
-  if(!cls.live_enabled) return classroomJson({error:"این کلاس غیرفعال است."},403,origin);
+  if(!cls.live_enabled || cls.live_status==="ended") return classroomJson({error:"این کلاس غیرفعال یا پایان‌یافته است."},403,origin);
   if(isStudent) {
     const membership=await supabaseClassRequest(env,ctx.authorization,"class_members?class_id=eq."+encodeURIComponent(classId)+"&student_id=eq."+encodeURIComponent(ctx.user.id)+"&select=class_id");
     const members=await membership.json().catch(()=>[]);
@@ -230,6 +250,27 @@ async function classroomJoin(request, env) {
     catch (error) { return classroomJson({error:error.message},502,origin); }
     if (!liveAccess) return classroomJson({error:"برای ورود به کلاس آنلاین، اشتراک کامل لازم است."},402,origin);
   }
+  if(cls.realtimekit_meeting_id && realtimeKitReady(env)){
+    try{
+      const preset= isTeacher
+        ? (env.CF_REALTIME_HOST_PRESET||"group_call_host")
+        : (env.CF_REALTIME_STUDENT_PRESET||"group_call_participant");
+      const participant=await realtimeKitRequest(env,"/meetings/"+encodeURIComponent(cls.realtimekit_meeting_id)+"/participants","POST",{
+        name:userName(ctx.user),
+        preset_name:preset,
+        custom_participant_id:String(ctx.user.id)
+      });
+      const authToken=participant?.token||participant?.authToken;
+      if(!authToken) throw new Error("RealtimeKit participant token missing");
+      return classroomJson({
+        ok:true,provider:"realtimekit",authToken,title:cls.title,
+        participantRole:isTeacher?"host":"student"
+      },200,origin);
+    }catch(error){
+      console.error("[Classroom] RealtimeKit participant creation failed",String(error?.message||error));
+      return classroomJson({error:"صدور مجوز ورود به کلاس انجام نشد. تنظیم Presetهای RealtimeKit را بررسی کن."},502,origin);
+    }
+  }
   return classroomJson({
     ok:true,provider:"jitsi",domain:"meet.jit.si",
     roomName:"danarestan-"+String(classId).toLowerCase(),
@@ -244,9 +285,13 @@ async function classroomEnd(request, env) {
   let body;try{body=await request.json();}catch{return classroomJson({error:"درخواست معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
-  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,teacher_id");
+  const get=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId)+"&select=id,teacher_id,realtimekit_meeting_id");
   const rows=await get.json().catch(()=>[]),cls=rows?.[0];
   if(!get.ok || !cls || cls.teacher_id!==ctx.user.id) return classroomJson({error:"کلاس پیدا نشد یا اجازه پایان‌دادن نداری."},403,origin);
+  if(cls.realtimekit_meeting_id && realtimeKitReady(env)){
+    try{await realtimeKitRequest(env,"/meetings/"+encodeURIComponent(cls.realtimekit_meeting_id),"PATCH",{status:"INACTIVE"});}
+    catch(error){console.error("[Classroom] RealtimeKit meeting deactivation failed",String(error?.message||error));return classroomJson({error:"پایان‌دادن به اتاق زنده انجام نشد؛ وضعیت کلاس تغییر نکرد."},502,origin);}
+  }
   const update=await supabaseClassRequest(env,ctx.authorization,"classes?id=eq."+encodeURIComponent(classId),"PATCH",{live_status:"ended",live_ended_at:new Date().toISOString()},"return=minimal");
   if(!update.ok) return classroomJson({error:"پایان‌دادن به کلاس در پایگاه داده انجام نشد."},502,origin);
   return classroomJson({ok:true},200,origin);
@@ -335,7 +380,7 @@ export default {
         provider: "Cloudflare Workers AI",
         model: "@cf/openai/gpt-oss-120b",
         classroomConfigured: true,
-        classroomProvider: "Jitsi Meet public test instance",
+        classroomProvider: realtimeKitReady(env) ? "Cloudflare RealtimeKit" : "Jitsi Meet fallback (public test instance)",
         realtimeKitConfigured: realtimeKitReady(env),
         smsHookConfigured: Boolean(env.SMSIR_API_KEY && env.SMSIR_TEMPLATE_ID && env.SUPABASE_SMS_HOOK_SECRET)
       }, 200, origin);
