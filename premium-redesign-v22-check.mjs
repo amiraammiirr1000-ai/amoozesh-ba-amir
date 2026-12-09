@@ -12,7 +12,7 @@ assert.equal(root,web,'Root and web HTML must stay synchronized');
 assert.equal(sw,webSw,'Root and web service workers must stay synchronized');
 for(const asset of ['visual-polish-v18.css','visual-polish-v19.css','visual-identity-v20.css','visual-polish-v21.css','danarestan-premium-v22.css']) assert.ok(root.includes(asset),'Missing loaded design stylesheet: '+asset);
 assert.ok(root.indexOf('danarestan-premium-v22.css')>root.lastIndexOf('</style>'),'Premium design must load after legacy inline styles');
-assert.ok(css.includes('--dana-brand')&&css.includes('#home .home-hero')&&css.includes('.navinner button.active'),'Premium design tokens and core app components must be styled');
+assert.ok(css.includes('--dana-brand')&&css.includes('#home .home-hero')&&css.includes('.navinner button.active')&&css.includes('.home-v3 .home-v3-card'),'Premium design tokens and core app components must be styled');
 assert.ok(css.includes('prefers-reduced-motion')&&css.includes('focus-visible'),'Accessibility and reduced-motion styles must be present');
 assert.ok(icon.includes('viewBox="0 0 512 512"')&&icon.includes('نشان دانارستان'),'New vector app identity must be present');
 assert.ok(manifest.includes('"theme_color": "#173d53"'),'PWA theme color must match the new brand');
