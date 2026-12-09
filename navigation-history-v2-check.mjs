@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
+const root=read('./index.html'),web=read('./web/index.html'),nav=read('./navigation-history-v2.js'),sw=read('./sw.js');
+assert.equal(root,web,'root and web HTML must stay synchronized');
+assert.ok(root.includes('visual-polish-v21.css'),'v21 design system must load');
+assert.ok(root.includes('navigation-history-v2.js'),'v2 navigation must load');
+assert.ok(!root.includes('navigation-history-v1.js'),'legacy back handler must not load');
+assert.ok(nav.includes("window.addEventListener('popstate'"),'browser and Android back must restore previous view');
+assert.ok(nav.includes('data-aba-back'),'visible back control must be wired');
+assert.ok(nav.includes('window.showView=function(id)'),'all app routes must be recorded');
+assert.ok(sw.includes('danarestan-v126'),'service worker cache must be bumped');
+assert.ok(sw.includes('./visual-polish-v21.css')&&sw.includes('./navigation-history-v2.js'),'new assets must be precached');
+console.log('Navigation v2 and v21 visual integration checks passed.');
