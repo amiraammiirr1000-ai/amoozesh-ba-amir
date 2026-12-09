@@ -11,6 +11,8 @@ assert.ok(sw.includes('./dictionary-lookup-v2.js'),'multi-source lexicon must be
 assert.ok(lex.includes('api.dictionaryapi.dev/api/v2/entries/en/'),'English definitions provider missing');
 assert.ok(lex.includes('openjam.amirj4m.com/v1'),'English-Persian translation provider missing');
 assert.ok(lex.includes('fa.wiktionary.org/w/api.php'),'Persian Wiktionary provider missing');
+assert.ok(lex.includes('open.nestapi.ir/apis-1/vajehyab'),'Persian Moein/Dehkhoda online provider missing');
+for(const dict of ['moein','dehkhoda','amid','en2fa','fa2en'])assert.ok(lex.includes(dict),'missing dictionary source '+dict);
 assert.ok(lex.includes('ABA-Lexicon-Offline-v2'),'offline IndexedDB cache missing');
 assert.ok(lex.includes('phonetics')&&lex.includes('synonyms')&&lex.includes('antonyms'),'pronunciation and lexical relations missing');
 assert.ok(lex.includes('function searchPersian')&&lex.includes('function searchEnglish'),'both directions must be searchable');
