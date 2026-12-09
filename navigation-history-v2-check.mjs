@@ -9,6 +9,6 @@ assert.ok(!root.includes('navigation-history-v1.js'),'legacy back handler must n
 assert.ok(nav.includes("window.addEventListener('popstate'"),'browser and Android back must restore previous view');
 assert.ok(nav.includes('data-aba-back'),'visible back control must be wired');
 assert.ok(nav.includes('window.showView=function(id)'),'all app routes must be recorded');
-assert.ok(sw.includes('danarestan-v126'),'service worker cache must be bumped');
+assert.ok(sw.includes('danarestan-v127'),'service worker cache must be bumped');
 assert.ok(sw.includes('./visual-polish-v21.css')&&sw.includes('./navigation-history-v2.js'),'new assets must be precached');
 console.log('Navigation v2 and v21 visual integration checks passed.');
