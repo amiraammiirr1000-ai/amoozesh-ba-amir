@@ -12,7 +12,7 @@ const groups=new Map();
 for(const w of data.words){assert.ok(w.english&&w.group&&Number.isInteger(w.order),'every 504 word needs english/group/order');groups.set(w.group,(groups.get(w.group)||0)+1)}
 assert.equal(groups.size,42,'504 course must contain 42 lessons');
 for(const [g,n] of groups)assert.equal(n,12,g+' must contain 12 words');
-for(const file of ['grade6-ch1-worksheet-pack.js','dictionary-unified-v1.js','navigation-history-v1.js']){
+for(const file of ['grade6-ch1-worksheet-pack.js','dictionary-unified-v1.js','navigation-history-v2.js']){
  assert.ok(index.includes(file),'index must load '+file);
  assert.ok(sw.includes('./'+file),'service worker must cache '+file);
  execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
@@ -23,7 +23,7 @@ const dict=read('./dictionary-unified-v1.js');
 assert.ok(dict.includes("'/books/504-essential/words?lang=fa&limit=500&offset='"),'dictionary must sync 504 translations from the documented Openjam endpoint');
 assert.ok(dict.includes("'/search?q='")&&dict.includes("'/words/'"),'dictionary must use search and word detail endpoints');
 assert.ok(dict.includes('indexedDB.open(DB,1)'),'dictionary must persist offline entries in IndexedDB');
-const nav=read('./navigation-history-v1.js');
+const nav=read('./navigation-history-v2.js');
 assert.ok(nav.includes("window.addEventListener('popstate'"),'back navigation must support Android/browser back');
 assert.ok(nav.includes('aba-global-back'),'all main views must render a back control');
 const worksheets=read('./grade6-ch1-worksheet-pack.js');
