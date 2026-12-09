@@ -7,7 +7,7 @@ const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const migration=fs.readFileSync('backend/migrations/007_native_live_classroom.sql','utf8');
 for(const route of ['/api/classroom/create','/api/classroom/join','/api/classroom/end']) assert.ok(worker.includes(route),'Missing secure classroom route '+route);
-for(const feature of ['JitsiMeetExternalAPI','meet.jit.si','join_class_by_code','data-enter','data-end','RealtimeKitClient.init']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
+for(const feature of ['JitsiMeetExternalAPI','meet.jit.si','join_class_by_code','data-enter','data-end','Client.init({authToken:d.authToken})']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
 assert.equal(ui,webUi,'root and web classroom modules must stay synchronized');
 assert.ok(worker.includes('realtimeKitReady(env)'),'Worker must detect configured Cloudflare RealtimeKit');
 assert.ok(worker.includes('realtimekit_meeting_id'),'Worker must persist and reuse the RealtimeKit meeting ID');
