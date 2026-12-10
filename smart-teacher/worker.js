@@ -167,6 +167,75 @@ async function checkSubscriptionFeature(env, authorization, feature) {
   return result === true;
 }
 
+
+function jaasReady(env) {
+  return Boolean(env.JAAS_APP_ID && env.JAAS_KEY_ID && env.JAAS_PRIVATE_KEY);
+}
+function base64UrlBytes(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function base64UrlJson(value) {
+  return base64UrlBytes(new TextEncoder().encode(JSON.stringify(value)));
+}
+function pemToArrayBuffer(pem) {
+  const clean = String(pem || "").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+async function createJaasToken(env, user, profile, room, moderator) {
+  if (!jaasReady(env)) throw new Error("JaaS credentials are not configured");
+  const now = Math.floor(Date.now() / 1000);
+  const header = {
+    alg: "RS256",
+    kid: env.JAAS_KEY_ID,
+    typ: "JWT"
+  };
+  const payload = {
+    aud: "jitsi",
+    iss: "chat",
+    sub: env.JAAS_APP_ID,
+    room,
+    nbf: now - 5,
+    exp: now + 3600,
+    context: {
+      user: {
+        id: String(user.id),
+        name: userName(user),
+        moderator: moderator ? "true" : "false"
+      },
+      features: {
+        livestreaming: false,
+        recording: false,
+        transcription: false,
+        "outbound-call": false,
+        "sip-outbound-call": false,
+        "inbound-call": false,
+        "sip-inbound-call": false,
+        "file-upload": false
+      },
+      room: { regex: false }
+    }
+  };
+  const signingInput = base64UrlJson(header) + "." + base64UrlJson(payload);
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(env.JAAS_PRIVATE_KEY),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+  return signingInput + "." + base64UrlBytes(new Uint8Array(signature));
+}
+
 async function classroomCreate(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
@@ -188,8 +257,8 @@ async function classroomCreate(request, env) {
   const created=await insert.json().catch(()=>[]);
   if(!insert.ok || !created?.[0]) return classroomJson({error:"ذخیره کلاس در پایگاه داده انجام نشد."},502,origin);
   const row=created[0];
-  let provider="jitsi",meetingId=null;
-  if(realtimeKitReady(env)){
+  let provider=jaasReady(env)?"jaas":"jitsi",meetingId=null;
+  if(!jaasReady(env) && realtimeKitReady(env)){
     try{
       const meeting=await realtimeKitRequest(env,"/meetings","POST",{title:"دانارستان · "+title});
       meetingId=meeting?.id||null;
@@ -210,8 +279,9 @@ async function classroomCreate(request, env) {
   }
   return classroomJson({
     ok:true,classId:row.id,title,grade,subject,inviteCode:row.invite_code||null,
-    liveStatus:"ready",provider,domain:provider==="jitsi"?"meet.jit.si":undefined,
-    roomName:provider==="jitsi"?"danarestan-"+String(row.id).toLowerCase():undefined
+    liveStatus:"ready",provider,domain:provider==="jaas"?"8x8.vc":provider==="jitsi"?"meet.jit.si":undefined,
+    appId:provider==="jaas"?env.JAAS_APP_ID:undefined,
+    roomName:provider==="jaas"?env.JAAS_APP_ID+"/danarestan-"+String(row.id).toLowerCase():provider==="jitsi"?"danarestan-"+String(row.id).toLowerCase():undefined
   },201,origin);
 }
 async function classroomJoin(request, env) {
@@ -249,6 +319,20 @@ async function classroomJoin(request, env) {
     try { liveAccess = await checkSubscriptionFeature(env, ctx.authorization, "online_classroom"); }
     catch (error) { return classroomJson({error:error.message},502,origin); }
     if (!liveAccess) return classroomJson({error:"برای ورود به کلاس آنلاین، اشتراک کامل لازم است."},402,origin);
+  }
+  if(jaasReady(env)){
+    try{
+      const room="danarestan-"+String(classId).toLowerCase();
+      const jwt=await createJaasToken(env,ctx.user,ctx.profile,room,isTeacher);
+      return classroomJson({
+        ok:true,provider:"jaas",domain:"8x8.vc",
+        appId:env.JAAS_APP_ID,roomName:env.JAAS_APP_ID+"/"+room,
+        jwt,title:cls.title,participantRole:isTeacher?"host":"student"
+      },200,origin);
+    }catch(error){
+      console.error("[Classroom] JaaS token signing failed",String(error?.message||error));
+      return classroomJson({error:"صدور مجوز امن ورود به کلاس انجام نشد. تنظیمات کلید JaaS را بررسی کن."},502,origin);
+    }
   }
   if(cls.realtimekit_meeting_id && realtimeKitReady(env)){
     try{
@@ -380,7 +464,8 @@ export default {
         provider: "Cloudflare Workers AI",
         model: "@cf/openai/gpt-oss-120b",
         classroomConfigured: true,
-        classroomProvider: realtimeKitReady(env) ? "Cloudflare RealtimeKit" : "Jitsi Meet fallback (public test instance)",
+        classroomProvider: jaasReady(env) ? "Jitsi as a Service (JaaS)" : realtimeKitReady(env) ? "Cloudflare RealtimeKit" : "Jitsi Meet fallback (public test instance)",
+        jaasConfigured: jaasReady(env),
         realtimeKitConfigured: realtimeKitReady(env),
         smsHookConfigured: Boolean(env.SMSIR_API_KEY && env.SMSIR_TEMPLATE_ID && env.SUPABASE_SMS_HOOK_SECRET)
       }, 200, origin);

@@ -67,12 +67,16 @@ async function openMeeting(d){
 async function openJitsiMeeting(d){
  const mount=$('abaMeetingMount');
  try{
-  await loadScript('https://meet.jit.si/external_api.js');
+  const isJaas=d.provider==='jaas';
+  const apiScript=isJaas
+   ? 'https://8x8.vc/'+encodeURIComponent(d.appId)+'/external_api.js'
+   : 'https://meet.jit.si/external_api.js';
+  await loadScript(apiScript);
   if(typeof window.JitsiMeetExternalAPI!=='function') throw new Error('ابزار کلاس تصویری بارگذاری نشد.');
   mount.replaceChildren();
   const profile=window.AmirAuth?.profile||{};
-  activeJitsi=new window.JitsiMeetExternalAPI(d.domain||'meet.jit.si',{
-   roomName:d.roomName,width:'100%',height:'100%',parentNode:mount,lang:'fa',
+  activeJitsi=new window.JitsiMeetExternalAPI(isJaas?'8x8.vc':(d.domain||'meet.jit.si'),{
+   roomName:d.roomName,jwt:isJaas?d.jwt:undefined,width:'100%',height:'100%',parentNode:mount,lang:'fa',
    userInfo:{displayName:String(profile.display_name||profile.full_name||'کاربر دانارستان').slice(0,80)},
    configOverwrite:{prejoinConfig:{enabled:true},startWithAudioMuted:d.participantRole!=='host',startWithVideoMuted:d.participantRole!=='host',disableDeepLinking:true},
    interfaceConfigOverwrite:{TOOLBAR_BUTTONS:['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup']}
