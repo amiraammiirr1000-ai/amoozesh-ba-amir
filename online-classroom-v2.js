@@ -79,7 +79,7 @@ async function openJitsiMeeting(d){
    roomName:d.roomName,jwt:isJaas?d.jwt:undefined,width:'100%',height:'100%',parentNode:mount,lang:'fa',
    userInfo:{displayName:String(profile.display_name||profile.full_name||'کاربر دانارستان').slice(0,80)},
    configOverwrite:{prejoinConfig:{enabled:true},startWithAudioMuted:d.participantRole!=='host',startWithVideoMuted:d.participantRole!=='host',disableDeepLinking:true},
-   interfaceConfigOverwrite:{TOOLBAR_BUTTONS:['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup']}
+   interfaceConfigOverwrite:{TOOLBAR_BUTTONS:['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','settings','fullscreen','select-background','mute-everyone','hangup']}
   });
   activeJitsi.addEventListener('videoConferenceJoined',()=>{$('abaMeetingSub').textContent='کلاس زنده · '+(d.participantRole==='host'?'مدیر کلاس':'دانش‌آموز');});
   activeJitsi.addEventListener('videoConferenceLeft',()=>{activeJitsi?.dispose();activeJitsi=null;});
