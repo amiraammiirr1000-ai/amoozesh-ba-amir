@@ -60,7 +60,7 @@ async function loadKit(){
 }
 async function openMeeting(d){
  const stage=$('abaMeetingStage'),mount=$('abaMeetingMount');stage.hidden=false;$('abaMeetingTitle').textContent=d.title||'کلاس زنده دانارستان';$('abaMeetingSub').textContent='در حال آماده‌سازی دوربین، میکروفون و اتصال…';mount.innerHTML='<div style="color:white;text-align:center;padding:35px">در حال اتصال به کلاس…</div>';document.body.style.overflow='hidden';
- if(d.provider==='jitsi') return openJitsiMeeting(d);
+ if(d.provider==='jitsi'||d.provider==='jaas') return openJitsiMeeting(d);
  try{const Client=await loadKit();activeMeeting=await Client.init({authToken:d.authToken});mount.innerHTML='';const el=document.createElement('rtk-meeting');el.setAttribute('show-setup-screen','true');el.setAttribute('mode','fill');el.style.cssText='display:block;width:100%;height:100%;min-height:520px';mount.append(el);el.meeting=activeMeeting;$('abaMeetingSub').textContent='کلاس زنده · '+(d.participantRole==='host'?'مدیر کلاس':'دانش‌آموز');}
  catch(err){mount.innerHTML='<div style="color:white;padding:25px;text-align:center">'+esc(err.message||'اتصال ناموفق بود.')+'<p><button class="btn outline" id="abaMeetingRetry">تلاش دوباره</button></p></div>';$('abaMeetingRetry').onclick=()=>openMeeting(d);}
 }
