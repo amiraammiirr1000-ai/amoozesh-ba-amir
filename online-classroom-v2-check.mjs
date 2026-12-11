@@ -9,6 +9,13 @@ const migration=fs.readFileSync('backend/migrations/007_native_live_classroom.sq
 for(const route of ['/api/classroom/create','/api/classroom/join','/api/classroom/end']) assert.ok(worker.includes(route),'Missing secure classroom route '+route);
 for(const feature of ['JitsiMeetExternalAPI','meet.jit.si','join_class_by_code','data-enter','data-end','Client.init({authToken:d.authToken})']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
 assert.equal(ui,webUi,'root and web classroom modules must stay synchronized');
+const auth=fs.readFileSync('auth.js','utf8');
+const authWeb=fs.readFileSync('web/auth.js','utf8');
+assert.equal(auth,authWeb,'root and web auth modules must stay synchronized');
+assert.ok(auth.includes('persistSession:true')&&auth.includes('autoRefreshToken:true'),'Auth sessions must persist and refresh securely');
+for(const page of ['index.html','web/index.html']) assert.ok(fs.readFileSync(page,'utf8').includes('data-view="onlineClassroom"'),'Live classroom must be directly accessible from primary navigation');
+assert.ok(ui.includes("'settings','fullscreen','select-background','mute-everyone'"),'JaaS classroom must expose expanded meeting controls');
+assert.ok(worker.includes('super_admin'),'Worker must authorize super-admin classroom hosting');
 assert.ok(worker.includes('realtimeKitReady(env)'),'Worker must detect configured Cloudflare RealtimeKit');
 assert.ok(worker.includes('realtimekit_meeting_id'),'Worker must persist and reuse the RealtimeKit meeting ID');
 assert.ok(worker.includes('preset_name:preset'),'Worker must issue role-specific RealtimeKit participant tokens');
