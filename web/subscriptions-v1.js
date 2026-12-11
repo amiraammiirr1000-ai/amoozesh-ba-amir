@@ -103,7 +103,7 @@ async function consume(key){
 }
 function hook(){
  const old=window.showView;if(typeof old!=='function'||old.__subscriptionWrapped)return;
- const map={tutor:'ai_tutor',onlineAssessments:'assessments',onlineClassroom:'class_management'};
+ const map={tutor:'ai_tutor',onlineAssessments:'assessments',onlineClassroom:'online_classroom'};
  const wrapped=function(id,...args){
   if(id==='subscriptions'){old.call(this,id,...args);render();return;}
   const feature=map[id];if(feature){const ctx=this;consume(feature).then(ok=>{if(ok)old.call(ctx,id,...args)});return;}

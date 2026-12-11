@@ -29,6 +29,6 @@ assert.ok(ui.includes('پنل اختصاصی اشتراک من')&&ui.includes('�
 assert.ok(ui.includes('یک سال تحصیلی (۳۶۵ روز)'),'paid plans must display one school-year term');
 assert.ok(ui.includes('p_days:365')&&!ui.includes("prompt('مدت اعتبار اشتراک به روز؟"),'admin approval must use a fixed annual term without asking for days');
 assert.ok(annualMigration.includes("now() + interval '365 days'") && annualMigration.includes('admin_review_subscription_request'),'database must enforce a fixed 365-day paid subscription term');
-assert.ok(ui.includes("onlineAssessments:'assessments'")&&ui.includes("tutor:'ai_tutor'"),'navigation must gate premium pages by feature');
+assert.ok(ui.includes("onlineAssessments:'assessments'")&&ui.includes("onlineClassroom:'online_classroom'")&&ui.includes("tutor:'ai_tutor'"),'navigation must gate premium pages by the matching feature entitlement');
 assert.ok(pkg.scripts.qa.includes('subscription-architecture-check.mjs'),'full QA must include architecture checks');
 console.log('Unified role-neutral subscription architecture checks passed.');
