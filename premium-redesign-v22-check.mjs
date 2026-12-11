@@ -16,7 +16,7 @@ assert.ok(css.includes('--dana-brand')&&css.includes('#home .home-hero')&&css.in
 assert.ok(css.includes('prefers-reduced-motion')&&css.includes('focus-visible'),'Accessibility and reduced-motion styles must be present');
 assert.ok(icon.includes('viewBox="0 0 512 512"')&&icon.includes('نشان دانارستان'),'New vector app identity must be present');
 assert.ok(manifest.includes('"theme_color": "#173d53"'),'PWA theme color must match the new brand');
-assert.ok(sw.includes("const CACHE = 'danarestan-v130'")&&sw.includes('./danarestan-premium-v22.css')&&sw.includes('./pdf-library-viewer-v1.js'),'New assets and cache version must be precached');
+assert.ok(sw.includes("const CACHE = 'danarestan-v131'")&&sw.includes('./danarestan-premium-v22.css')&&sw.includes('./pdf-library-viewer-v1.js'),'New assets and cache version must be precached');
 assert.ok(root.includes('pdf-library-viewer-v1.js'),'In-app PDF viewer must load');
 assert.ok(pdf.includes('window.openDanarestanPdf')&&pdf.includes('danaPdfViewer')&&pdf.includes('primary-grade-'),'PDF viewer must open bundled learning files in-app');
 const primary=fs.readFileSync('scripts/generate-primary-grade-pdfs.py','utf8');
