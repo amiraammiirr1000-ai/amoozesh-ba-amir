@@ -239,7 +239,7 @@ async function createJaasToken(env, user, profile, room, moderator) {
 async function classroomCreate(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
-  if(!["teacher","admin"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس بسازد."},403,origin);
+  if(!["teacher","admin","super_admin","superadmin","owner"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس بسازد."},403,origin);
   let body; try{body=await request.json();}catch{return classroomJson({error:"اطلاعات کلاس معتبر نیست."},400,origin);}
   const title=String(body.title||"").trim().slice(0,100);
   const grade=String(body.grade||"").trim().slice(0,30);
@@ -294,7 +294,7 @@ async function classroomJoin(request, env) {
   const rows=await get.json().catch(()=>[]);
   const cls=rows?.[0];
   if(!get.ok || !cls) return classroomJson({error:"کلاس پیدا نشد یا اجازه دسترسی نداری."},404,origin);
-  const isTeacher=["teacher","admin"].includes(ctx.profile.role) && cls.teacher_id===ctx.user.id && ctx.profile.approval_status==="approved";
+  const isTeacher=["teacher","admin","super_admin","superadmin","owner"].includes(ctx.profile.role) && cls.teacher_id===ctx.user.id && ctx.profile.approval_status==="approved";
   const isStudent=ctx.profile.role==="student" && ctx.profile.approval_status==="approved";
   if(!isTeacher && !isStudent) return classroomJson({error:"نقش حساب اجازه ورود به این کلاس را ندارد."},403,origin);
   if(!cls.live_enabled || cls.live_status==="ended") return classroomJson({error:"این کلاس غیرفعال یا پایان‌یافته است."},403,origin);
@@ -365,7 +365,7 @@ function userName(user) { return String(user?.user_metadata?.display_name || use
 async function classroomEnd(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
-  if(!["teacher","admin"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس را پایان دهد."},403,origin);
+  if(!["teacher","admin","super_admin","superadmin","owner"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس را پایان دهد."},403,origin);
   let body;try{body=await request.json();}catch{return classroomJson({error:"درخواست معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
