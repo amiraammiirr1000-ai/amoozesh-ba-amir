@@ -22,7 +22,7 @@ async function render(){
  const a=window.AmirAuth,p=a?.profile,client=a?.client;
  if(!p){box.innerHTML='<h3>ورود به دانارستان</h3><p class="small">برای ساخت کلاس یا پیوستن به کلاس معلم، وارد حساب کاربری شو.</p><button class="btn gold" id="abaClassroomLogin" type="button">ورود / ثبت‌نام</button>';$('abaClassroomLogin').onclick=()=>window.showView?.('profile');return;}
  if(!client||!a.ready){box.textContent='اتصال حساب آنلاین در دسترس نیست؛ اینترنت و تنظیمات حساب را بررسی کن.';return;}
- if(['teacher','admin'].includes(p.role)){
+ if(['teacher','admin','super_admin','superadmin','owner'].includes(p.role)){
   box.innerHTML='<h3>ساخت کلاس جدید</h3><p class="small">با ساخت کلاس، اتاق زنده و کد دعوت هم ایجاد می‌شود.</p><form id="abaCreateClassForm"><div class="aba-create-grid"><input class="input wide" id="abaNewClassTitle" maxlength="100" required placeholder="عنوان کلاس؛ مثلاً ریاضی ششم"><select class="input" id="abaNewClassGrade"><option value="ششم">پایه ششم</option><option value="پنجم">پایه پنجم</option><option value="چهارم">پایه چهارم</option><option value="سوم">پایه سوم</option><option value="دوم">پایه دوم</option><option value="اول">پایه اول</option><option value="عمومی">عمومی</option></select><input class="input" id="abaNewClassSubject" maxlength="60" placeholder="درس / موضوع"><input class="input wide" id="abaNewClassStart" type="datetime-local"><button class="btn gold wide" id="abaCreateClassBtn" type="submit">＋ ساخت کلاس و اتاق زنده</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>کلاس‌های من</h3><div id="abaMyClassList" class="small">در حال دریافت کلاس‌ها…</div>';
   $('abaCreateClassForm').onsubmit=createClass;
   const list=$('abaMyClassList'),res=await client.from('classes').select('id,title,grade,subject,invite_code,live_status,starts_at').eq('teacher_id',p.id).order('created_at',{ascending:false});
@@ -49,7 +49,7 @@ async function joinByCode(){
 }
 async function click(e){
  const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);cp.textContent='کپی شد ✓';}catch{prompt('کد دعوت را کپی کن:',cp.dataset.copy);}return;}
- const enter=e.target.closest('[data-enter]');if(enter){enter.disabled=true;enter.textContent='در حال اتصال…';try{const d=await api('/api/classroom/join',{classId:enter.dataset.enter});await openMeeting(d);}catch(err){alert(err.message||'ورود به کلاس ناموفق بود.');}finally{enter.disabled=false;enter.textContent=['teacher','admin'].includes(window.AmirAuth?.profile?.role)?'ورود و شروع کلاس':'ورود به کلاس زنده';}return;}
+ const enter=e.target.closest('[data-enter]');if(enter){enter.disabled=true;enter.textContent='در حال اتصال…';try{const d=await api('/api/classroom/join',{classId:enter.dataset.enter});await openMeeting(d);}catch(err){alert(err.message||'ورود به کلاس ناموفق بود.');}finally{enter.disabled=false;enter.textContent=['teacher','admin','super_admin','superadmin','owner'].includes(window.AmirAuth?.profile?.role)?'ورود و شروع کلاس':'ورود به کلاس زنده';}return;}
  const end=e.target.closest('[data-end]');if(end){if(!confirm('کلاس برای همه دانش‌آموزان پایان یابد؟'))return;end.disabled=true;try{await api('/api/classroom/end',{classId:end.dataset.end});await closeMeeting();await render();alert('کلاس برای همه پایان یافت.');}catch(err){alert(err.message||'پایان کلاس انجام نشد.');}finally{end.disabled=false;}}
 }
 function loadScript(src){return new Promise((resolve,reject)=>{const found=[...document.scripts].find(s=>s.src===src);if(found){if(found.dataset.loaded==='1')return resolve();found.addEventListener('load',resolve,{once:true});found.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>{s.dataset.loaded='1';resolve();};s.onerror=()=>reject(new Error('بارگذاری ابزار کلاس زنده ناموفق بود.'));document.head.append(s);});}
@@ -79,7 +79,7 @@ async function openJitsiMeeting(d){
    roomName:d.roomName,jwt:isJaas?d.jwt:undefined,width:'100%',height:'100%',parentNode:mount,lang:'fa',
    userInfo:{displayName:String(profile.display_name||profile.full_name||'کاربر دانارستان').slice(0,80)},
    configOverwrite:{prejoinConfig:{enabled:true},startWithAudioMuted:d.participantRole!=='host',startWithVideoMuted:d.participantRole!=='host',disableDeepLinking:true},
-   interfaceConfigOverwrite:{TOOLBAR_BUTTONS:['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','hangup']}
+   interfaceConfigOverwrite:{TOOLBAR_BUTTONS:['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','settings','fullscreen','select-background','mute-everyone','hangup']}
   });
   activeJitsi.addEventListener('videoConferenceJoined',()=>{$('abaMeetingSub').textContent='کلاس زنده · '+(d.participantRole==='host'?'مدیر کلاس':'دانش‌آموز');});
   activeJitsi.addEventListener('videoConferenceLeft',()=>{activeJitsi?.dispose();activeJitsi=null;});
