@@ -171,7 +171,7 @@ async function checkSubscriptionFeature(env, authorization, feature) {
 // Before migration 013 this RPC remains a backwards-compatible access check, so deployment
 // does not break while the database migration is being applied.
 async function consumeSubscriptionEntitlement(env, authorization, feature) {
-  const response = await fetch(env.SUPABASE_URL.replace(/\\/+$/, "") + "/rest/v1/rpc/consume_subscription_entitlement", {
+  const response = await fetch(env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/consume_subscription_entitlement", {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
