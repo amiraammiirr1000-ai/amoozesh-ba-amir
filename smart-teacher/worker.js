@@ -167,6 +167,28 @@ async function checkSubscriptionFeature(env, authorization, feature) {
   return result === true;
 }
 
+// Records one authenticated usage unit and enforces a finite plan limit when configured.
+// Before migration 013 this RPC remains a backwards-compatible access check, so deployment
+// does not break while the database migration is being applied.
+async function consumeSubscriptionEntitlement(env, authorization, feature) {
+  const response = await fetch(env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/consume_subscription_entitlement", {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: authorization,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ p_feature: feature })
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+    console.error("[Subscription] usage consumption failed", response.status);
+    throw new Error("ثبت مصرف اشتراک انجام نشد؛ لطفاً دوباره تلاش کن.");
+  }
+  return result === true;
+}
+
 
 function jaasReady(env) {
   return Boolean(env.JAAS_APP_ID && env.JAAS_KEY_ID && env.JAAS_PRIVATE_KEY);
@@ -508,6 +530,11 @@ export default {
     const question = typeof body.question === "string" ? body.question.trim() : "";
     const history = Array.isArray(body.history) ? body.history.slice(-8).filter(m => m && ["user","assistant"].includes(m.role) && typeof m.content === "string").map(m => ({ role: m.role, content: m.content.slice(0, 2500) })) : [];
     if (!question || question.length > 2500) return json({ error: "سؤال باید بین ۱ تا ۲۵۰۰ نویسه باشد." }, 400, origin);
+
+    let usageAllowed;
+    try { usageAllowed = await consumeSubscriptionEntitlement(env, auth, "ai_requests_daily"); }
+    catch (error) { return json({ error: error.message }, 502, origin); }
+    if (!usageAllowed) return json({ error: "سهمیه روزانه معلم هوشمند در طرح فعلی تمام شده است." }, 429, origin);
 
     let result;
     try {
