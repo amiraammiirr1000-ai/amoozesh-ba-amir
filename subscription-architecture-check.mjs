@@ -5,6 +5,7 @@ const ui=fs.readFileSync('subscriptions-v1.js','utf8');
 const webUi=fs.readFileSync('web/subscriptions-v1.js','utf8');
 const migration=fs.readFileSync('backend/migrations/011_role_neutral_feature_subscriptions.sql','utf8');
 const annualMigration=fs.readFileSync('backend/migrations/012_annual_school_year_subscriptions.sql','utf8');
+const usageMigration=fs.readFileSync('backend/migrations/013_atomic_subscription_usage_accounting.sql','utf8');
 const worker=fs.readFileSync('smart-teacher/worker.js','utf8');
 const gradeHome=fs.readFileSync('app-home-v3.js','utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
@@ -30,5 +31,10 @@ assert.ok(ui.includes('یک سال تحصیلی (۳۶۵ روز)'),'paid plans mu
 assert.ok(ui.includes('p_days:365')&&!ui.includes("prompt('مدت اعتبار اشتراک به روز؟"),'admin approval must use a fixed annual term without asking for days');
 assert.ok(annualMigration.includes("now() + interval '365 days'") && annualMigration.includes('admin_review_subscription_request'),'database must enforce a fixed 365-day paid subscription term');
 assert.ok(ui.includes("onlineAssessments:'assessments'")&&ui.includes("onlineClassroom:'online_classroom'")&&ui.includes("tutor:'ai_tutor'"),'navigation must gate premium pages by the matching feature entitlement');
+assert.ok(usageMigration.includes('create or replace function public.consume_subscription_entitlement(p_feature text)'),'atomic usage RPC must be installed after the role-neutral migration');
+assert.ok(usageMigration.includes('public.has_subscription_access(p_feature)'),'usage consumption must preserve feature entitlement checks');
+assert.ok(usageMigration.includes('update public.subscription_usage')&&usageMigration.includes('used = used + 1'),'usage RPC must atomically increment the user counter');
+assert.ok(usageMigration.includes('(usage_limit = -1 or used < usage_limit)'),'finite limits must be enforced atomically while -1 remains unlimited');
+assert.ok(worker.includes('consumeSubscriptionEntitlement(env, auth, "ai_requests_daily")'),'AI requests must be accounted for server-side');
 assert.ok(pkg.scripts.qa.includes('subscription-architecture-check.mjs'),'full QA must include architecture checks');
 console.log('Unified role-neutral subscription architecture checks passed.');
