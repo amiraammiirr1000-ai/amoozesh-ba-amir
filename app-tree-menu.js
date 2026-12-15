@@ -40,7 +40,7 @@ function add(){
  '<div class="aba-tree-search"><input id="abaTreeFilter" type="search" placeholder="نام بخش را جست‌وجو کن…" autocomplete="off" aria-label="جست‌وجو در فهرست"></div>',
  '<details class="aba-tree-group" open><summary>📚 درس‌ها و کتابخانه</summary><div class="aba-tree-items">',
  '<button class="aba-tree-item" type="button" data-view="gradeFolderView"><span class="aba-tree-item-icon">🎒</span>پایه‌های اول تا ششم</button>',
- '<button class="aba-tree-item" type="button" data-view="grade6FolderView"><span class="aba-tree-item-icon">📘</span>ریاضی پایه ششم</button>',
+ '<button class="aba-tree-item" type="button" data-view="grade6FolderView"><span class="aba-tree-item-icon">📘</span>پایه ششم · ریاضی، فصل‌ها و آزمون‌ها</button>',
  '<button class="aba-tree-item" type="button" data-primary-grade="1"><span class="aba-tree-item-icon">1️⃣</span>پایه اول</button>',
  '<button class="aba-tree-item" type="button" data-primary-grade="2"><span class="aba-tree-item-icon">2️⃣</span>پایه دوم</button>',
  '<button class="aba-tree-item" type="button" data-primary-grade="3"><span class="aba-tree-item-icon">3️⃣</span>پایه سوم</button>',
