@@ -67,17 +67,17 @@ body[data-theme="midnight"] .home-v2-folder-icon,body[data-theme="midnight"] .li
 const style=document.createElement('style');style.id='appHomeV2Styles';style.textContent=css;document.head.append(style);
 const folders=[
 {id:'courses',icon:'📚',title:'درس‌ها و کتابخانه',desc:'ریاضی، پایه‌ها و زبان انگلیسی',items:[
-['📘','ریاضی ششم','درس‌ها و نقشه کتاب','math6'],['🎒','ریاضی پایه اول تا پنجم','مسیرهای آموزشی مکمل','primary'],['🔤','دوره‌های انگلیسی','First Friends و Family and Friends','english'],['📖','دیکشنری انگلیسی','جست‌وجو و واژه‌های ذخیره‌شده','dictionary']]},
+['📘','ریاضی ششم','درس‌ها و نقشه کتاب','math6'],['🎒','ریاضی پایه اول تا پنجم','مسیرهای آموزشی مکمل','primary'],['🔤','دوره‌های انگلیسی','First Friends و Family and Friends','english'],['📖','دیکشنری انگلیسی','جست‌وجو و واژه‌های ذخیره‌شده','dictionary'],['🎬','ویدئوهای آموزشی','کتابخانه و پخش ویدئو','video']]},
 {id:'files',icon:'🗂️',title:'کاربرگ و فایل‌ها',desc:'ساخت تمرین و کتابخانه PDF',items:[
-['📝','کاربرگ‌ساز','ساخت و چاپ تمرین ریاضی','worksheet'],['📄','PDFهای شخصی','افزودن و بازکردن فایل مجاز','englishFiles'],['🎧','فایل‌های صوتی','کتابخانه و استودیوی صوتی','englishAudio']]},
+['📝','کاربرگ‌ساز','ساخت و چاپ تمرین ریاضی','worksheet'],['📄','PDFهای شخصی','افزودن و بازکردن فایل مجاز','englishFiles'],['📚','کتابخانه PDF','کتاب‌ها و منابع آموزشی','library'],['🎧','فایل‌های صوتی','کتابخانه و استودیوی صوتی','englishAudio']]},
 {id:'practice',icon:'🎯',title:'تمرین و بازی',desc:'آزمون، چالش و بازی‌های آموزشی',items:[
-['🎮','بازیگاه ریاضی','۸ بازی تعاملی','games'],['🧠','آزمون ریاضی','آزمون و سنجش یادگیری','quiz'],['🏅','چالش روزانه','تمرین کوتاه روز','challenge']]},
+['🎮','بازیگاه ریاضی','۸ بازی تعاملی','games'],['🧠','آزمون ریاضی','آزمون و سنجش یادگیری','quiz'],['📝','آزمون آنلاین کلاسی','ساخت و شرکت در آزمون','onlineAssessments'],['🏅','چالش روزانه','تمرین کوتاه روز','challenge']]},
 {id:'tools',icon:'🧰',title:'ابزارهای یادگیری',desc:'نوشتن، یادداشت و راهنمایی',items:[
 ['✍️','وایت‌برد','حل تمرین با لمس و قلم','whiteboard'],['🧠','دفتر حافظه','نکته‌ها و اشتباهات','memory'],['✨','معلم هوشمند','راهنمای آموزشی','tutor']]},
 {id:'class',icon:'🏫',title:'کلاس و مدیریت',desc:'دانش‌آموز، تکلیف و گزارش',items:[
-['👩‍🏫','پنل معلم','مدیریت کلاس و دانش‌آموزان','teacher'],['🗓️','جلسه‌های کلاس','برنامه‌ریزی و حضور و غیاب','teacher'],['📊','گزارش پیشرفت','کارنامه و تحلیل یادگیری','teacher']]},
+['👩‍🏫','پنل معلم','مدیریت کلاس و دانش‌آموزان','teacher'],['🎥','کلاس آنلاین','ساخت کلاس و ورود به جلسه','onlineClassroom'],['🏅','تابلوی پیشرفت گروهی','ثبت امتیاز و گزارش گروه‌ها','groupBoard']]},
 {id:'personal',icon:'👤',title:'حساب و شخصی‌سازی',desc:'پروفایل و تنظیمات برنامه',items:[
-['🎨','ظاهر برنامه','تم و تنظیمات نمایشی','profile'],['🛍️','فروشگاه','محصولات آموزشی','shop'],['ℹ️','درباره برنامه','معرفی و راه ارتباطی','about']]}
+['🎨','ظاهر برنامه','تم و تنظیمات نمایشی','profile'],['💎','اشتراک دانارستان','طرح‌ها و امکانات حساب','subscriptions'],['🛍️','فروشگاه','محصولات آموزشی','shop'],['💬','پشتیبانی','ارسال پیام و پیگیری','support'],['ℹ️','درباره برنامه','معرفی و راه ارتباطی','about']]}
 ];
 function route(action){
 switch(action){
@@ -91,7 +91,7 @@ case'englishAudio':showView('english');document.querySelector('[data-etab="audio
 case'games':if(typeof window.openGameLab==='function')window.openGameLab();else showView('tools');break;
 case'quiz':if(typeof window.startQuiz==='function')window.startQuiz();else showView('quiz');break;
 case'challenge':if(typeof window.startDailyChallenge==='function')window.startDailyChallenge();else showView('home');break;
-case'whiteboard':case'memory':case'tutor':case'teacher':case'shop':case'profile':case'about':showView(action);break;
+case'whiteboard':case'memory':case'tutor':case'teacher':case'shop':case'profile':case'about':case'support':case'subscriptions':case'video':case'library':case'onlineClassroom':case'onlineAssessments':case'groupBoard':showView(action);break;
 }
 }
 window.openLibraryFolder=id=>{showView('libraryHub');const d=document.getElementById('library-folder-'+id);if(d){document.querySelectorAll('.library-v2-folder').forEach(x=>x.open=false);d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}};
