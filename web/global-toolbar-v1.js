@@ -14,7 +14,7 @@ function init(){
  const header=document.querySelector('header.top');
  if(!header||document.getElementById('abaGlobalToolbar'))return;
  const bar=document.createElement('div');bar.id='abaGlobalToolbar';bar.className='aba-global-toolbar';
- bar.innerHTML='<div class="aba-toolbar-inner"><div class="aba-toolbar-brand"><img src="icon.svg" alt="" width="27" height="27"><b>آموزش با امیر</b></div><div class="aba-toolbar-actions"><button id="abaSearchToggle" class="aba-toolbar-icon" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button id="abaOptionsToggle" class="aba-toolbar-icon" type="button" aria-label="گزینه‌ها" aria-expanded="false" title="گزینه‌ها">⋮</button></div></div><div id="abaToolbarSearchHost" class="aba-toolbar-search-host" hidden></div>';
+ bar.innerHTML='<div class="aba-toolbar-inner"><div class="aba-toolbar-brand"><img src="icon.svg" alt="" width="27" height="27"><b>دانارستان | آموزش با امیر</b></div><div class="aba-toolbar-actions"><button id="abaSearchToggle" class="aba-toolbar-icon" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button id="abaOptionsToggle" class="aba-toolbar-icon" type="button" aria-label="گزینه‌ها" aria-expanded="false" title="گزینه‌ها">⋮</button></div></div><div id="abaToolbarSearchHost" class="aba-toolbar-search-host" hidden></div>';
  header.insertAdjacentElement('afterend',bar);
  compactBottomNav();
  const search=document.getElementById('globalSearch'),host=document.getElementById('abaToolbarSearchHost');
