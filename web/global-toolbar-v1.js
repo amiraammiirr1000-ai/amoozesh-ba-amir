@@ -1,11 +1,22 @@
 /* Shared top navigation: search icon + three-dot section menu. */
 (()=>{'use strict';
+function compactBottomNav(){
+ const rail=document.getElementById('appNavInner');if(!rail||rail.dataset.danarestanCompact==='1')return;
+ rail.dataset.danarestanCompact='1';
+ rail.innerHTML='<button type="button" data-view="home" onclick="showView(\'home\')"><span class="ico">⌂</span>خانه</button><button type="button" data-view="libraryHub" onclick="showView(\'libraryHub\')"><span class="ico">🗂️</span>پوشه‌ها</button><button type="button" data-view="teacher" onclick="showView(\'teacher\')"><span class="ico">🏫</span>کلاس‌ها</button><button type="button" data-view="profile" onclick="showView(\'profile\')"><span class="ico">👤</span>حساب</button>';
+ document.querySelectorAll('.nav-arrow').forEach(b=>b.hidden=true);
+ const base=window.showView;if(typeof base==='function'&&!base.__danarestanCompactNav){
+  const wrapped=function(id,...args){const out=base.call(this,id,...args);let key='libraryHub';if(id==='home')key='home';else if(['teacher','onlineClassroom','groupBoard','onlineAssessments'].includes(id))key='teacher';else if(['profile','subscriptions','shop','support','about','privacy'].includes(id))key='profile';document.querySelectorAll('#appNavInner [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));return out;};
+  wrapped.__danarestanCompactNav=true;window.showView=wrapped;
+ }
+}
 function init(){
  const header=document.querySelector('header.top');
  if(!header||document.getElementById('abaGlobalToolbar'))return;
  const bar=document.createElement('div');bar.id='abaGlobalToolbar';bar.className='aba-global-toolbar';
  bar.innerHTML='<div class="aba-toolbar-inner"><div class="aba-toolbar-brand"><img src="icon.svg" alt="" width="27" height="27"><b>آموزش با امیر</b></div><div class="aba-toolbar-actions"><button id="abaSearchToggle" class="aba-toolbar-icon" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button id="abaOptionsToggle" class="aba-toolbar-icon" type="button" aria-label="گزینه‌ها" aria-expanded="false" title="گزینه‌ها">⋮</button></div></div><div id="abaToolbarSearchHost" class="aba-toolbar-search-host" hidden></div>';
  header.insertAdjacentElement('afterend',bar);
+ compactBottomNav();
  const search=document.getElementById('globalSearch'),host=document.getElementById('abaToolbarSearchHost');
  if(search){host.append(search);search.classList.add('aba-search-panel');search.hidden=true;}
  const searchBtn=document.getElementById('abaSearchToggle'),menuBtn=document.getElementById('abaOptionsToggle');
@@ -47,6 +58,14 @@ function init(){
  #globalSearch #appSearchInput{min-width:0;flex:1;margin:0}#globalSearch .global-search-row .btn{white-space:nowrap;padding:8px 10px}
  #globalSearch .global-search-results{max-height:42vh;overflow:auto;margin-top:8px}
  #abaTreeFab{display:none!important}
+ .nav{z-index:10000}
+ .navinner{max-width:980px;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px 8px;overflow:visible}
+ .navinner button{min-width:0!important;flex:initial!important;min-height:49px;padding:5px 3px;border-radius:12px;font-size:10px;white-space:nowrap}
+ .navinner button .ico{font-size:18px;line-height:1.3}
+ .nav-arrow{display:none!important}
+ .navinner button.active{background:#edf4f7;color:#173d53}
+ body[data-theme="midnight"] .navinner button{background:#151f33;color:#cbd5e1}
+ body[data-theme="midnight"] .navinner button.active{background:#263751;color:#fff}
  body[data-theme="midnight"] #abaGlobalToolbar{background:rgba(21,31,51,.97);border-color:#34425c}
  body[data-theme="midnight"] .aba-toolbar-brand{color:#edf2ff}body[data-theme="midnight"] .aba-toolbar-icon{background:#202c42;border-color:#34425c;color:#edf2ff}
  @media(min-width:700px){#abaGlobalToolbar{padding-left:max(14px,calc((100vw - 980px)/2));padding-right:max(14px,calc((100vw - 980px)/2))}}
