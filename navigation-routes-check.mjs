@@ -17,5 +17,8 @@ for(const label of ['دانارستان','پایه‌های اول تا ششم',
 assert.ok(menu.includes('data-folder="courses"')&&menu.includes('data-folder="personal"'),'folder links must open the matching library folder');
 assert.ok(toolbar.includes('grid-template-columns:repeat(4,minmax(0,1fr))'),'bottom navigation must be reduced to four clear destinations');
 assert.ok(toolbar.includes('data-view="libraryHub"'),'bottom navigation must provide one central folders entry');
-assert.ok(menu.includes('window.openPrimaryGradesHub?.()'),'primary grade shortcuts must open the real learning hub');
+assert.ok(menu.includes('window.openGrade(grade)'),'primary grade shortcuts must use the shared grade navigation handler');
+const gradeHome=read('./app-home-v3.js');
+assert.ok(gradeHome.includes("check('learning_content').then(ok=>{if(ok)open()})"),'all primary grades must pass through the learning-content entitlement check');
+assert.ok(gradeHome.includes("if(n===6){showView('grade6FolderView');return}"),'grade six must open its dedicated view without page-level scrolling');
 console.log('PASS: unified navigation, six home folders, real feature routes and compact four-item bottom bar.');
