@@ -17,6 +17,15 @@ for(const label of ['دانارستان','پایه‌های اول تا ششم',
 assert.ok(menu.includes('data-folder="courses"')&&menu.includes('data-folder="personal"'),'folder links must open the matching library folder');
 assert.ok(toolbar.includes('grid-template-columns:repeat(4,minmax(0,1fr))'),'bottom navigation must be reduced to four clear destinations');
 assert.ok(toolbar.includes('data-view="libraryHub"'),'bottom navigation must provide one central folders entry');
+const workspaceCss=read('./desktop-workspace-v1.css'),workspaceJs=read('./desktop-workspace-v1.js');
+assert.ok(html.includes('desktop-workspace-v1.css')&&html.includes('desktop-workspace-v1.js'),'app entry must load the workspace shell');
+assert.ok(workspaceCss.includes('overflow-y:auto')&&workspaceCss.includes('.view.active'),'workspace must contain scrolling in the active view');
+assert.ok(workspaceCss.includes('@media(max-width:899px)')&&workspaceCss.includes('right:0;top:0;bottom:0'),'workspace must provide desktop rail and responsive mobile navigation');
+assert.ok(workspaceJs.includes("classList.contains('app-entered')"),'workspace must not interfere with the public landing page');
+assert.ok(workspaceJs.includes('ABADanarestanNavigation?.back'),'workspace back action must reuse in-app history');
+assert.equal(read('./web/desktop-workspace-v1.css'),workspaceCss,'web and root workspace styles must stay synchronized');
+assert.equal(read('./web/desktop-workspace-v1.js'),workspaceJs,'web and root workspace scripts must stay synchronized');
+
 assert.ok(menu.includes('window.openGrade(grade)'),'primary grade shortcuts must use the shared grade navigation handler');
 const gradeHome=read('./app-home-v3.js');
 assert.ok(gradeHome.includes("check('learning_content').then(ok=>{if(ok)open()})"),'all primary grades must pass through the learning-content entitlement check');
