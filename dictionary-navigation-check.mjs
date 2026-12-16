@@ -31,8 +31,10 @@ for(const key of ['patterns','place','divisibility','integers','mixed'])assert.o
 const menu=read('./app-tree-menu.js');
 const home=read('./app-home-v3.js'),classroom=read('./online-classroom-v2.js');
 assert.ok(menu.includes('data-view="gradeFolderView"')&&home.includes('function buildGradeView()'),'grade folder menu must target a mounted view');
-assert.ok(menu.includes('data-view="grade6FolderView"')&&home.includes('function buildGrade6View()'),'grade-six menu must target its mounted chapter folder');
+assert.ok(menu.includes('data-primary-grade="6"')&&menu.includes('window.openGrade(grade)')&&home.includes('function buildGrade6View()'),'grade-six menu must route through the shared handler to its mounted chapter folder');
 assert.ok(menu.includes('data-view="onlineClassroom"')&&classroom.includes("view.id='onlineClassroom'"),'online classroom menu must target its mounted view');
 assert.ok(index.includes('app-home-v3.js')&&sw.includes('./app-home-v3.js'),'grade folder module must load and cache');
+assert.ok(index.includes('desktop-workspace-v1.css')&&index.includes('desktop-workspace-v1.js'),'workspace assets must load in the app');
+assert.ok(sw.includes('./desktop-workspace-v1.css')&&sw.includes('./desktop-workspace-v1.js'),'workspace assets must be available offline');
 assert.ok(index.includes('online-classroom-v2.js')&&sw.includes('./online-classroom-v2.js'),'online classroom module must load and cache');
 console.log('Dictionary, offline 504 course, back navigation and grade-six worksheet checks passed.');
