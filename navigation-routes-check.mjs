@@ -26,6 +26,9 @@ assert.ok(workspaceCss.includes('body.danarestan-workspace{height:100dvh'),'publ
 assert.ok(workspaceJs.includes('ABADanarestanNavigation?.back'),'workspace back action must reuse in-app history');
 assert.equal(read('./web/desktop-workspace-v1.css'),workspaceCss,'web and root workspace styles must stay synchronized');
 assert.equal(read('./web/desktop-workspace-v1.js'),workspaceJs,'web and root workspace scripts must stay synchronized');
+assert.equal(read('./web/app-tree-menu.js'),menu,'web and root navigation menus must stay synchronized');
+assert.equal(read('./web/app-home-v3.js'),gradeHome,'web and root grade navigation must stay synchronized');
+assert.equal(read('./web/index.html'),html,'web and root app entry points must stay synchronized');
 
 assert.ok(menu.includes('window.openGrade(grade)'),'primary grade shortcuts must use the shared grade navigation handler');
 const gradeHome=read('./app-home-v3.js');
