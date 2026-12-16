@@ -22,6 +22,7 @@ assert.ok(html.includes('desktop-workspace-v1.css')&&html.includes('desktop-work
 assert.ok(workspaceCss.includes('overflow-y:auto')&&workspaceCss.includes('.view.active'),'workspace must contain scrolling in the active view');
 assert.ok(workspaceCss.includes('@media(max-width:899px)')&&workspaceCss.includes('right:0;top:0;bottom:0'),'workspace must provide desktop rail and responsive mobile navigation');
 assert.ok(workspaceJs.includes("classList.contains('app-entered')"),'workspace must not interfere with the public landing page');
+assert.ok(workspaceCss.includes('body.danarestan-workspace{height:100dvh'),'public landing page must remain scrollable before app entry');
 assert.ok(workspaceJs.includes('ABADanarestanNavigation?.back'),'workspace back action must reuse in-app history');
 assert.equal(read('./web/desktop-workspace-v1.css'),workspaceCss,'web and root workspace styles must stay synchronized');
 assert.equal(read('./web/desktop-workspace-v1.js'),workspaceJs,'web and root workspace scripts must stay synchronized');
