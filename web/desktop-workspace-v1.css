@@ -1,0 +1,59 @@
+/* Danarestan Workspace v1 — desktop-like single-page workspace */
+:root{--workspace-rail:224px;--workspace-header:58px}
+html,body{height:100%;min-height:0}
+body{height:100dvh;min-height:0;overflow:hidden;background:#edf2f6}
+body.danarestan-workspace .app{width:auto;max-width:none;height:100dvh;min-height:0;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+body.danarestan-workspace .top{flex:0 0 auto;padding:9px 20px;border-radius:0;background:var(--white);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line)}
+body.danarestan-workspace .top:before,body.danarestan-workspace .top:after{display:none}
+body.danarestan-workspace .brandrow{min-height:40px}
+body.danarestan-workspace .brandrow .logo{width:38px;height:38px;border-radius:11px;box-shadow:none}
+body.danarestan-workspace .brand{font-size:16px;color:var(--navy)}
+body.danarestan-workspace .sub{font-size:10px;color:var(--muted)}
+body.danarestan-workspace .welcome{display:none!important}
+body.danarestan-workspace #abaGlobalToolbar{position:relative;top:auto;z-index:30;flex:0 0 auto;padding:5px 18px;background:var(--white);border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:none}
+body.danarestan-workspace .aba-toolbar-inner{max-width:none;min-height:38px}
+body.danarestan-workspace .aba-toolbar-brand{display:none}
+body.danarestan-workspace .aba-toolbar-icon{width:36px;height:34px;border-radius:10px}
+body.danarestan-workspace .aba-toolbar-search-host{max-width:none;padding:6px 0}
+body.danarestan-workspace #globalSearch.aba-search-panel{box-shadow:none}
+body.danarestan-workspace .workspace-pagebar{flex:0 0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 22px;background:var(--white);border-bottom:1px solid var(--line)}
+body.danarestan-workspace .workspace-pagebar-main{min-width:0;display:flex;flex-direction:column;gap:1px}
+body.danarestan-workspace .workspace-breadcrumb{font-size:10px;color:var(--muted);line-height:1.4}
+body.danarestan-workspace .workspace-page-title{font-size:17px;font-weight:900;color:var(--navy);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.danarestan-workspace .workspace-page-subtitle{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.danarestan-workspace .workspace-back{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--navy);font-size:11px;font-weight:800}
+body.danarestan-workspace .workspace-back[hidden]{display:none!important}
+body.danarestan-workspace main.content{flex:1 1 auto;min-height:0;height:auto;padding:18px 22px 28px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-behavior:smooth}
+body.danarestan-workspace .view{display:none!important;min-height:100%}
+body.danarestan-workspace .view.active{display:block!important;animation:workspacePageIn .16s ease-out}
+body.danarestan-workspace .aba-global-backbar{display:none!important}
+body.danarestan-workspace .view>h1:first-child,body.danarestan-workspace .view>.section-head:first-child{margin-top:0}
+body.danarestan-workspace .card{box-shadow:0 2px 8px #18375008;border-radius:14px}
+body.danarestan-workspace .home-welcome{margin-top:0}
+body.danarestan-workspace .nav{position:fixed;z-index:10000;left:auto;right:0;top:0;bottom:0;width:var(--workspace-rail);height:100dvh;padding:16px 10px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--white);box-shadow:-5px 0 22px #18375008;backdrop-filter:none}
+body.danarestan-workspace .nav-arrow{display:none!important}
+body.danarestan-workspace .navinner{width:100%;max-width:none;min-width:0;display:flex!important;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;padding:8px 0;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:none;touch-action:pan-y}
+body.danarestan-workspace .navinner button{width:100%;min-width:0!important;min-height:46px;height:auto;flex:0 0 auto!important;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:9px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;text-align:right;white-space:normal}
+body.danarestan-workspace .navinner button .ico{width:25px;flex:0 0 25px;display:inline-grid;place-items:center;margin:0;font-size:19px;line-height:1.2}
+body.danarestan-workspace .navinner button.active{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--white));color:var(--navy);box-shadow:none}
+body.danarestan-workspace .navinner button:focus-visible,body.danarestan-workspace .workspace-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.danarestan-workspace #abaTreePanel{max-width:min(390px,calc(100vw - var(--workspace-rail) - 18px))}
+body.danarestan-workspace .global-search-results{max-height:32vh}
+@keyframes workspacePageIn{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:none}}
+body[data-theme="midnight"].danarestan-workspace .top,body[data-theme="midnight"].danarestan-workspace #abaGlobalToolbar,body[data-theme="midnight"].danarestan-workspace .workspace-pagebar,body[data-theme="midnight"].danarestan-workspace .nav{background:#111a2b;border-color:#293650}
+body[data-theme="midnight"].danarestan-workspace .workspace-page-title,body[data-theme="midnight"].danarestan-workspace .brand{color:#edf2ff}
+body[data-theme="midnight"].danarestan-workspace .workspace-back{background:#202c42;color:#edf2ff;border-color:#34425c}
+@media(max-width:899px){
+ body.danarestan-workspace .app{width:100%;margin:0}
+ body.danarestan-workspace .nav{top:auto;left:0;right:0;bottom:0;width:100%;height:calc(68px + env(safe-area-inset-bottom));padding:4px 5px env(safe-area-inset-bottom);display:flex;flex-direction:row;align-items:stretch;justify-content:center;border-left:0;border-top:1px solid var(--line);box-shadow:0 -5px 20px #18375010}
+ body.danarestan-workspace .navinner{width:100%;flex-direction:row;align-items:stretch;justify-content:space-around;gap:4px;padding:0;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x}
+ body.danarestan-workspace .navinner button{width:auto;min-width:64px!important;min-height:56px;height:56px;flex:1 0 64px!important;flex-direction:column;justify-content:center;gap:2px;padding:4px 3px;border-radius:10px;font-size:9px;text-align:center}
+ body.danarestan-workspace .navinner button .ico{width:auto;flex:0 0 auto;font-size:18px}
+ body.danarestan-workspace main.content{padding:14px 13px calc(94px + env(safe-area-inset-bottom));}
+ body.danarestan-workspace .workspace-pagebar{min-height:56px;padding:7px 13px}
+ body.danarestan-workspace .workspace-page-title{font-size:15px}
+ body.danarestan-workspace .workspace-page-subtitle{display:none}
+ body.danarestan-workspace .workspace-back{padding:7px 9px;font-size:10px}
+ body.danarestan-workspace #abaTreePanel{max-width:min(410px,94vw)}
+}
+@media(prefers-reduced-motion:reduce){body.danarestan-workspace .view.active{animation:none}}
