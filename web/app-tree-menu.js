@@ -40,7 +40,7 @@ function add(){
  '<div class="aba-tree-search"><input id="abaTreeFilter" type="search" placeholder="نام بخش را جست‌وجو کن…" autocomplete="off" aria-label="جست‌وجو در فهرست"></div>',
  '<details class="aba-tree-group" open><summary>📚 درس‌ها و کتابخانه</summary><div class="aba-tree-items">',
  '<button class="aba-tree-item" type="button" data-view="gradeFolderView"><span class="aba-tree-item-icon">🎒</span>پایه‌های اول تا ششم</button>',
- '<button class="aba-tree-item" type="button" data-view="grade6FolderView"><span class="aba-tree-item-icon">📘</span>پایه ششم · ریاضی، فصل‌ها و آزمون‌ها</button>',
+ '<button class="aba-tree-item" type="button" data-primary-grade="6"><span class="aba-tree-item-icon">📘</span>پایه ششم · ریاضی، فصل‌ها و آزمون‌ها</button>',
  '<button class="aba-tree-item" type="button" data-primary-grade="1"><span class="aba-tree-item-icon">1️⃣</span>پایه اول</button>',
  '<button class="aba-tree-item" type="button" data-primary-grade="2"><span class="aba-tree-item-icon">2️⃣</span>پایه دوم</button>',
  '<button class="aba-tree-item" type="button" data-primary-grade="3"><span class="aba-tree-item-icon">3️⃣</span>پایه سوم</button>',
@@ -87,7 +87,7 @@ function add(){
  panel.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.folder){window.openLibraryFolder?.(b.dataset.folder);close();return;}
-  if(b.dataset.primaryGrade){const grade=Number(b.dataset.primaryGrade);window.showView?.('tools');window.openPrimaryGradesHub?.();setTimeout(()=>document.querySelector('#primaryGradesHub [data-grade="'+grade+'"]')?.click(),120);close();return;}
+  if(b.dataset.primaryGrade){const grade=Number(b.dataset.primaryGrade);if(typeof window.openGrade==='function')window.openGrade(grade);else window.showView?.('gradeFolderView');close();return;}
   if(b.dataset.action){const action=b.dataset.action;if(typeof window.routeLibraryAction==='function')window.routeLibraryAction(action);else if(action==='games')window.openGameLab?.();else if(action==='challenge')window.startDailyChallenge?.();close();return;}
   if(b.dataset.view){const view=b.dataset.view;if(typeof window.showView==='function')window.showView(view);if(b.dataset.tab)setTimeout(()=>document.querySelector('.english-tab[data-etab="'+b.dataset.tab+'"]')?.click(),100);close();}
  });
