@@ -43,6 +43,51 @@ const css=`
 .home-v3-chapters{display:grid;gap:10px;margin-top:12px}.home-v3-chapter{border:1px solid var(--line);border-radius:16px;background:var(--white);overflow:hidden}.home-v3-chapter>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px}.home-v3-chapter>summary::-webkit-details-marker{display:none}.home-v3-chapter-no{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#e8effb;color:#254d75;font-weight:900}.home-v3-chapter>summary b{display:block;font-size:12px}.home-v3-chapter>summary small{display:block;color:var(--muted);font-size:10px}.home-v3-chevron{margin-right:auto}.home-v3-chapter-body{padding:0 12px 13px}.home-v3-lesson-list{display:grid;gap:7px;margin:10px 0}.home-v3-lesson{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:right}.home-v3-lesson-icon{font-size:20px}.home-v3-lesson b{display:block;font-size:11px}.home-v3-lesson small{display:block;font-size:10px;color:var(--muted)}.home-v3-open{margin-right:auto;font-size:10px;color:var(--accent);white-space:nowrap}.home-v3-note{padding:12px;border-radius:14px;background:var(--bg);color:var(--muted);font-size:11px;line-height:1.9}
 body[data-theme="midnight"] .home-v3-card,body[data-theme="midnight"] .home-v3-grade{background:#151f33;color:var(--ink)}
 @media(min-width:650px){.home-v3-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.home-v3-grade-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.home-v4{display:grid;gap:16px;max-width:980px;margin:0 auto;padding:2px 0 18px;color:var(--ink)}
+.home-v4-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:184px;padding:22px;border-radius:24px;background:linear-gradient(120deg,#142f49 0%,#1c5c70 58%,#267f83 100%);color:#fff;box-shadow:0 14px 32px #173d5020}
+.home-v4-hero:before,.home-v4-hero:after{content:"";position:absolute;border:1px solid #ffffff22;border-radius:50%;pointer-events:none}
+.home-v4-hero:before{width:210px;height:210px;left:-55px;top:-100px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
+.home-v4-hero:after{width:120px;height:120px;left:110px;bottom:-82px}
+.home-v4-copy{position:relative;z-index:1;max-width:560px}
+.home-v4-kicker{font-size:10px;font-weight:900;letter-spacing:.5px;color:#f8d982}
+.home-v4-hero h2{font-size:clamp(19px,4vw,25px);line-height:1.6;margin:5px 0;color:#fff}
+.home-v4-hero p{font-size:12px;line-height:1.9;margin:0;color:#e3eff2}
+.home-v4-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.home-v4-primary,.home-v4-secondary{min-height:42px;padding:9px 15px;border-radius:12px;font-size:12px;font-weight:900}
+.home-v4-primary{background:#f5cc69;color:#23384a;box-shadow:0 5px 13px #091e3028}
+.home-v4-secondary{background:#ffffff18;border:1px solid #ffffff55;color:#fff}
+.home-v4-emblem{position:relative;z-index:1;flex:0 0 100px;width:100px;height:100px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:30px;background:#ffffff14;color:#ffdf8c;font-size:48px;transform:rotate(-5deg)}
+.home-v4-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:1px 2px 0}
+.home-v4-section-title h3{font-size:14px;margin:0;font-weight:900}
+.home-v4-section-title span{font-size:10px;color:var(--muted)}
+.home-v4-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-v4-shortcut{min-width:0;min-height:94px;display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line);border-radius:17px;background:var(--white);color:var(--ink);text-align:right;box-shadow:0 4px 14px #18375008;transition:transform .15s,border-color .15s}
+.home-v4-shortcut:active{transform:scale(.98)}
+.home-v4-shortcut-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:14px;background:var(--shortcut-tint,#e9f1f5);font-size:22px}
+.home-v4-shortcut b{display:block;font-size:12px;font-weight:900}
+.home-v4-shortcut small{display:block;margin-top:3px;font-size:10px;line-height:1.7;color:var(--muted)}
+.home-v4-shortcut .arrow{margin-right:auto;color:var(--accent);font-size:17px}
+.home-v4-shortcut[data-go="grades"]{--shortcut-tint:#e8effb}
+.home-v4-shortcut[data-go="practice"]{--shortcut-tint:#e4f5ed}
+.home-v4-shortcut[data-go="worksheets"]{--shortcut-tint:#fff0dc}
+.home-v4-shortcut[data-go="classes"]{--shortcut-tint:#f3eafa}
+.home-v4-progress{padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 4px 14px #18375008}
+.home-v4-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.home-v4-stat{text-align:center;padding:8px 4px;border-radius:12px;background:var(--bg)}
+.home-v4-stat strong{display:block;font-size:19px;line-height:1.5;color:var(--navy);font-weight:900}
+.home-v4-stat span{display:block;font-size:9px;color:var(--muted)}
+.home-v4-progress-line{margin-top:13px}
+.home-v4-progress-line .section-head{margin:0 0 6px;font-size:11px}
+.home-v4-progress-line p{margin:4px 0 0;font-size:10px;color:var(--muted)}
+.home-v4-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 2px;color:var(--muted);font-size:10px}
+.home-v4-foot button{background:transparent;color:var(--accent);font-size:10px;font-weight:800}
+body[data-theme="midnight"] .home-v4-shortcut,body[data-theme="midnight"] .home-v4-progress{background:#151f33;color:var(--ink)}
+body[data-theme="midnight"] .home-v4-stat{background:#202c42}
+body[data-theme="midnight"] .home-v4-stat strong{color:#e5edff}
+@media(min-width:650px){.home-v4{gap:18px}.home-v4-hero{min-height:200px;padding:28px 32px}.home-v4-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}.home-v4-shortcut{min-height:112px;flex-direction:column;align-items:flex-start;justify-content:space-between}.home-v4-shortcut .arrow{display:none}.home-v4-shortcut-icon{width:46px;height:46px}}
+@media(max-width:390px){.home-v4-hero{min-height:170px;padding:17px}.home-v4-emblem{width:70px;height:70px;flex-basis:70px;border-radius:22px;font-size:34px}.home-v4-hero p{font-size:11px}.home-v4-shortcut{padding:10px;gap:8px}.home-v4-shortcut-icon{width:37px;height:37px;flex-basis:37px;font-size:19px}.home-v4-shortcut b{font-size:11px}.home-v4-shortcut small{font-size:9px}}
+
 `;
 if(!document.getElementById('homeV3Style')){const st=document.createElement('style');st.id='homeV3Style';st.textContent=css;document.head.append(st)}
 function openGrade(n){
@@ -95,12 +140,13 @@ function buildGrade6View(){
 }
 
 function rebuild(){
- const home=document.getElementById('home');if(!home||home.dataset.homeV3==='1'||home.dataset.homeV2==='1')return;
+ const home=document.getElementById('home');
+ if(!home||home.dataset.homeV4==='1')return;
  home.replaceChildren();
- const shell=document.createElement('div');shell.className='home-v3';
- shell.innerHTML='<section class="home-v3-photo-hero"><img src="https://images.unsplash.com/photo-1758685733926-00cba008215b?auto=format&fit=crop&w=1800&q=88" alt="معلم در حال راهنمایی دانش‌آموز هنگام حل تمرین" fetchpriority="high"><div class="home-v3-photo-shade"></div><div class="home-v3-photo-copy"><span class="kicker">آموزش با امیر · یادگیری هوشمند</span><h2>هر سؤال، شروع یک کشف تازه است.</h2><p>با درس‌های مفهومی، تمرین‌های هدفمند و همراهی معلم هوشمند، قدم‌به‌قدم پیشرفت کن.</p><div class="home-v3-photo-actions"><button type="button" data-go="grades">شروع یادگیری ←</button><button type="button" class="secondary" data-go="practice">تمرین و بازی</button></div></div><a class="home-v3-photo-credit" href="https://github.com/amiraammiirr1000-ai/amoozesh-ba-amir/tree/main/assets/illustrations" target="_blank" rel="noopener">تصویرسازی اختصاصی برنامه</a></section><div class="home-v3-visual-grid" aria-label="بخش‌های تصویری یادگیری"><button class="home-v3-visual-card" type="button" data-go="grades"><img src="https://images.unsplash.com/photo-1758685733940-b1c11d04f553?auto=format&fit=crop&w=900&q=85" alt="" loading="lazy"><span>درس‌ها و پایه‌ها</span></button><button class="home-v3-visual-card" type="button" data-go="english"><img src="https://images.unsplash.com/photo-1767356326735-2da0a10cf1f0?auto=format&fit=crop&w=900&q=85" alt="" loading="lazy"><span>زبان و مطالعه</span></button><button class="home-v3-visual-card" type="button" data-go="worksheets"><img src="https://images.unsplash.com/photo-1557989048-03456d01a26e?auto=format&fit=crop&w=900&q=85" alt="" loading="lazy"><span>تمرین و کاربرگ</span></button></div><div class="home-v3-title">پوشه‌های اصلی برنامه</div><div class="home-v3-grid"><button class="home-v3-card" data-go="grades"><span class="ico">📚</span><span><b>درس‌ها و پایه‌ها</b><small>پوشه مستقل پایه‌های اول تا ششم</small></span></button><button class="home-v3-card" data-go="english"><span class="ico">🇺🇸</span><span><b>زبان انگلیسی</b><small>دوره‌ها، دیکشنری و تلفظ</small></span></button><button class="home-v3-card" data-go="worksheets"><span class="ico">🗂️</span><span><b>کاربرگ و آزمون</b><small>تمرین، پاسخ‌نامه و فایل PDF</small></span></button><button class="home-v3-card" data-go="practice"><span class="ico">🎯</span><span><b>بازی و ابزارها</b><small>بازیگاه، وایت‌برد و معلم هوشمند</small></span></button><button class="home-v3-card" data-go="classes"><span class="ico">👩‍🏫</span><span><b>کلاس و مدیریت</b><small>برنامه‌ریزی، تکلیف و حضور و غیاب</small></span></button><button class="home-v3-card" data-go="video"><span class="ico">🎬</span><span><b>ویدئوهای آموزشی</b><small>کتابخانه و پخش ویدئو</small></span></button><button class="home-v3-card" data-go="onlineAssessments"><span class="ico">📝</span><span><b>آزمون آنلاین</b><small>آزمون کلاسی و ثبت نمره امن</small></span></button><button class="home-v3-card" data-go="profile"><span class="ico">👤</span><span><b>حساب و پشتیبانی</b><small>پروفایل، پیام‌ها و تنظیمات</small></span></button></div><div class="home-v3-note">هر بخش در پوشه مستقل خودش باز می‌شود. برای دیدن درس‌ها ابتدا «درس‌ها و پایه‌ها» را بزن و سپس پایه موردنظر را انتخاب کن؛ صفحهٔ خانه عمداً خلوت و منظم نگه داشته شده است.</div>';
- home.append(shell);home.dataset.homeV3='1';
- shell.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='grades')showView('gradeFolderView');if(g==='worksheets')showView('worksheets');if(g==='practice'){if(typeof window.openGameLab==='function')window.openGameLab();else showView('tools')}if(g==='english')showView('english');if(g==='classes')showView('onlineClassroom');if(g==='video')showView('video');if(g==='profile')showView('profile');if(g==='onlineAssessments')showView('onlineAssessments')});
+ const shell=document.createElement('div');shell.className='home-v4';
+ shell.innerHTML='<section class="home-v4-hero" aria-labelledby="homeV4Title"><div class="home-v4-copy"><span class="home-v4-kicker">دانارستان · فضای یادگیری تو</span><h2 id="homeV4Title">یادگیری را از همین‌جا شروع کن.</h2><p>درس، تمرین و پیشرفتت در یک نگاه؛ هر بخش در صفحه مستقل خودش.</p><div class="home-v4-actions"><button type="button" class="home-v4-primary" data-go="grades">شروع یادگیری <span aria-hidden="true">←</span></button><button type="button" class="home-v4-secondary" data-go="tutor">پرسش از معلم هوشمند</button></div></div><div class="home-v4-emblem" aria-hidden="true">✦</div></section><div class="home-v4-section-title"><h3>دسترسی سریع</h3><span>چهار مسیر اصلی برنامه</span></div><section class="home-v4-shortcuts" aria-label="دسترسی سریع"><button class="home-v4-shortcut" type="button" data-go="grades" aria-label="رفتن به پایه‌ها و درس‌ها"><span class="home-v4-shortcut-icon">📚</span><span><b>پایه‌ها و درس‌ها</b><small>کتاب‌ها، فصل‌ها و آموزش</small></span><span class="arrow">←</span></button><button class="home-v4-shortcut" type="button" data-go="practice" aria-label="رفتن به تمرین و ابزارها"><span class="home-v4-shortcut-icon">🎯</span><span><b>تمرین و ابزارها</b><small>بازی، تخته و خودآزمایی</small></span><span class="arrow">←</span></button><button class="home-v4-shortcut" type="button" data-go="worksheets" aria-label="رفتن به کاربرگ‌ها"><span class="home-v4-shortcut-icon">📝</span><span><b>کاربرگ و آزمون</b><small>تمرین و سنجش آموخته‌ها</small></span><span class="arrow">←</span></button><button class="home-v4-shortcut" type="button" data-go="classes" aria-label="رفتن به پنل کلاس"><span class="home-v4-shortcut-icon">🏫</span><span><b>کلاس و تکالیف</b><small>مدیریت و پیگیری فعالیت‌ها</small></span><span class="arrow">←</span></button></section><div class="home-v4-section-title"><h3>پیشرفت یادگیری</h3><span>خلاصه عملکردت</span></div><section class="home-v4-progress" aria-label="پیشرفت یادگیری"><div class="home-v4-stats"><div class="home-v4-stat"><strong id="statDone">۰</strong><span>درس تکمیل‌شده</span></div><div class="home-v4-stat"><strong id="statScore">۰٪</strong><span>میانگین آزمون</span></div><div class="home-v4-stat"><strong id="statPoints">۰</strong><span>امتیاز یادگیری</span></div></div><div class="home-v4-progress-line"><div class="section-head"><b>پیشرفت مسیر</b><span id="progressLabel">۰٪</span></div><div class="progress"><span id="progressBar"></span></div><p><span id="lessonTotal">۲۹</span> درس آماده برای یادگیری و مرور داری.</p></div></section><div class="home-v4-foot"><span>قدم‌های کوچک، پیشرفت‌های بزرگ می‌سازند.</span><button type="button" data-go="profile">تنظیمات حساب ←</button></div>';
+ home.append(shell);home.dataset.homeV4='1';
+ shell.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='grades')showView('gradeFolderView');else if(g==='worksheets')showView('worksheets');else if(g==='practice')showView('tools');else if(g==='tutor')showView('tutor');else if(g==='classes')showView('teacher');else if(g==='profile')showView('profile')});
 }
 function init(){buildGradeView();buildGrade6View();rebuild()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
