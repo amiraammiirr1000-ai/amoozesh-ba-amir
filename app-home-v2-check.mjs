@@ -9,7 +9,7 @@ assert.equal(html,web,'root and web entry pages must stay synchronized');
 assert.ok(html.includes('<script src="app-home-v2.js"></script>'),'home module must be loaded');
 assert.ok(!html.includes('data-home-v2="1"'),'home markup must not pre-mark v2 as initialized before its script runs');
 assert.ok(!html.includes('data-home-v3="1"'),'home markup must not pre-mark v3 as initialized before its script runs');
-assert.ok(homeV3.includes("home.dataset.homeV4==='1'")&&homeV3.includes("home.className='home-v4'"),'v4 must initialize the focused learner dashboard while retaining the dedicated grade folders');
+assert.ok(homeV3.includes("home.dataset.homeV4==='1'")&&homeV3.includes("shell.className='home-v4'"),'v4 must initialize the focused learner dashboard while retaining the dedicated grade folders');
 assert.ok(html.includes('app-home-v3.js'),'grade folder module must be loaded');
 for(const folder of ['courses','files','practice','tools','class','personal']) assert.ok(moduleText.includes("id:'"+folder+"'"),'folder missing: '+folder);
 for(const action of ['math6','primary','english','dictionary','worksheet','englishFiles','games','quiz','whiteboard','memory','tutor','teacher','profile','about']) assert.ok(moduleText.includes("'"+action+"'"),'route missing: '+action);
