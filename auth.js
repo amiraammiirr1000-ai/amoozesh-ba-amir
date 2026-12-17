@@ -26,7 +26,7 @@ document.head.appendChild(style);
   overlay.innerHTML='<div class="amir-auth-panel" role="dialog" aria-modal="true" aria-labelledby="amirAuthTitle"><div class="amir-auth-visual"><div class="amir-auth-brand"><img src="icon.svg" alt=""><span>دانارستان<small>آموزش با امیر</small></span></div><h2 id="amirAuthTitle">به جمع یادگیرندگان دانارستان خوش آمدی</h2><p>حساب بساز، مسیر یادگیری‌ات را ادامه بده.</p><img src="assets/illustrations/hero-learning.svg" alt="تصویرسازی فضای یادگیری"></div><div class="amir-auth-content"><div class="amir-auth-chiprow"><span class="amir-auth-chip">🎓 دانش‌آموز و آموزگار</span><span class="amir-auth-chip">🔐 حساب امن و شخصی</span><span class="amir-auth-chip">📚 یادگیری یکپارچه</span></div><div class="amir-auth-mode"><button id="amirEmailModeTab" class="active" type="button">ایمیل و رمز عبور</button><button id="amirPhoneModeTab" type="button">ورود با پیامک</button></div><div id="amirEmailAuthFields"><div class="amir-auth-fieldgrid"><div><label>نام و نام خانوادگی</label><input id="amirAuthName" autocomplete="name" placeholder="نام کامل"></div><div><label>آیدی دلخواه</label><input id="amirAuthUsername" maxlength="24" autocomplete="username" placeholder="مثلاً ali_123"></div></div><div class="amir-auth-fieldgrid"><div><label>شماره موبایل</label><input id="amirAuthPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912xxxxxxx"></div><div><label>ایمیل</label><input id="amirAuthEmail" type="email" autocomplete="email" placeholder="name@example.com"></div></div><label>رمز عبور (حداقل ۸ نویسه)</label><input id="amirAuthPassword" type="password" minlength="8" autocomplete="current-password" placeholder="رمز عبور"><label>نوع حساب</label><select id="amirAuthRole"><option value="student">👨‍🎓 دانش‌آموز</option><option value="teacher">👩‍🏫 آموزگار (پس از تأیید مدیر)</option></select><div class="amir-auth-hint">🛡️ آیدی باید یکتا باشد. اطلاعات حساب برای مدیریت پروفایل و دسترسی‌ها ثبت می‌شود.</div><div id="amirAuthMessage" class="amir-msg">'+(ready?'برای ساخت حساب، اطلاعات را کامل کن. اگر حساب داری، ایمیل و رمز عبور را وارد کن.':'اتصال امن حساب کاربری هنوز آماده نیست؛ تنظیمات سرور باید بررسی شود.')+'</div><div class="amir-actions"><button id="amirAuthLogin" class="btn" '+(ready?'':'disabled')+'>ورود</button><button id="amirAuthSignup" class="btn gold" '+(ready?'':'disabled')+'>ثبت‌نام</button><button id="amirAuthClose" class="btn outline" type="button">بستن</button></div></div><section id="amirPhoneAuthPanel" class="amir-role-panel hidden"><h3>📱 ثبت‌نام یا ورود با شماره موبایل</h3><div class="amir-auth-mode"><button id="amirOtpSignupMode" class="active" type="button">ساخت حساب جدید</button><button id="amirOtpLoginMode" type="button">حساب دارم</button></div><div class="amir-auth-fieldgrid" id="amirOtpSignupFields"><div><label>نام و نام خانوادگی</label><input id="amirOtpName" autocomplete="name" placeholder="نام کامل"></div><div><label>آیدی دلخواه</label><input id="amirOtpUsername" maxlength="24" autocomplete="username" placeholder="مثلاً amir_student"></div><div><label>ایمیل</label><input id="amirOtpEmail" type="email" autocomplete="email" placeholder="name@example.com"></div><div><label>نوع حساب</label><select id="amirOtpRole"><option value="student">دانش‌آموز</option><option value="teacher">آموزگار (نیازمند تأیید مدیر)</option></select></div></div><label>شماره تلفن همراه</label><input id="amirOtpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912xxxxxxx"><div class="amir-actions"><button id="amirOtpSend" class="btn gold" type="button">ارسال کد تأیید پیامکی</button></div><label>کد تأیید پیامک</label><input id="amirOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد دریافتی"><div class="amir-actions"><button id="amirOtpVerify" class="btn" type="button">تأیید و ورود به دانارستان</button><button id="amirEmailMode" class="btn outline" type="button">بازگشت به ایمیل</button></div><div id="amirOtpMessage" class="amir-msg" aria-live="polite">در ثبت‌نام جدید، نام، آیدی، ایمیل و شماره همراه ثبت می‌شوند. ورود با پیامک فقط شماره تأییدشده را نیاز دارد.</div></section></div></div>';
   const emailPanel=overlay.querySelector('.amir-auth-panel');
   document.body.appendChild(overlay);
-  $('amirPhoneModeTab').onclick=()=>{emailPanel.querySelector('#amirEmailAuthFields').classList.add('hidden');$('amirPhoneAuthPanel').classList.remove('hidden');$('amirPhoneModeTab').classList.add('active');$('amirEmailModeTab').classList.remove('active');};
+  $('amirPhoneModeTab').onclick=()=>{emailPanel.querySelector('#amirEmailAuthFields').classList.add('hidden');$('amirPhoneAuthPanel').classList.remove('hidden');$('amirPhoneModeTab').classList.add('active');$('amirEmailModeTab').classList.remove('active');setPhoneMode('login');};
   $('amirEmailModeTab').onclick=()=>{emailPanel.querySelector('#amirEmailAuthFields').classList.remove('hidden');$('amirPhoneAuthPanel').classList.add('hidden');$('amirEmailModeTab').classList.add('active');$('amirPhoneModeTab').classList.remove('active');};
   $('amirOtpSignupMode').onclick=()=>setPhoneMode('signup');$('amirOtpLoginMode').onclick=()=>setPhoneMode('login');
   $('amirEmailMode').onclick=()=>$('amirEmailModeTab').click();
@@ -35,7 +35,7 @@ document.head.appendChild(style);
   window.openDanarestanAccount=()=>{overlay.classList.add('open');if(!ready)message('اتصال امن حساب کاربری آماده نیست؛ ابتدا تنظیمات اتصال را بررسی می‌کنیم.');};
  }
  const message=t=>{if($('amirAuthMessage'))$('amirAuthMessage').textContent=t};
- function setPhoneMode(mode){const signup=mode!=='login';$('amirPhoneAuthPanel').dataset.mode=signup?'signup':'login';$('amirOtpSignupFields').classList.toggle('hidden',!signup);$('amirOtpSignupMode').classList.toggle('active',signup);$('amirOtpLoginMode').classList.toggle('active',!signup);$('amirOtpMessage').textContent=signup?'برای ساخت حساب جدید، نام، آیدی، ایمیل و شماره همراه را وارد کن.':'برای ورود به حساب قبلی، شماره ثبت‌شده را وارد کن و کد پیامک را تأیید کن.';}
+ function setPhoneMode(mode){const signup=mode!=='login';$('amirPhoneAuthPanel').dataset.mode=signup?'signup':'login';$('amirOtpSignupFields').classList.toggle('hidden',!signup);$('amirOtpSignupMode').classList.toggle('active',signup);$('amirOtpLoginMode').classList.toggle('active',!signup);$('amirOtpMessage').textContent=signup?'برای ساخت حساب جدید، نام، آیدی، ایمیل و شماره همراه را وارد کن.':'برای ورود، شماره‌ای را وارد کن که قبلاً به حساب دانارستانت متصل و تأیید کرده‌ای. اگر هنوز متصل نیست، ابتدا با ایمیل وارد شو و از بخش پروفایل شماره را به حساب وصل کن.';}
 
  let progressSyncTimer=null,progressSyncBusy=false,progressSyncPending=false;
  function setProgressSyncStatus(t){const el=$('amirProgressSyncStatus');if(el)el.textContent=t;}
@@ -53,16 +53,35 @@ document.head.appendChild(style);
  function normalizePhone(raw){let p=String(raw||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s()-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))return null;return p;}
  async function sendPhoneCode(){
   if(!client)return $('amirOtpMessage').textContent='اتصال امن برنامه آماده نیست.';
-  const phone=normalizePhone($('amirOtpPhone').value),mode=$('amirPhoneAuthPanel').dataset.mode||'signup',isSignup=mode==='signup';
+  const phone=normalizePhone($('amirOtpPhone').value),mode=$('amirPhoneAuthPanel').dataset.mode||'login',isSignup=mode==='signup';
   const name=$('amirOtpName').value.trim(),username=$('amirOtpUsername').value.trim().toLowerCase(),email=$('amirOtpEmail').value.trim().toLowerCase(),role=$('amirOtpRole').value;
   if(!phone)return $('amirOtpMessage').textContent='شماره را با قالب معتبر وارد کن؛ نمونه: 09123456789';
-  if(isSignup&&(!name||!/^[a-z0-9_]{3,24}$/.test(username)||!/^\S+@\S+\.\S+$/.test(email)))return $('amirOtpMessage').textContent='برای ساخت حساب، نام کامل، آیدی معتبر و ایمیل صحیح لازم است.';
+  if(isSignup&&(!name||!/^[a-z0-9_]{3,24}$/.test(username)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)))return $('amirOtpMessage').textContent='برای ساخت حساب، نام کامل، آیدی معتبر و ایمیل صحیح لازم است.';
   $('amirOtpMessage').textContent='در حال درخواست کد تأیید…';
-  const options={shouldCreateUser:isSignup};
-  if(isSignup)options.data={display_name:name,username,phone,email,requested_role:role};
-  const {error}=await client.auth.signInWithOtp({phone,options});
-  if(error){$('amirOtpMessage').textContent='ارسال کد انجام نشد: '+error.message+'. اگر ورود تلفنی فعال نیست یا سرویس پیامک تنظیم نشده، مدیر باید تنظیمات SMS را در Supabase کامل کند.';return;}
-  $('amirOtpPhone').dataset.normalized=phone;$('amirOtpMessage').textContent='درخواست ارسال کد ثبت شد. پیامک را بررسی کن؛ در صورت نرسیدن، پس از کمی صبر دوباره تلاش کن.';
+  try{
+   const options={shouldCreateUser:isSignup};if(isSignup)options.data={display_name:name,username,phone,email,requested_role:role};
+   const {error}=await client.auth.signInWithOtp({phone,options});
+   if(error){$('amirOtpMessage').textContent=isSignup?'ثبت‌نام پیامکی در Supabase مجاز نیست: '+error.message:'این شماره هنوز به حساب متصل و تأیید نشده یا ورود تلفنی فعال نیست: '+error.message+'. ابتدا با ایمیل وارد شو و شماره را از پروفایل متصل کن.';return;}
+   $('amirOtpPhone').dataset.normalized=phone;$('amirOtpMessage').textContent='درخواست ارسال کد ثبت شد. پیامک را بررسی کن.';
+  }catch(e){$('amirOtpMessage').textContent='ارتباط با سرویس ورود برقرار نشد: '+(e?.message||'خطای شبکه');}
+ }
+ async function sendPhoneLinkCode(){
+  const out=$('amirPhoneLinkMessage'),phone=normalizePhone($('amirPhoneLinkNumber')?.value);
+  if(!client||!profile){if(out)out.textContent='ابتدا با ایمیل و رمز عبور وارد حساب خودت شو.';return;}
+  if(!phone){out.textContent='شماره معتبر ایران را وارد کن؛ نمونه: 09123456789';return;}
+  out.textContent='در حال ثبت درخواست اتصال شماره…';
+  try{const {error}=await client.auth.updateUser({phone});if(error){out.textContent='درخواست اتصال شماره انجام نشد: '+error.message;return;}
+   $('amirPhoneLinkNumber').dataset.normalized=phone;out.textContent='درخواست ثبت شد. کد تأیید برای اتصال شماره به همین حساب ارسال می‌شود.';
+  }catch(e){out.textContent='ارتباط با سرویس پیامک برقرار نشد: '+(e?.message||'خطای شبکه');}
+ }
+ async function verifyPhoneLinkCode(){
+  const out=$('amirPhoneLinkMessage'),phone=$('amirPhoneLinkNumber')?.dataset.normalized||normalizePhone($('amirPhoneLinkNumber')?.value),token=$('amirPhoneLinkCode')?.value.trim();
+  if(!client||!profile){if(out)out.textContent='ابتدا با ایمیل و رمز عبور وارد حساب خودت شو.';return;}
+  if(!phone||!/^[0-9]{4,8}$/.test(token)){out.textContent='شماره معتبر و کد پیامک را وارد کن.';return;}
+  out.textContent='در حال تأیید و اتصال شماره…';
+  try{const {error}=await client.auth.verifyOtp({phone,token,type:'phone_change'});if(error){out.textContent='اتصال شماره تأیید نشد: '+error.message;return;}
+   out.textContent='شماره با موفقیت به حساب فعلی متصل شد. اکنون ورود پیامکی این حساب قابل استفاده است.';await loadProfile();
+  }catch(e){out.textContent='تأیید شماره انجام نشد: '+(e?.message||'خطای شبکه');}
  }
  async function verifyPhoneCode(){
   const phone=$('amirOtpPhone').dataset.normalized||normalizePhone($('amirOtpPhone').value),token=$('amirOtpCode').value.trim();
@@ -103,7 +122,11 @@ document.head.appendChild(style);
   document.querySelectorAll('[data-view="teacher"]').forEach(x=>x.classList.toggle('amir-hidden-role',ready&&(!profile||!['admin','teacher'].includes(profile.role)||profile.role==='teacher'&&profile.approval_status!=='approved')));
   document.querySelectorAll('[data-view="admin"]').forEach(x=>x.classList.toggle('amir-hidden-role',!profile||profile.role!=='admin'));
   if(adminPollTimer){clearInterval(adminPollTimer);adminPollTimer=null;}
-  ['amirStudentDashboard','amirTeacherDashboard','amirAdminPanel'].forEach(id=>$(id)?.remove());
+  ['amirStudentDashboard','amirTeacherDashboard','amirAdminPanel','amirPhoneLinkPanel'].forEach(id=>$(id)?.remove());
+  if(profile){
+   rolePanel('amirPhoneLinkPanel','اتصال شماره همراه به حساب فعلی','<p class="small">برای ورود پیامکی، شماره همراهت را به همین حساب متصل و تأیید کن. این کار حساب جدیدی نمی‌سازد.</p><label>شماره موبایل ایران</label><input id="amirPhoneLinkNumber" class="input" type="tel" inputmode="tel" placeholder="0912xxxxxxx"><button id="amirPhoneLinkSend" class="btn gold" type="button">ارسال کد برای اتصال شماره</button><label>کد پیامک</label><input id="amirPhoneLinkCode" class="input" inputmode="numeric" maxlength="8" placeholder="کد تأیید"><button id="amirPhoneLinkVerify" class="btn" type="button">تأیید و اتصال به همین حساب</button><div id="amirPhoneLinkMessage" class="amir-msg" role="status">پس از تأیید، ورود پیامکی با همین شماره برای حساب فعلی فعال می‌شود.</div>');
+   $('amirPhoneLinkSend').onclick=sendPhoneLinkCode;$('amirPhoneLinkVerify').onclick=verifyPhoneLinkCode;
+  }
   if(!profile||profile.approval_status!=='approved')return;
   if(profile.role==='student'){
    const s=rolePanel('amirStudentDashboard','پنل دانش‌آموز','<p class="small">محتوای عمومی برای همه یکسان است. برای پیوستن به کلاس معلم، کد دعوت را وارد کن.</p><div id="amirProgressSyncStatus" class="small" role="status">پیشرفت یادگیری پس از اتصال اینترنت همگام می‌شود.</div><label>کد دعوت کلاس</label><input id="amirJoinCode" class="input" placeholder="کد کلاس" value="'+esc(new URLSearchParams(location.search).get('join')||'')+'"><button id="amirJoinBtn" class="btn">عضویت در کلاس</button><div id="amirStudentClasses" class="amir-list-row">در حال بارگذاری کلاس‌ها…</div>');
