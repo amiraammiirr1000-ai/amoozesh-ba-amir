@@ -6,8 +6,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f6",
-  "theme_color": "#173d53",
+  "background_color": "#f4f3ef",
+  "theme_color": "#203f52",
   "description": "دانارستان؛ آموزش با امیر، درس‌ها، تمرین‌ها، کاربرگ‌ها و ابزارهای یادگیری.",
   "icons": [
     {
