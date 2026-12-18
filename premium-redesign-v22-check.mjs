@@ -15,8 +15,8 @@ assert.ok(root.indexOf('danarestan-premium-v22.css')>root.lastIndexOf('</style>'
 assert.ok(css.includes('--dana-brand')&&css.includes('#home .home-hero')&&css.includes('.navinner button.active')&&css.includes('.home-v3 .home-v3-card'),'Premium design tokens and core app components must be styled');
 assert.ok(css.includes('prefers-reduced-motion')&&css.includes('focus-visible'),'Accessibility and reduced-motion styles must be present');
 assert.ok(icon.includes('viewBox="0 0 512 512"')&&icon.includes('نشان دانارستان'),'New vector app identity must be present');
-assert.ok(manifest.includes('"theme_color": "#173d53"'),'PWA theme color must match the new brand');
-assert.ok(sw.includes("const CACHE = 'danarestan-v135'")&&sw.includes('./danarestan-premium-v22.css')&&sw.includes('./pdf-library-viewer-v1.js')&&sw.includes('./app-tree-menu.js')&&sw.includes('./app-home-v2.js')&&sw.includes('./global-toolbar-v1.js')&&sw.includes('./desktop-workspace-v1.css')&&sw.includes('./desktop-workspace-v1.js')&&sw.includes('./app-home-v3.js'),'New assets, navigation files and cache version must be precached');
+assert.ok(manifest.includes('"theme_color": "#203f52"'),'PWA theme color must match the refined v23 brand');
+assert.ok(sw.includes("const CACHE = 'danarestan-v136'")&&sw.includes('./danarestan-premium-v22.css')&&sw.includes('./danarestan-design-v23.css')&&sw.includes('./pdf-library-viewer-v1.js')&&sw.includes('./app-tree-menu.js')&&sw.includes('./app-home-v2.js')&&sw.includes('./global-toolbar-v1.js')&&sw.includes('./desktop-workspace-v1.css')&&sw.includes('./desktop-workspace-v1.js')&&sw.includes('./app-home-v3.js'),'New assets, navigation files and cache version must be precached');
 assert.ok(root.includes('pdf-library-viewer-v1.js'),'In-app PDF viewer must load');
 assert.ok(pdf.includes('window.openDanarestanPdf')&&pdf.includes('danaPdfViewer')&&pdf.includes('primary-grade-'),'PDF viewer must open bundled learning files in-app');
 const primary=fs.readFileSync('scripts/generate-primary-grade-pdfs.py','utf8');
