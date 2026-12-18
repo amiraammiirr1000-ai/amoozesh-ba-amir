@@ -68,7 +68,8 @@ async function sendSmsFromSupabase(request, env) {
   if (!verified) return smsHookError(401, "Invalid webhook signature");
   let event;
   try { event=JSON.parse(raw); } catch { return smsHookError(400, "Invalid JSON"); }
-  // During phone changes Supabase puts the destination number in sms.phone; user.phone may still be the old number.\n  let mobile=String(event?.sms?.phone||event?.user?.phone||event?.user?.new_phone||"").replace(/\D/g,"");
+  // During phone changes Supabase puts the destination number in sms.phone; user.phone may still be the old number.
+  let mobile=String(event?.sms?.phone||event?.user?.phone||event?.user?.new_phone||"").replace(/\D/g,"");
   if (mobile.startsWith("0098")) mobile=mobile.slice(4);
   else if (mobile.startsWith("98")) mobile=mobile.slice(2);
   if (mobile.startsWith("0")) mobile=mobile.slice(1);
