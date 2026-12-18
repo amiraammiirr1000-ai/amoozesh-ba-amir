@@ -24,9 +24,9 @@ function json(data, status, origin) {
 }
 
 function smsHookError(status, message) {
-  return new Response(JSON.stringify({
-    error: { http_code: status, message }
-  }), {
+  // HTTP Auth Hooks require { error: string }; the nested http_code/message
+  // shape belongs to Postgres hooks and is rejected by Supabase HTTP hooks.
+  return new Response(JSON.stringify({ error: message }), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
