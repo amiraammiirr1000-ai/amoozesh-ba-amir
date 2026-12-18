@@ -474,7 +474,13 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/api/supabase-sms-hook" && request.method === "POST") {
-      return sendSmsFromSupabase(request, env);
+      try {
+        return await sendSmsFromSupabase(request, env);
+      } catch (error) {
+        const detail = String(error?.message || error || "Unknown SMS hook error").slice(0, 300);
+        console.error("[SMS Hook] unhandled runtime error:", detail);
+        return smsHookError(502, "SMS hook internal error");
+      }
     }
     if (url.pathname === "/api/classroom/create" && request.method === "POST") return classroomCreate(request, env);
     if (url.pathname === "/api/classroom/join" && request.method === "POST") return classroomJoin(request, env);
