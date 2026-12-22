@@ -11,3 +11,6 @@ SUPABASE_ANON_KEY = "sb_publishable__xgU0iAHo0y-wHbxFRlK9Q_29ocGGo_"
 
 [ai]
 binding = "AI"
+
+[previews.ai]
+binding = "AI"
