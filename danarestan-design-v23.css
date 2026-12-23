@@ -1,0 +1,108 @@
+/* Danarestan v23 — quiet premium redesign, consistent components and restrained motion */
+:root{
+ --dana-ink:#202d38;--dana-muted:#71808a;--dana-brand:#203f52;--dana-brand-2:#315d68;
+ --dana-accent:#b18a52;--dana-accent-soft:#f3ecdf;--dana-teal:#527c73;
+ --dana-bg:#f4f3ef;--dana-surface:#fffefa;--dana-surface-2:#f8f7f3;--dana-line:#e5e2d9;
+ --dana-shadow:0 8px 24px rgba(32,49,59,.065);--dana-shadow-hover:0 13px 30px rgba(32,49,59,.11);
+ --dana-radius:18px;--dana-radius-sm:12px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:linear-gradient(180deg,#f8f7f3 0%,#f1f2ef 100%);color:var(--dana-ink);font-family:"Vazirmatn","Estedad",Tahoma,sans-serif;font-size:14px;line-height:1.9;letter-spacing:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{font:inherit;font-family:inherit}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c6a36d;outline-offset:3px}
+.top{background:linear-gradient(118deg,#193447 0%,#244b5b 62%,#416b6a 100%);box-shadow:0 12px 30px rgba(25,52,71,.13)}
+.top:before{border-color:#ffffff18;box-shadow:0 0 0 24px #ffffff06,0 0 0 52px #ffffff05}
+.top .brand{letter-spacing:-.45px;font-weight:900}
+.top .sub{color:#d6e1df}
+.top .welcome h1{letter-spacing:-.5px;text-shadow:none}
+.top .pill{background:#ffffff12;border-color:#ffffff38;color:#f1e8d9}
+.content{padding:clamp(14px,3vw,28px)}
+.section-head{margin:23px 2px 13px}
+.section-head h2,.section-head h3,.view>.section-head h2{color:var(--dana-brand);font-weight:900;letter-spacing:-.2px}
+.card,.view>.card,.view .card,.english-card,.english-unit,.eng-unit-detail,.g6pdf-card{
+ background:var(--dana-surface);border:1px solid var(--dana-line);border-radius:var(--dana-radius);
+ box-shadow:var(--dana-shadow);padding:clamp(14px,2.4vw,21px)
+}
+.card:has(>.section-head){padding-top:17px}
+.small,.muted,.mutedbox{color:var(--dana-muted);line-height:1.95}
+.mutedbox{background:#f6f5f0;border:1px solid var(--dana-line);border-radius:13px;padding:12px}
+.btn,.english-primary,.english-secondary,.english-chip,.g6pdf-link,.home-v3-photo-actions button{
+ min-height:44px;border-radius:12px;font-weight:800;letter-spacing:0;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,filter .18s ease
+}
+.btn{padding:10px 15px;background:linear-gradient(130deg,#203f52,#315d68);border:1px solid transparent;box-shadow:0 4px 11px #203f5218;color:#fff}
+.btn.gold{background:linear-gradient(130deg,#e4d0a8,#c5a16a);color:#342c20;box-shadow:0 4px 12px #98794a20}
+.btn.light,.btn.outline{background:#f2f3ef;border:1px solid #e2e3dc;color:#344c57;box-shadow:none}
+.btn:active,.english-chip:active,.g6pdf-link:active,.home-v3-photo-actions button:active{transform:translateY(1px) scale(.985)}
+input.input,.input,input,textarea,select{accent-color:#527c73}
+input.input,.amir-auth-panel input,.amir-auth-panel select,.english-search input,.view input,.view textarea,.view select{
+ min-height:45px;border:1px solid #dedfd8;border-radius:12px;background:#fffefa;color:var(--dana-ink);padding:10px 13px
+}
+input:focus,textarea:focus,select:focus{border-color:#7c9a91;box-shadow:0 0 0 3px #7c9a911c;outline:0}
+.grid{gap:12px}
+.stat{border-top:2px solid var(--dana-accent);background:linear-gradient(145deg,#fffefa,#f8f6f0);border-radius:15px}
+.stat strong{color:var(--dana-brand)}
+.lesson-icon{border-radius:13px;background:#edf1ed;color:#426b61}
+.progress{height:8px;background:#e9e9e2;border-radius:99px;overflow:hidden}
+.progress span{border-radius:99px;background:linear-gradient(90deg,#527c73,#b18a52)}
+.tag,.chip{border-radius:999px}
+.view:not(#home){min-height:55vh}
+.view>.section-head{padding:12px 15px;border:1px solid var(--dana-line);border-radius:14px;background:linear-gradient(110deg,#fffefa,#f7f6f1);box-shadow:0 3px 12px #203f5208;margin:0 0 16px}
+.view .option{min-height:47px;border:1px solid #e4e4dd;border-radius:12px;background:#faf9f5;padding:12px 14px}
+.view .option.selected{border-color:#8ca69b;background:#eef3ef}
+.view .option.correct{border-color:#5c947b;background:#edf5ef}
+.view .option.wrong{border-color:#c17c72;background:#faf0ed}
+#lesson .lesson-body{border:1px solid var(--dana-line);border-radius:17px;background:#fffefa;box-shadow:var(--dana-shadow);padding:clamp(15px,3vw,24px)}
+#lesson .lesson-body h3{color:var(--dana-brand);font-weight:900}
+#lesson .example{border:1px solid #e2e9e2;border-right:4px solid #64877b;border-radius:13px;background:#f4f7f2;padding:13px}
+#tutor .chatlog{border:1px solid #e1e5df;border-radius:15px;background:#f5f6f2}
+#tutor .bubble{border-radius:14px;line-height:2.05}
+#tutor .bubble.bot{background:#fffefa;border:1px solid #e3e5df}
+#tutor .bubble.user{background:#edf2ee;border:1px solid #dce6df}
+#english .english-hero{background:linear-gradient(120deg,#203f52,#426d6c);border:1px solid #547c78}
+#english .english-tab.active{background:#315d68;border-color:#315d68}
+#english .english-card{border:1px solid var(--dana-line);border-radius:16px;box-shadow:0 5px 17px #203f520d}
+#english .english-icon{background:#edf2ed;color:#426b61}
+#english .english-note{background:#f5f6f1;border-color:#e1e7df;color:#596d68}
+.dictionary-entry,.eng-dict-entry,.aba-fa-dict-entry{border:1px solid #e4e4dd;border-radius:13px;background:#fffefa}
+.nav{background:rgba(255,254,250,.96);border-top:1px solid #e4e2da;box-shadow:0 -7px 24px rgba(32,49,59,.075);backdrop-filter:blur(16px)}
+.navinner button{color:#78848a}
+.navinner button.active{background:#edf2ee;color:#244d55}
+.navinner button.active:after{background:var(--dana-accent);height:3px;border-radius:4px}
+.aba-global-back{border-color:#e2e3dc;color:#31515c;background:#fffefa;box-shadow:0 3px 10px #203f5209}
+.home-v3-photo-hero,.home-hero{border-radius:22px;box-shadow:0 13px 30px rgba(25,52,71,.12);overflow:hidden}
+.home-v3-photo-hero>img,.home-hero>img{animation:danaHeroDrift 24s ease-in-out infinite alternate;transform-origin:center}
+.home-v3-photo-copy .kicker,.home-photo-label{background:#ffffff16;border-color:#ffffff40}
+.home-v3-photo-actions button,.home-primary-action{background:linear-gradient(120deg,#e5d0a7,#c6a16a);color:#2e302d}
+.home-v3-photo-actions button.secondary,.home-secondary-action{background:#ffffff1a;border:1px solid #ffffff55;color:#fff}
+.home-v3-visual-card,.visual-card,.dashboard-action{border:1px solid var(--dana-line);border-radius:16px;box-shadow:0 6px 17px #203f520c;overflow:hidden}
+.home-v3-visual-card img,.visual-card img{filter:saturate(.88) contrast(1.03);transition:transform .55s ease}
+.home-v3-visual-card:active img,.visual-card:active img{transform:scale(1.035)}
+.home-v3-card,.home-v3-grade,.home-grade-card,.home-subject-card,.dashboard-action,.chapter-card,.g6pdf-chapter{
+ border-color:var(--dana-line);border-radius:16px;box-shadow:0 4px 14px rgba(32,49,59,.045);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease
+}
+.home-v3-card:active,.home-v3-grade:active,.home-grade-card:active,.home-subject-card:active,.dashboard-action:active{transform:translateY(1px) scale(.99)}
+.home-v3-card .ico,.home-grade-card>span,.home-subject-icon{background:#edf1ed;color:#41685f}
+.home-v3-card[data-go="worksheets"] .ico{background:#f4eee3;color:#947044}
+.home-v3-card[data-go="practice"] .ico{background:#eaf2ed;color:#527c73}
+.home-v3-card[data-go="more"] .ico{background:#f0efeb;color:#66747b}
+.home-grade-card.is-active,.home-grade-card.is-active{background:#eef3ef;border-color:#a4b8aa;box-shadow:0 4px 14px #527c7314}
+.home-grade-card.is-active>span{background:#527c73;color:#fff}
+.home-progress-card,.dashboard-launch{border:1px solid var(--dana-line);border-radius:18px;background:linear-gradient(140deg,#fffefa,#f6f6f0);box-shadow:var(--dana-shadow)}
+.home-progress-line .progress span{background:linear-gradient(90deg,#527c73,#b18a52)}
+.home-details,.home-v3-chapter{border:1px solid var(--dana-line);border-radius:14px;background:#fffefa}
+.home-v3-chapter-no,.chapter-number{background:linear-gradient(145deg,#315d68,#b18a52);border-radius:11px}
+#abaTreeFab{background:linear-gradient(145deg,#203f52,#416b68);box-shadow:0 7px 20px #203f5230;border-radius:16px}
+#abaTreePanel{box-shadow:0 12px 32px #203f5228}
+.aba-tree-item:focus-visible,.home-v3-card:focus-visible,.navinner button:focus-visible{outline:3px solid #c6a36d;outline-offset:2px}
+.aba-toolbar-icon{border-radius:12px}
+.aba-toolbar-icon:active{transform:scale(.94)}
+/* restrained motion: gentle hero drift, soft card entrance and a single float accent */
+@keyframes danaHeroDrift{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes danaFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.home-v3-head:after,.home-welcome-mark{animation:danaFloat 5.5s ease-in-out infinite}
+.view{animation:danaPageIn .22s ease-out both}
+@keyframes danaPageIn{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:760px){.content{padding:25px 32px}.grid{gap:15px}}
+@media(max-width:430px){body{font-size:13px}.content{padding:12px}.card,.view .card{padding:13px;border-radius:15px}.section-head h2{font-size:16px}.btn{padding:9px 12px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
