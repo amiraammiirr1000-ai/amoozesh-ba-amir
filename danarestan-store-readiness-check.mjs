@@ -13,6 +13,11 @@ assert.equal(privacy, webPrivacy, 'root and web privacy pages must stay synchron
 assert.match(privacy, /سیاست حریم خصوصی دانارستان/, 'privacy policy must use the current Danarestan brand');
 assert.match(privacy, /۲ دی ۱۴۰۵/, 'privacy policy review date must be current');
 assert.match(privacy, /حریم خصوصی/, 'privacy policy must remain present');
+assert.match(privacy, /#203f52/, 'privacy page must use the Danarestan v23 brand color');
+const androidWorkflow = fs.readFileSync('.github/workflows/android-debug-apk.yml', 'utf8');
+assert.match(androidWorkflow, /danarestan-design-v23\\.css/, 'Android build must rerun when the current design stylesheet changes');
+assert.match(androidWorkflow, /privacy\\.html/, 'Android build must rerun when the privacy policy changes');
+assert.match(androidWorkflow, /android-signed-release\\.yml/, 'Android build must rerun when the signed release workflow changes');
 assert.match(signed, /name: Danarestan Signed Release APK 3\.2\.4/);
 assert.match(signed, /versionCode 45/);
 assert.match(signed, /versionName "3\.2\.4"/);
