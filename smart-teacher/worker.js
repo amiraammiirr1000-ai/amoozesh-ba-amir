@@ -265,6 +265,7 @@ async function classroomCreate(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
   if(!["teacher","admin","super_admin","superadmin","owner"].includes(ctx.profile.role) || ctx.profile.approval_status!=="approved") return classroomJson({error:"فقط معلم یا مدیر تأییدشده می‌تواند کلاس بسازد."},403,origin);
+  if(!jaasReady(env) && !realtimeKitReady(env)) return classroomJson({error:"کلاس زنده هنوز به سرویس تصویری امن متصل نشده است. تا زمان فعال‌سازی RealtimeKit یا JaaS، ایجاد جلسه زنده در دسترس نیست."},503,origin);
   let body; try{body=await request.json();}catch{return classroomJson({error:"اطلاعات کلاس معتبر نیست."},400,origin);}
   const title=String(body.title||"").trim().slice(0,100);
   const grade=String(body.grade||"").trim().slice(0,30);
@@ -282,7 +283,7 @@ async function classroomCreate(request, env) {
   const created=await insert.json().catch(()=>[]);
   if(!insert.ok || !created?.[0]) return classroomJson({error:"ذخیره کلاس در پایگاه داده انجام نشد."},502,origin);
   const row=created[0];
-  let provider=jaasReady(env)?"jaas":"jitsi",meetingId=null;
+  let provider=jaasReady(env)?"jaas":"realtimekit",meetingId=null;
   if(!jaasReady(env) && realtimeKitReady(env)){
     try{
       const meeting=await realtimeKitRequest(env,"/meetings","POST",{title:"دانارستان · "+title});
@@ -304,14 +305,15 @@ async function classroomCreate(request, env) {
   }
   return classroomJson({
     ok:true,classId:row.id,title,grade,subject,inviteCode:row.invite_code||null,
-    liveStatus:"ready",provider,domain:provider==="jaas"?"8x8.vc":provider==="jitsi"?"meet.jit.si":undefined,
+    liveStatus:"ready",provider,domain:provider==="jaas"?"8x8.vc":undefined,
     appId:provider==="jaas"?env.JAAS_APP_ID:undefined,
-    roomName:provider==="jaas"?env.JAAS_APP_ID+"/danarestan-"+String(row.id).toLowerCase():provider==="jitsi"?"danarestan-"+String(row.id).toLowerCase():undefined
+    roomName:provider==="jaas"?env.JAAS_APP_ID+"/danarestan-"+String(row.id).toLowerCase():undefined
   },201,origin);
 }
 async function classroomJoin(request, env) {
   const origin=request.headers.get("Origin")||"";
   const ctx=await classroomAuth(request,env); if(ctx.error)return ctx.error;
+  if(!jaasReady(env) && !realtimeKitReady(env)) return classroomJson({error:"کلاس زنده هنوز به سرویس تصویری امن متصل نشده است. ورود به جلسه تا زمان فعال‌سازی سرویس امن غیرفعال است."},503,origin);
   let body; try{body=await request.json();}catch{return classroomJson({error:"درخواست ورود معتبر نیست."},400,origin);}
   const classId=String(body.classId||"");
   if(!/^[0-9a-f-]{36}$/i.test(classId)) return classroomJson({error:"شناسه کلاس معتبر نیست."},400,origin);
@@ -380,11 +382,7 @@ async function classroomJoin(request, env) {
       return classroomJson({error:"صدور مجوز ورود به کلاس انجام نشد. تنظیم Presetهای RealtimeKit را بررسی کن."},502,origin);
     }
   }
-  return classroomJson({
-    ok:true,provider:"jitsi",domain:"meet.jit.si",
-    roomName:"danarestan-"+String(classId).toLowerCase(),
-    title:cls.title,participantRole:isTeacher?"host":"student"
-  },200,origin);
+  return classroomJson({error:"سرویس امن کلاس زنده پیکربندی نشده است."},503,origin);
 }
 function userName(user) { return String(user?.user_metadata?.display_name || user?.user_metadata?.full_name || "دانش‌آموز"); }
 async function classroomEnd(request, env) {
@@ -494,8 +492,8 @@ export default {
         service: "amoozesh-ba-amir-smart-teacher",
         provider: "Cloudflare Workers AI",
         model: "@cf/openai/gpt-oss-120b",
-        classroomConfigured: true,
-        classroomProvider: jaasReady(env) ? "Jitsi as a Service (JaaS)" : realtimeKitReady(env) ? "Cloudflare RealtimeKit" : "Jitsi Meet fallback (public test instance)",
+        classroomConfigured: jaasReady(env) || realtimeKitReady(env),
+        classroomProvider: jaasReady(env) ? "Jitsi as a Service (JaaS)" : realtimeKitReady(env) ? "Cloudflare RealtimeKit" : "Not configured (secure provider required)",
         jaasConfigured: jaasReady(env),
         realtimeKitConfigured: realtimeKitReady(env),
         smsHookConfigured: Boolean(env.SMSIR_API_KEY && env.SMSIR_TEMPLATE_ID && env.SUPABASE_SMS_HOOK_SECRET)
