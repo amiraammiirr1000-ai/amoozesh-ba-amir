@@ -35,6 +35,10 @@ document.head.appendChild(style);
   window.openDanarestanAccount=()=>{overlay.classList.add('open');if(!ready)message('اتصال امن حساب کاربری آماده نیست؛ ابتدا تنظیمات اتصال را بررسی می‌کنیم.');};
  }
  const message=t=>{if($('amirAuthMessage'))$('amirAuthMessage').textContent=t};
+ function authRequestTimeout(promise,label,ms=15000){
+  let timer;
+  return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' بیش از حد طول کشید. اتصال اینترنت را بررسی و دوباره تلاش کن.')),ms);})]).finally(()=>clearTimeout(timer));
+ }
  function setPhoneMode(mode){const signup=mode!=='login';$('amirPhoneAuthPanel').dataset.mode=signup?'signup':'login';$('amirOtpSignupFields').classList.toggle('hidden',!signup);$('amirOtpSignupMode').classList.toggle('active',signup);$('amirOtpLoginMode').classList.toggle('active',!signup);$('amirOtpMessage').textContent=signup?'برای ساخت حساب جدید، نام، آیدی، ایمیل و شماره همراه را وارد کن.':'برای ورود، شماره‌ای را وارد کن که قبلاً به حساب دانارستانت متصل و تأیید کرده‌ای. اگر هنوز متصل نیست، ابتدا با ایمیل وارد شو و از بخش پروفایل شماره را به حساب وصل کن.';}
 
  let progressSyncTimer=null,progressSyncBusy=false,progressSyncPending=false;
@@ -84,12 +88,20 @@ document.head.appendChild(style);
   }catch(e){out.textContent='تأیید شماره انجام نشد: '+(e?.message||'خطای شبکه');}
  }
  async function verifyPhoneCode(){
-  const phone=$('amirOtpPhone').dataset.normalized||normalizePhone($('amirOtpPhone').value),token=$('amirOtpCode').value.trim();
+  const phone=$('amirOtpPhone').dataset.normalized||normalizePhone($('amirOtpPhone').value),token=$('amirOtpCode').value.trim(),button=$('amirOtpVerify');
+  if(!client){$('amirOtpMessage').textContent='اتصال امن برنامه آماده نیست؛ دوباره برنامه را باز کن.';return;}
   if(!phone||!/^[0-9]{4,8}$/.test(token))return $('amirOtpMessage').textContent='شماره معتبر و کد پیامک را وارد کن.';
+  if(button)button.disabled=true;
   $('amirOtpMessage').textContent='در حال تأیید کد…';
-  const {error}=await client.auth.verifyOtp({phone,token,type:'sms'});
-  if(error){$('amirOtpMessage').textContent='کد تأیید نشد: '+error.message;return;}
-  $('amirOtpMessage').textContent='شماره تأیید شد؛ در حال ورود به حساب…';await loadProfile();
+  try{
+   const result=await authRequestTimeout(client.auth.verifyOtp({phone,token,type:'sms'}),'تأیید پیامک');
+   if(result.error){$('amirOtpMessage').textContent='کد تأیید نشد: '+result.error.message;return;}
+   $('amirOtpMessage').textContent='کد تأیید شد؛ در حال آماده‌سازی حساب…';
+   const loaded=await loadProfile();
+   if(loaded&&profile)$('amirOtpMessage').textContent='ورود با موفقیت انجام شد.';
+   else if(!profile)$('amirOtpMessage').textContent='کد درست است و نشست ساخته شد، اما بارگذاری پروفایل کامل نشد. دوباره تلاش کن یا از ورود ایمیلی استفاده کن.';
+  }catch(error){$('amirOtpMessage').textContent='ورود پس از تأیید پیامک کامل نشد: '+(error?.message||'خطای ارتباطی');}
+  finally{if(button)button.disabled=false;}
  }
  async function login(){const {error}=await client.auth.signInWithPassword({email:$('amirAuthEmail').value.trim(),password:$('amirAuthPassword').value});if(error)return message(error.message);await loadProfile()}
  async function signup(){
@@ -99,19 +111,38 @@ document.head.appendChild(style);
   if(data.session)await loadProfile();else message(role==='teacher'?'درخواست معلم ثبت شد؛ پس از تأیید ایمیل و مدیر کل فعال می‌شود.':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.');
  }
  async function loadProfile(){
-  const requestId=++profileLoadSeq;if(!client)return;
-  let authResult;
-  try{authResult=await client.auth.getUser();}catch(error){if(requestId===profileLoadSeq)message('بررسی نشست ورود انجام نشد: '+(error?.message||'خطای شبکه'));return;}
-  if(requestId!==profileLoadSeq)return;
-  if(authResult?.error){message('بررسی نشست ورود انجام نشد: '+authResult.error.message);return;}
-  const user=authResult?.data?.user;
-  if(!user){profile=null;window.AmirProgress?.switchUser(null);window.AbaGrowth?.switchUser(null);window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:null}}));render();return;}
-  const {data,error}=await client.from('profiles').select('*').eq('id',user.id).single();
-  if(requestId!==profileLoadSeq)return;
-  if(error||!data){profile=null;window.AmirProgress?.switchUser(null);window.AbaGrowth?.switchUser(null);window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:null}}));render();message('دریافت نقش حساب ناموفق بود: '+(error?.message||'پروفایل پیدا نشد'));return;}
-  profile=data;window.AmirProgress?.switchUser(profile.id);window.AbaGrowth?.switchUser(profile.id);window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:profile.id}}));render();window.completeDanarestanEntry?.();$('amirAuthOverlay')?.classList.remove('open');if(profile.role==='student'&&profile.approval_status==='approved')syncStudentProgress();
-  if(profile.approval_status==='pending')alert('درخواست معلم در انتظار تأیید مدیر کل است.');
-  if(['rejected','suspended'].includes(profile.approval_status))alert('حساب فعلاً اجازه استفاده از پنل معلم را ندارد.');
+  const requestId=++profileLoadSeq;if(!client)return false;
+  try{
+   const authResult=await authRequestTimeout(client.auth.getUser(),'بررسی نشست ورود');
+   if(requestId!==profileLoadSeq)return false;
+   if(authResult?.error)throw authResult.error;
+   const user=authResult?.data?.user;
+   if(!user){
+    profile=null;window.AmirProgress?.switchUser(null);window.AbaGrowth?.switchUser(null);
+    window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:null}}));render();return false;
+   }
+   const result=await authRequestTimeout(client.from('profiles').select('*').eq('id',user.id).single(),'دریافت پروفایل');
+   if(requestId!==profileLoadSeq)return false;
+   const {data,error}=result;
+   if(error||!data)throw error||new Error('پروفایل این حساب پیدا نشد.');
+   profile=data;
+   $('amirAuthOverlay')?.classList.remove('open');
+   $('amirOtpMessage')&&($('amirOtpMessage').textContent='ورود با موفقیت انجام شد.');
+   try{window.AmirProgress?.switchUser(profile.id);window.AbaGrowth?.switchUser(profile.id);}catch(syncError){console.warn('Account progress initialization:',syncError);}
+   try{window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:profile.id}}));}catch(eventError){console.warn('Account event dispatch:',eventError);}
+   try{render();}catch(renderError){console.error('Account dashboard rendering failed:',renderError);message('ورود انجام شد، اما بخشی از پنل کامل بارگذاری نشد. صفحه را یک‌بار تازه‌سازی کن.');}
+   try{window.completeDanarestanEntry?.();}catch(entryError){console.warn('App entry transition failed:',entryError);}
+   if(profile.role==='student'&&profile.approval_status==='approved')syncStudentProgress();
+   if(profile.approval_status==='pending')alert('درخواست معلم در انتظار تأیید مدیر کل است.');
+   if(['rejected','suspended'].includes(profile.approval_status))alert('حساب فعلاً اجازه استفاده از پنل معلم را ندارد.');
+   return true;
+  }catch(error){
+   if(requestId===profileLoadSeq){
+    $('amirOtpMessage')&&($('amirOtpMessage').textContent='نشست ساخته شد، اما ورود کامل نشد: '+(error?.message||'خطای نامشخص'));
+    message('بارگذاری حساب کامل نشد: '+(error?.message||'خطای نامشخص'));
+   }
+   return false;
+  }
  }
  function rolePanel(id,title,html){ $(id)?.remove();const host=$('amirProfilePanels');if(!host)return null;const s=document.createElement('section');s.id=id;s.className='amir-role-panel';s.innerHTML='<h3>'+title+'</h3>'+html;host.append(s);return s;}
  function render(){
