@@ -60,23 +60,21 @@ async function loadKit(){
 }
 async function openMeeting(d){
  const stage=$('abaMeetingStage'),mount=$('abaMeetingMount');stage.hidden=false;$('abaMeetingTitle').textContent=d.title||'کلاس زنده دانارستان';$('abaMeetingSub').textContent='در حال آماده‌سازی دوربین، میکروفون و اتصال…';mount.innerHTML='<div style="color:white;text-align:center;padding:35px">در حال اتصال به کلاس…</div>';document.body.style.overflow='hidden';
- if(d.provider==='jitsi'||d.provider==='jaas') return openJitsiMeeting(d);
+ if(d.provider==='jaas') return openJitsiMeeting(d);
+ if(d.provider!=='realtimekit'){mount.innerHTML='<div style="color:white;padding:25px;text-align:center">سرویس امن کلاس زنده برای این جلسه فعال نیست.</div>';return;}
  try{const Client=await loadKit();activeMeeting=await Client.init({authToken:d.authToken});mount.innerHTML='';const el=document.createElement('rtk-meeting');el.setAttribute('show-setup-screen','true');el.setAttribute('mode','fill');el.style.cssText='display:block;width:100%;height:100%;min-height:520px';mount.append(el);el.meeting=activeMeeting;$('abaMeetingSub').textContent='کلاس زنده · '+(d.participantRole==='host'?'مدیر کلاس':'دانش‌آموز');}
  catch(err){mount.innerHTML='<div style="color:white;padding:25px;text-align:center">'+esc(err.message||'اتصال ناموفق بود.')+'<p><button class="btn outline" id="abaMeetingRetry">تلاش دوباره</button></p></div>';$('abaMeetingRetry').onclick=()=>openMeeting(d);}
 }
 async function openJitsiMeeting(d){
  const mount=$('abaMeetingMount');
  try{
-  const isJaas=d.provider==='jaas';
-  const apiScript=isJaas
-   ? 'https://8x8.vc/'+encodeURIComponent(d.appId)+'/external_api.js'
-   : 'https://meet.jit.si/external_api.js';
-  await loadScript(apiScript);
+  if(!d.appId||!d.jwt||!d.roomName) throw new Error('اطلاعات مجوز امن کلاس کامل نیست.');
+  await loadScript('https://8x8.vc/'+encodeURIComponent(d.appId)+'/external_api.js');
   if(typeof window.JitsiMeetExternalAPI!=='function') throw new Error('ابزار کلاس تصویری بارگذاری نشد.');
   mount.replaceChildren();
   const profile=window.AmirAuth?.profile||{};
-  activeJitsi=new window.JitsiMeetExternalAPI(isJaas?'8x8.vc':(d.domain||'meet.jit.si'),{
-   roomName:d.roomName,jwt:isJaas?d.jwt:undefined,width:'100%',height:'100%',parentNode:mount,lang:'fa',
+  activeJitsi=new window.JitsiMeetExternalAPI('8x8.vc',{
+   roomName:d.roomName,jwt:d.jwt,width:'100%',height:'100%',parentNode:mount,lang:'fa',
    userInfo:{displayName:String(profile.display_name||profile.full_name||'کاربر دانارستان').slice(0,80)},
    configOverwrite:{prejoinConfig:{enabled:true},startWithAudioMuted:d.participantRole!=='host',startWithVideoMuted:d.participantRole!=='host',disableDeepLinking:true},
    interfaceConfigOverwrite:{TOOLBAR_BUTTONS:['microphone','camera','desktop','chat','raisehand','participants-pane','tileview','settings','fullscreen','select-background','mute-everyone','hangup']}
