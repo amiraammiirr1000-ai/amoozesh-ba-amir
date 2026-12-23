@@ -5,6 +5,9 @@ const privacy = fs.readFileSync('privacy.html', 'utf8');
 const webPrivacy = fs.readFileSync('web/privacy.html', 'utf8');
 const signed = fs.readFileSync('.github/workflows/android-signed-release.yml', 'utf8');
 const debug = fs.readFileSync('.github/workflows/android-debug-apk.yml', 'utf8');
+const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const support = fs.readFileSync('support-center-v1.js', 'utf8');
+const webSupport = fs.readFileSync('web/support-center-v1.js', 'utf8');
 
 assert.equal(privacy, webPrivacy, 'root and web privacy pages must stay synchronized');
 assert.match(privacy, /سیاست حریم خصوصی دانارستان/, 'privacy policy must use the current Danarestan brand');
