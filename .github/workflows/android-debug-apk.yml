@@ -250,7 +250,12 @@ jobs:
         run: |
           cd android
           ./gradlew assembleRelease --no-daemon --stacktrace --console=plain --max-workers=2
-          test -s app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          sha256sum "$APK" | tee app/build/outputs/apk/release/SHA256SUMS.txt
 
       - name: Verify APK
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
@@ -276,7 +281,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: amoozesh-ba-amir-signed-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 # Trigger signed APK build after repository secrets were configured.
