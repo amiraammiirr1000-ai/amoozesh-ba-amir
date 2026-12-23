@@ -12,4 +12,8 @@ assert.match(root,/amir:user-changed/,'account changes must notify dependent mod
 assert.match(root,/signInWithOtp/,'phone OTP signup and login must be supported');
 assert.match(root,/verifyOtp/,'phone OTP verification must be supported');
 assert.match(root,/type:'sms'/,'phone OTP must use SMS verification');
+assert.match(root,/authRequestTimeout/,'auth network requests must have a finite timeout');
+assert.match(root,/finally\{if\(button\)button\.disabled=false;\}/,'OTP submit button must recover after success or failure');
+assert.ok(root.indexOf("classList.remove('open')",root.indexOf('async function loadProfile'))<root.indexOf('try{render();}',root.indexOf('async function loadProfile')),'Login overlay must close before optional dashboard rendering');
+assert.match(root,/catch\(renderError\)/,'dashboard rendering errors must not block successful login');
 console.log('Auth session resilience checks passed.');
