@@ -31,6 +31,20 @@ jobs:
           python scripts/generate-grade6-pdfs.py
           python scripts/generate-primary-grade-pdfs.py
           python scripts/generate-danarestan-open-library.py
+      - name: Generate complete Danarestan PWA icons
+        run: |
+          python -m pip install --quiet pillow cairosvg
+          python - <<'PY'
+          from PIL import Image
+          import cairosvg, io, os
+          raw = cairosvg.svg2png(url='icon.svg', output_width=512, output_height=512)
+          icon = Image.open(io.BytesIO(raw)).convert('RGBA')
+          for folder in ['.','web']:
+              os.makedirs(folder, exist_ok=True)
+              icon.resize((192,192), Image.Resampling.LANCZOS).save(os.path.join(folder,'icon-192.png'))
+              icon.save(os.path.join(folder,'icon-512.png'))
+          print('Generated 192px and 512px Danarestan icons for both web entry points.')
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
