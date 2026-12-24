@@ -16,4 +16,9 @@ assert.match(root,/authRequestTimeout/,'auth network requests must have a finite
 assert.match(root,/finally\{if\(button\)button\.disabled=false;\}/,'OTP submit button must recover after success or failure');
 assert.ok(root.indexOf("classList.remove('open')",root.indexOf('async function loadProfile'))<root.indexOf('try{render();}',root.indexOf('async function loadProfile')),'Login overlay must close before optional dashboard rendering');
 assert.match(root,/catch\(renderError\)/,'dashboard rendering errors must not block successful login');
+assert.match(root,/authRequestTimeout\\(client\\.auth\\.signInWithPassword/,'email login must have a finite timeout');
+assert.match(root,/authRequestTimeout\\(client\\.auth\\.signUp/,'email signup must have a finite timeout');
+assert.match(root,/authRequestTimeout\\(client\\.auth\\.signInWithOtp/,'SMS code requests must have a finite timeout');
+assert.ok(root.includes('!/^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$/.test(email)'), 'SMS signup must validate email addresses correctly');
+assert.match(root,/finally\\{if\\(button\\)\\{button\\.disabled=false/,'email authentication buttons must recover after failure or timeout');
 console.log('Auth session resilience checks passed.');
