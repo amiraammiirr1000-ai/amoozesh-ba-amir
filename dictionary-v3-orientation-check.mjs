@@ -11,6 +11,8 @@ assert.ok(css.includes('@media(orientation:landscape)'),'landscape layout rules 
 assert.ok(css.includes('object-fit:contain'),'content images must not be cropped in detail pages');
 assert.ok(lex.includes('window.ABA_HYBRID_LOCAL_WORDS'),'legacy offline bilingual bank must be imported');
 assert.ok(lex.includes('async function putMany'),'offline lexicon import must be batched');
+assert.ok(lex.includes("addEventListener('aba:dictionary-cache-updated'"),'active lexicon must refresh after offline dictionary downloads');
+assert.ok(read('./dictionary-unified-v1.js').includes("dispatchEvent(new CustomEvent('aba:dictionary-cache-updated'"),'dictionary downloads must notify the active lexicon');
 assert.ok(lex.includes("data-lex-lang=\"'+esc(x.lang||'en')+'\""),'result rows must preserve lookup direction');
 assert.ok(lex.includes('async function detailPersian'),'Persian search results must open Persian detail pages');
 assert.ok(lex.includes('localExample'),'offline example sentences must be shown');
