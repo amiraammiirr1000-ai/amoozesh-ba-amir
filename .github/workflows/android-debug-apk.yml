@@ -1,5 +1,5 @@
 
-name: Danarestan Android APK 3.2.5
+name: Danarestan Android APK 3.2.6
 
 on:
   workflow_dispatch:
@@ -214,8 +214,8 @@ jobs:
 
       - name: Set Android app version
         run: |
-          sed -i -E 's/versionCode [0-9]+/versionCode 46/' android/app/build.gradle
-          sed -i -E 's/versionName "[^"]+"/versionName "3.2.5"/' android/app/build.gradle
+          sed -i -E 's/versionCode [0-9]+/versionCode 47/' android/app/build.gradle
+          sed -i -E 's/versionName "[^"]+"/versionName "3.2.6"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
 
       - name: Configure permanent Android signing
