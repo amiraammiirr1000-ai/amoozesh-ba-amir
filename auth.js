@@ -1,7 +1,7 @@
 /* آموزش با امیر — multi-user client. Database RLS is the security boundary. */
 (function(){
  const cfg=window.AMIR_BACKEND_CONFIG||{}, ready=!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase?.createClient);
- let client=null,profile=null,adminPollTimer=null,profileLoadSeq=0;let knownAdminNotifications=new Set(); const $=id=>document.getElementById(id);
+ let client=null,profile=null,adminPollTimer=null,profileLoadSeq=0,profileLoadPromise=null;let knownAdminNotifications=new Set(); const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function mount(){
   if($('amirAuthOverlay'))return;
@@ -130,9 +130,11 @@ document.head.appendChild(style);
   }catch(error){message('ثبت‌نام انجام نشد: '+(error?.message||'خطای ارتباطی'));}
   finally{if(button){button.disabled=false;button.textContent=button.dataset.idleLabel||'ثبت‌نام';}}
  }
- async function loadProfile(){
-  const requestId=++profileLoadSeq;if(!client)return false;
-  try{
+ function loadProfile(){
+  if(!client)return Promise.resolve(false);
+  if(profileLoadPromise)return profileLoadPromise;
+  const requestId=++profileLoadSeq;
+  const task=(async()=>{try{
    const authResult=await authRequestTimeout(client.auth.getUser(),'بررسی نشست ورود');
    if(requestId!==profileLoadSeq)return false;
    if(authResult?.error)throw authResult.error;
@@ -163,6 +165,10 @@ document.head.appendChild(style);
    }
    return false;
   }
+ })();
+ const shared=task.finally(()=>{if(profileLoadPromise===shared)profileLoadPromise=null;});
+ profileLoadPromise=shared;
+ return shared;
  }
  function rolePanel(id,title,html){ $(id)?.remove();const host=$('amirProfilePanels');if(!host)return null;const s=document.createElement('section');s.id=id;s.className='amir-role-panel';s.innerHTML='<h3>'+title+'</h3>'+html;host.append(s);return s;}
  function render(){
@@ -252,7 +258,7 @@ document.head.appendChild(style);
  async function joinClass(){const code=$('amirJoinCode').value.trim();if(!code)return alert('کد کلاس را وارد کن.');const {error}=await client.rpc('join_class_by_code',{p_code:code});if(error)return alert(error.message);alert('عضویت در کلاس انجام شد.');history.replaceState({},'',location.pathname);loadStudentClasses()}
  async function loadStudentClasses(){const box=$('amirStudentClasses');if(!box)return;const {data,error}=await client.from('class_members').select('class_id,classes(title,grade,subject,meeting_url)').eq('student_id',profile.id);if(error){box.textContent=error.message;return}box.innerHTML='<b>کلاس‌های من</b>'+(data.length?data.map(x=>{const c=x.classes||{};return '<div class="amir-list-row"><b>'+esc(c.title||'کلاس')+'</b><div class="small">'+esc(c.grade||'')+' · '+esc(c.subject||'')+'</div>'+(c.meeting_url&&/^https:\/\//i.test(c.meeting_url)?'<a href="'+esc(c.meeting_url)+'" target="_blank" rel="noopener noreferrer">ورود به کلاس آنلاین</a>':'<div class="small">لینک ورود هنوز توسط معلم ثبت نشده است.</div>')+'</div>'}).join(''):'<div>هنوز عضو کلاسی نیستی.</div>')}
  async function logout(){await client.auth.signOut();profile=null;window.AmirProgress?.switchUser(null);window.AbaGrowth?.switchUser(null);window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:null}}));render()}
- function init(){mount();window.addEventListener('amir:progress-changed',queueProgressSync);if(!ready)return;client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});client.auth.onAuthStateChange((_e,session)=>{if(!session){profileLoadSeq++;profile=null;window.AmirProgress?.switchUser(null);window.AbaGrowth?.switchUser(null);window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:null}}));render()}else setTimeout(loadProfile,0)});loadProfile()}
+ function init(){mount();window.addEventListener('amir:progress-changed',queueProgressSync);if(!ready)return;client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});client.auth.onAuthStateChange((_e,session)=>{if(!session){profileLoadSeq++;profileLoadPromise=null;profile=null;window.AmirProgress?.switchUser(null);window.AbaGrowth?.switchUser(null);window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:null}}));render()}else setTimeout(loadProfile,0)});loadProfile()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.AmirAuth={get profile(){return profile},get client(){return client},get ready(){return ready},async getAccessToken(){if(!client)return null;let {data,error}=await client.auth.getSession();if(error)throw error;let session=data?.session;if(!session?.access_token)return null;const expiresAt=Number(session.expires_at||0);if(expiresAt&&expiresAt*1000<Date.now()+60000){const refreshed=await client.auth.refreshSession();if(refreshed.error)throw refreshed.error;session=refreshed.data?.session;}return session?.access_token||null;},refresh:loadProfile};
 })();
