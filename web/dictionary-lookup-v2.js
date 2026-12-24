@@ -15,17 +15,36 @@ const favorites=()=>{try{return JSON.parse(localStorage.getItem('abaLexiconFavor
 const favSave=a=>{try{localStorage.setItem('abaLexiconFavoritesV2',JSON.stringify(a))}catch(_){}};
 function db(){if(dbp)return dbp;dbp=new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return dbp}
 async function put(x){if(!x?.id)return;const d=await db();return new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(x);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+async function putMany(rows){const items=(rows||[]).filter(x=>x?.id);if(!items.length)return;const d=await db();return new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite'),s=t.objectStore(STORE);items.forEach(x=>s.put(x));t.oncomplete=()=>ok(items.length);t.onerror=()=>no(t.error)})}
 async function all(){const d=await db();return new Promise((ok,no)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)})}
 async function get(id){const d=await db();return new Promise((ok,no)=>{const r=d.transaction(STORE).objectStore(STORE).get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
 function status(s){const n=$('dictionaryCount');if(n)n.textContent=s}
 async function importExisting(){
+ const now=Date.now(),batch=[];
+ // Import the existing, curated offline English-Persian bank first. This was
+ // previously used by the old screen but was never copied into the active lexicon.
+ for(const row of (Array.isArray(window.ABA_HYBRID_LOCAL_WORDS)?window.ABA_HYBRID_LOCAL_WORDS:[])){
+  const word=String(row?.[0]||'').trim().toLowerCase();if(!word)continue;
+  batch.push({id:'en:'+norm(word),lang:'en',word,record:{english:word,localMeaning:String(row[1]||''),localExample:String(row[2]||''),senses:[],phonetics:[]},source:'بانک آفلاین واژگان دانارستان',updated:now});
+ }
+ // Import the legacy dictionary cache without replacing richer records.
  try{
-  const d=await indexedDB.open('ABA-English-Dictionary-v2');d.onsuccess=async()=>{try{const db2=d.result;if(db2.objectStoreNames.contains('words')){const tx=db2.transaction('words'),req=tx.objectStore('words').getAll();req.onsuccess=async()=>{for(const w of req.result||[]){const key=String(w.english||'').toLowerCase();if(key)await put({id:'en:'+key,lang:'en',word:key,record:w,source:'ذخیره قبلی دانارستان',updated:Date.now()})}}}}catch(_){}};
+  const oldDb=await new Promise((resolve,reject)=>{const req=indexedDB.open('ABA-English-Dictionary-v2');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+  if(oldDb.objectStoreNames.contains('words')){
+   const oldRows=await new Promise((resolve,reject)=>{const req=oldDb.transaction('words').objectStore('words').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+   for(const w of oldRows){const word=String(w.english||'').trim().toLowerCase();if(word)batch.push({id:'en:'+norm(word),lang:'en',word,record:w,source:'ذخیره قبلی دانارستان',updated:now})}
+  }
+  oldDb.close();
  }catch(_){}
  try{
-  const r=await fetch('./504-essential-words.json',{cache:'force-cache'});if(r.ok){const j=await r.json();for(const w of j.words||[]){const key=String(w.english||'').toLowerCase();if(key&&!await get('en:'+key))await put({id:'en:'+key,lang:'en',word:key,record:{english:key,group:w.group,order:w.order,senses:[]},source:'دوره ۵۰۴ واژه',updated:Date.now()})}}
+  const r=await fetch('./504-essential-words.json',{cache:'force-cache'});
+  if(r.ok){const j=await r.json();for(const w of j.words||[]){const word=String(w.english||'').trim().toLowerCase();if(word)batch.push({id:'en:'+norm(word),lang:'en',word,record:{english:word,group:w.group,order:w.order,senses:[]},source:'دوره ۵۰۴ واژه',updated:now})}}
  }catch(_){}
- try{const rows=window.ABAPersianDictionary?.all?.()||[];for(const e of rows){const word=e[0];await put({id:'fa:'+norm(word),lang:'fa',word,record:{definition:e[1],synonyms:e[2],example:e[3]},source:'واژه‌نامه آفلاین دانارستان',updated:Date.now()})}}catch(_){}
+ try{for(const e of (window.ABAPersianDictionary?.all?.()||[])){const word=String(e[0]||'').trim();if(word)batch.push({id:'fa:'+norm(word),lang:'fa',word,record:{definition:e[1],synonyms:e[2],example:e[3]},source:'واژه‌نامه آفلاین دانارستان',updated:now})}}catch(_){}
+ // De-duplicate by ID, retaining the most recent/richest occurrence.
+ const unique=new Map();for(const x of batch){const prior=unique.get(x.id);if(!prior||JSON.stringify(x.record||{}).length>=JSON.stringify(prior.record||{}).length)unique.set(x.id,x)}
+ await putMany([...unique.values()]);
+ window.__ABA_LEXICON_OFFLINE_IMPORTED__=unique.size;
 }
 async function fetchJSON(url,timeout=8500){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 function vajehyabRows(payload,q,lang){
@@ -59,8 +78,20 @@ function localSearch(q,lang,rows){const n=norm(q);return rows.filter(x=>x.lang==
 function getFa(record){const out=[];for(const s of record?.senses||[])for(const t of s.translations||[])if(t.language_code==='fa'&&t.meaning)out.push(t.meaning);if(record?.localMeaning)out.push(record.localMeaning);if(record?.definition)out.push(record.definition);return [...new Set(out)]}
 function renderEnglishRows(rows,q,label){
  const box=$('dictionaryResults');if(!box)return;const seen=new Set(),uniq=rows.filter(x=>{const k=norm(x.word||x.english);if(!k||seen.has(k))return false;seen.add(k);return true}).slice(0,40);
- box.innerHTML=uniq.length?uniq.map(x=>{const w=x.word||x.english,fa=getFa(x.record||x),pos=(x.record?.senses||[]).map(s=>s.part_of_speech).filter(Boolean).slice(0,2).join(' · ');return '<button type="button" class="eng-dict-entry aba-lex-result" data-lex-word="'+esc(w)+'"><span class="eng-dict-main"><b dir="ltr">'+esc(w)+'</b><span>'+esc(fa.slice(0,3).join('، ')||x.record?.meanings?.[0]?.definitions?.[0]?.definition||'برای معنی و مثال لمس کن')+'</span><small>'+esc(pos||x.source||'واژه')+'</small></span><span class="eng-dict-actions">'+(favorites().includes('en:'+norm(w))?'★':'›')+'</span></button>'}).join(''):'<div class="mutedbox">در بانک آفلاین نتیجه‌ای پیدا نشد؛ جست‌وجوی آنلاین در حال بررسی است.</div>';
+ box.innerHTML=uniq.length?uniq.map(x=>{const w=x.word||x.english,fa=getFa(x.record||x),pos=(x.record?.senses||[]).map(s=>s.part_of_speech).filter(Boolean).slice(0,2).join(' · ');return '<button type="button" class="eng-dict-entry aba-lex-result" data-lex-lang="'+esc(x.lang||'en')+'" data-lex-word="'+esc(w)+'"><span class="eng-dict-main"><b dir="ltr">'+esc(w)+'</b><span>'+esc(fa.slice(0,3).join('، ')||x.record?.meanings?.[0]?.definitions?.[0]?.definition||'برای معنی و مثال لمس کن')+'</span><small>'+esc(pos||x.source||'واژه')+'</small></span><span class="eng-dict-actions">'+(favorites().includes('en:'+norm(w))?'★':'›')+'</span></button>'}).join(''):'<div class="mutedbox">در بانک آفلاین نتیجه‌ای پیدا نشد؛ جست‌وجوی آنلاین در حال بررسی است.</div>';
  status(uniq.length+' نتیجه · '+label);
+}
+async function detailPersian(word){
+ const key=norm(word),box=$('dictionaryResults');if(!box)return;
+ box.innerHTML='<div class="mutedbox">در حال گردآوری معنی فارسی…</div>';
+ let cached=await get('fa:'+key),rows=[];
+ if(navigator.onLine)rows=await fetchVajehyab(word,'all').catch(()=>[]);
+ const local=cached?.record||{},defs=[local.definition,local.localMeaning,...rows.map(x=>x.record?.definition||x.record?.localMeaning)].filter(Boolean);
+ const unique=[...new Set(defs)];
+ const examples=[local.example,...rows.map(x=>x.record?.example)].filter(Boolean);
+ if(rows.length)await putMany(rows.filter(x=>x.cacheable!==false).map(x=>({...x,updated:Date.now()})));
+ box.innerHTML='<article class="eng-dict-entry aba-lex-detail"><button type="button" class="english-chip" id="abaLexBack">← نتایج</button><header><div><h2>'+esc(word)+'</h2><small>فارسی به انگلیسی · فرهنگ لغت دوزبانه</small></div></header>'+(unique.length?unique.map((v,i)=>'<section class="aba-lex-sense"><b>معنی '+(i+1)+'</b><p>'+esc(v)+'</p></section>').join(''):'<p>برای این مدخل معنی آفلاین ثبت نشده و منبع آنلاین هم پاسخ نداد.</p>')+(examples.length?'<section><h3>مثال</h3><p>'+esc(examples.join('؛ '))+'</p></section>':'')+'<p class="small">منبع: '+esc(cached?.source||rows[0]?.source||'واژه‌نامه‌های آنلاین')+'</p></article>';
+ $('abaLexBack').onclick=()=>searchEnglish($('dictionarySearch')?.value||word);
 }
 function toFreeRecord(arr,word){const meanings=[];let phonetics=[];for(const e of arr||[]){phonetics.push(...(e.phonetics||[]));for(const m of e.meanings||[])for(const d of m.definitions||[])meanings.push({part_of_speech:m.partOfSpeech||'',definition_en:d.definition||'',example_en:d.example||'',synonyms:[...(m.synonyms||[]),...(d.synonyms||[])],antonyms:[...(m.antonyms||[]),...(d.antonyms||[])]})}return {english:word,senses:meanings.map(m=>({...m,translations:[]})),phonetics,origin:(arr||[]).map(x=>x.origin).filter(Boolean).join(' · '),source:'Free Dictionary API / Wiktionary'} }
 async function openjamSearch(q,from){const p=await fetchJSON(OPENJAM+'/search?q='+encodeURIComponent(q)+'&from='+from+'&mode=contains&limit=30');return (p.results||[]).map(x=>({id:(from==='fa'?'fa:':'en:')+norm(x.english||x.word||x.persian||q),lang:from,word:x.english||x.word||x.persian||q,record:x,source:'Openjam'}))}
@@ -104,10 +135,10 @@ async function detailEnglish(word){
  const moeinMeanings=moeinRows.map(x=>x.record?.localMeaning).filter(Boolean);
  if(moeinMeanings.length)displayRecord.localMeaning=[getFa(record).join('؛ '),...moeinMeanings].filter(Boolean).join('؛ ');
  const senses=displayRecord.senses||[],phon=(displayRecord.phonetics||[]).find(p=>p.variant==='us'||/us|american/i.test(p.audio_url||p.audio||''))||(displayRecord.phonetics||[])[0]||{};
- const fa=getFa(displayRecord),def=senses.filter(s=>s.definition_en),syn=[...new Set(senses.flatMap(s=>s.synonyms||[]))].slice(0,18),ant=[...new Set(senses.flatMap(s=>s.antonyms||[]))].slice(0,18);
- box.innerHTML='<article class="eng-dict-entry aba-lex-detail"><button type="button" class="english-chip" id="abaLexBack">← نتایج</button><header><div><h2 dir="ltr">'+esc(displayRecord.english||word)+'</h2><small>'+esc(displayRecord.level||displayRecord.group||'فرهنگ لغت چندمنبعی')+'</small></div><div class="btnrow"><button type="button" class="english-chip" id="abaLexSpeak">🔊 تلفظ</button>'+(phon.audio_url||phon.audio?'<button type="button" class="english-chip" id="abaLexAudio">▶ فایل صوتی</button>':'')+'<button type="button" class="english-chip" id="abaLexFav">'+(favorites().includes('en:'+key)?'★ نشان‌شده':'☆ ذخیره')+'</button></div></header>'+(phon.ipa||phon.text?'<p dir="ltr" class="aba-lex-ipa">'+esc(phon.ipa||phon.text)+'</p>':'')+(fa.length?'<section><h3>معنی فارسی</h3><p>'+esc(fa.join('؛ '))+'</p></section>':'<section><p>ترجمه فارسی این مدخل در منابع متصل پیدا نشد.</p></section>')+def.slice(0,16).map(s=>'<section class="aba-lex-sense"><b>'+esc(s.part_of_speech||'تعریف')+'</b><p dir="ltr">'+esc(s.definition_en)+'</p>'+(s.example_en?'<p dir="ltr" class="small">'+esc(s.example_en)+'</p>':'')+'</section>').join('')+(syn.length?'<section><h3>مترادف‌ها</h3><p dir="ltr">'+syn.map(esc).join(' · ')+'</p></section>':'')+(ant.length?'<section><h3>متضادها</h3><p dir="ltr">'+ant.map(esc).join(' · ')+'</p></section>':'')+'<p class="small">منابع: Openjam، Free Dictionary/Wiktionary و واژه‌یاب (برای فرهنگ‌های فارسی). محتوای فرهنگ‌های دارای محدودیت بازنشر فقط به‌صورت آنلاین نمایش داده می‌شود.</p></article>';
+ const fa=getFa(displayRecord),localExample=displayRecord.localExample||displayRecord.example||'',def=senses.filter(s=>s.definition_en),syn=[...new Set(senses.flatMap(s=>s.synonyms||[]))].slice(0,18),ant=[...new Set(senses.flatMap(s=>s.antonyms||[]))].slice(0,18);
+ box.innerHTML='<article class="eng-dict-entry aba-lex-detail"><button type="button" class="english-chip" id="abaLexBack">← نتایج</button><header><div><h2 dir="ltr">'+esc(displayRecord.english||word)+'</h2><small>'+esc(displayRecord.level||displayRecord.group||'فرهنگ لغت چندمنبعی')+'</small></div><div class="btnrow"><button type="button" class="english-chip" id="abaLexSpeak">🔊 تلفظ</button>'+(phon.audio_url||phon.audio?'<button type="button" class="english-chip" id="abaLexAudio">▶ فایل صوتی</button>':'')+'<button type="button" class="english-chip" id="abaLexFav">'+(favorites().includes('en:'+key)?'★ نشان‌شده':'☆ ذخیره')+'</button></div></header>'+(phon.ipa||phon.text?'<p dir="ltr" class="aba-lex-ipa">'+esc(phon.ipa||phon.text)+'</p>':'<p class="small">آوانگاری این مدخل در منبع آفلاین ثبت نشده؛ تلفظ با موتور گفتار دستگاه پخش می‌شود.</p>')+(fa.length?'<section><h3>معنی فارسی</h3><p>'+esc(fa.join('؛ '))+'</p></section>':'<section><p>ترجمه فارسی این مدخل در منابع متصل پیدا نشد.</p></section>')+ (localExample?'<section><h3>مثال کاربردی</h3><p dir="ltr">'+esc(localExample)+'</p><button type="button" class="english-chip" id="abaLexExampleSpeak">🔊 شنیدن مثال</button></section>':'')+def.slice(0,16).map(s=>'<section class="aba-lex-sense"><b>'+esc(s.part_of_speech||'تعریف')+'</b><p dir="ltr">'+esc(s.definition_en)+'</p>'+(s.example_en?'<p dir="ltr" class="small">'+esc(s.example_en)+'</p>':'')+'</section>').join('')+(syn.length?'<section><h3>مترادف‌ها</h3><p dir="ltr">'+syn.map(esc).join(' · ')+'</p></section>':'')+(ant.length?'<section><h3>متضادها</h3><p dir="ltr">'+ant.map(esc).join(' · ')+'</p></section>':'')+'<p class="small">منابع: Openjam، Free Dictionary/Wiktionary و واژه‌یاب (برای فرهنگ‌های فارسی). محتوای فرهنگ‌های دارای محدودیت بازنشر فقط به‌صورت آنلاین نمایش داده می‌شود.</p></article>';
  $('abaLexBack').onclick=()=>searchEnglish($('dictionarySearch')?.value||word);
- $('abaLexSpeak').onclick=()=>window.speakEnglish?.(word);
+ $('abaLexSpeak').onclick=()=>window.speakEnglish?.(word);$('abaLexExampleSpeak')?.addEventListener('click',()=>window.speakEnglish?.(localExample));
  $('abaLexAudio')?.addEventListener('click',()=>{const src=phon.audio_url||phon.audio;if(src){const a=new Audio(src.startsWith('//')?'https:'+src:src);a.play().catch(()=>status('پخش فایل صوتی ممکن نشد'))}});
  $('abaLexFav').onclick=()=>{const a=favorites(),id='en:'+key;favSave(a.includes(id)?a.filter(x=>x!==id):[...a,id]);$('abaLexFav').textContent=favorites().includes(id)?'★ نشان‌شده':'☆ ذخیره'};
 }
@@ -134,7 +165,7 @@ function searchPersian(q){
  root.innerHTML=rows.length?rows.slice(0,35).map(x=>'<article class="aba-fa-dict-entry"><div class="aba-fa-dict-title"><strong>'+esc(x.word)+'</strong><span>'+esc(x.source||'آفلاین')+'</span></div><p>'+esc(x.record.definition||getFa(x.record).join('، '))+'</p>'+(x.record.example?'<div class="aba-fa-dict-example">مثال: '+esc(x.record.example)+'</div>':'')+'</article>').join(''):'<div class="mutedbox">در بانک آفلاین پیدا نشد؛ جست‌وجوی آنلاین…</div>';
  if(n.length>=2&&navigator.onLine)faTimer=setTimeout(()=>searchFaOnline(query),350);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lex-word]');if(b){detailEnglish(b.dataset.lexWord);return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lex-word]');if(b){(b.dataset.lexLang==='fa'?detailPersian:detailEnglish)(b.dataset.lexWord);return}});
 window.searchEnglishDictionary=q=>searchEnglish(q);
 window.showFavoriteWords=async()=>{const fav=favorites(),rows=(await all()).filter(x=>fav.includes(x.id));renderEnglishRows(rows,'','واژه‌های ذخیره‌شده')};
 document.addEventListener('input',e=>{if(e.target?.id==='abaPersianDictionarySearch'){const q=e.target.value;setTimeout(()=>{if($('abaPersianDictionarySearch')?.value===q)searchPersian(q)},0)}},true);
