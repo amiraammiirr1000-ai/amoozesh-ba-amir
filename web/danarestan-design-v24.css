@@ -78,3 +78,23 @@ img{height:auto}
  .navinner button{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.view{animation:none!important}}
+
+
+/* v25 hotfix: keep English dictionary and lesson cards inside narrow phone viewports */
+#english,#english .english-pane,#english .english-card,#english .dictionary-list,
+#english #dictionaryResults,#english #englishBookContent,#english .eng-unit-detail,
+#english .eng-unit-detail section{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#english *{box-sizing:border-box}
+#english .eng-word-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;width:100%;max-width:100%;min-width:0}
+#english .eng-word-card{width:100%;max-width:100%;min-width:0;overflow:hidden;overflow-wrap:anywhere;word-break:normal}
+#english .eng-word-card b,#english .eng-word-card span,#english .eng-word-card small{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:normal}
+#english .eng-dict-entry{display:flex;flex-direction:row;align-items:center;justify-content:space-between;width:100%;max-width:100%;min-width:0;overflow:hidden;gap:8px}
+#english .eng-dict-main{flex:1 1 auto;width:0;max-width:100%;min-width:0;overflow-wrap:anywhere}
+#english .eng-dict-main b,#english .eng-dict-main span,#english .eng-dict-main small{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+#english .eng-dict-actions{flex:0 0 auto}
+#english .english-tools{max-width:100%;min-width:0}
+#english .english-search{width:100%;max-width:100%;min-width:0}
+#english .english-search input{width:100%;min-width:0}
+#english .eng-unit-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+@media(min-width:560px){#english .eng-word-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:420px){#english .english-card{padding:12px}#english .eng-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#english .eng-dict-entry{padding:10px}}
