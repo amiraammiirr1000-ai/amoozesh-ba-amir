@@ -24,7 +24,7 @@ for out in OUTS: out.mkdir(parents=True,exist_ok=True)
 
 # The app's own reviewed original bank is the single source of truth for both UI and PDFs.
 source=JS.read_text(encoding='utf-8')
-match=re.search(r'const BANK=(\{[\s\S]*?\n\});\nlet questions=',source)
+match=re.search(r'const BANK=(\{[\s\S]*?\n\};\nlet questions=',source)
 if not match: raise SystemExit('Could not locate worksheet bank in worksheet-studio-v2.js')
 node="const bank=("+match.group(1)+"); process.stdout.write(JSON.stringify(bank));"
 bank=json.loads(subprocess.check_output(['node','-e',node],text=True))
