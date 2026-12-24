@@ -12,7 +12,7 @@ assert.equal(sw,webSw,'Root and web service workers must stay synchronized');
 assert.equal(manifest,webManifest,'Root and web manifests must stay synchronized');
 assert.ok(root.includes('danarestan-design-v23.css'),'v23 stylesheet must load');
 assert.ok(root.indexOf('danarestan-design-v23.css')>root.indexOf('danarestan-premium-v22.css'),'v23 must override previous design');
-assert.ok(sw.includes("danarestan-v137")&&sw.includes("'./danarestan-design-v23.css'"),'new cache and stylesheet must be precached');
+assert.ok(sw.includes("danarestan-v138")&&sw.includes("'./danarestan-design-v23.css'"),'new cache and stylesheet must be precached');
 assert.ok(css.includes('--dana-bg:#f4f3ef')&&css.includes('--dana-brand:#203f52'),'restrained palette tokens must exist');
 assert.ok(css.includes('@keyframes danaHeroDrift')&&css.includes('prefers-reduced-motion'),'motion and reduced-motion support must exist');
 assert.ok(manifest.includes('"theme_color": "#173f40"'),'PWA theme must match v23');
