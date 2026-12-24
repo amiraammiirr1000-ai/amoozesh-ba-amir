@@ -1,0 +1,59 @@
+/* Danarestan v24 — adaptive landscape, accessible dictionary and refined premium surfaces. */
+:root{--d24-ink:#24333d;--d24-line:#dfe5e2;--d24-surface:#fffefa;--d24-navy:#193e50;--d24-gold:#b99257}
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+img{height:auto}
+.app{width:100%;max-width:1240px;margin-inline:auto}
+.view,.view.active,.content{min-width:0;max-width:100%}
+.view img,.card img,.lesson-body img{object-fit:contain}
+#english .english-card,#english .eng-dict-entry,#english .aba-lex-detail{min-width:0;overflow-wrap:anywhere}
+#english .aba-lex-detail{padding:clamp(14px,2.5vw,24px);border:1px solid var(--dana-line,#dfe5e2);border-radius:18px;background:var(--dana-surface,#fffefa);box-shadow:0 8px 24px #203f520b}
+#english .aba-lex-detail header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+#english .aba-lex-detail header h2{font-size:clamp(22px,3vw,30px);overflow-wrap:anywhere}
+#english .aba-lex-detail section{padding:12px 0;border-top:1px solid var(--dana-line,#dfe5e2)}
+#english .aba-lex-detail section h3{font-size:14px;font-weight:900;color:var(--dana-brand,#193e50)}
+#english .aba-lex-detail .aba-lex-ipa{display:inline-block;direction:ltr;padding:7px 12px;border-radius:10px;background:#f2f4ef;color:#355c5d;font-weight:800}
+#english .aba-lex-result{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+#english .aba-lex-result .eng-dict-main{min-width:0;overflow-wrap:anywhere}
+#english .aba-lex-result .eng-dict-main b{font-size:16px}
+#english .aba-lex-result .eng-dict-main span{display:block;line-height:1.8}
+#english .aba-lex-result .eng-dict-main small{display:block;color:var(--dana-muted,#71808a)}
+.aba-dict-landscape-note{display:none}
+@media(orientation:landscape) and (max-height:600px){
+ html,body{min-height:100%;height:auto}
+ body{font-size:13px}
+ .app{max-width:100%;padding-bottom:62px}
+ .top{padding:10px 18px 12px;border-radius:0 0 18px 18px}
+ .top .welcome{margin-top:7px}
+ .top .welcome h1{font-size:18px;line-height:1.5}
+ .top .welcome p,.top .pill{font-size:10px}
+ #abaGlobalToolbar{position:sticky;top:0}
+ .content{padding:10px clamp(12px,2vw,24px)}
+ .view:not(#home){min-height:0}
+ .nav{height:58px;padding:3px 8px env(safe-area-inset-bottom)}
+ .navinner{justify-content:center;gap:6px}
+ .navinner button{height:48px;min-height:46px;flex:1 1 0!important;min-width:0!important;max-width:160px;padding:3px 7px;font-size:10px}
+ .navinner button .ico{font-size:17px}
+ #home .home-hero,#home .home-v3-photo-hero{min-height:190px;max-height:38vh}
+ #home .home-hero img,#home .home-v3-photo-hero img{width:100%;height:100%;object-fit:cover}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-v3-photo-hero,.home-hero{max-height:38vh}
+ .card,.view .card{padding:12px}
+ .view img,.card img{max-height:58vh}
+}
+@media(min-width:760px) and (orientation:landscape){
+ .app{max-width:1240px}
+ .content{padding:24px clamp(22px,3vw,42px)}
+ .view.active{width:100%}
+ #home .home-subject-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px) and (orientation:landscape) and (max-height:500px){
+ .top .brandrow .logo{width:38px;height:38px;border-radius:11px}
+ .top .brand{font-size:16px}
+ .top .welcome p{display:none}
+ .top .welcome{margin-top:4px}
+ .home-v3-photo-copy,.home-hero-copy{max-width:72%;padding:12px}
+ .home-v3-photo-copy h2,.home-hero-copy h2{font-size:18px;line-height:1.5}
+ .navinner button{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.view{animation:none!important}}
