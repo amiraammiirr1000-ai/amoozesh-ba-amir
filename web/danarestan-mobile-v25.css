@@ -1,0 +1,86 @@
+/* Danarestan mobile repair v25: compact, responsive English workspace */
+#english{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ overflow-x:clip!important;box-sizing:border-box!important;
+ color:#213b45;
+}
+#english *,#english *::before,#english *::after{box-sizing:border-box!important}
+#english .english-hero,#english .english-tabs,#english .english-pane,
+#english .english-card,#english .english-note,#english .eng-course-summary,
+#english .eng-unit-list,#english .eng-unit-detail,#english #aba504Words,
+#english #abaStories,#english #dictionaryResults{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+}
+#english .english-hero{
+ border-radius:18px!important;padding:18px!important;margin:8px 0 12px!important;
+ background:linear-gradient(125deg,#123b48,#17645f 65%,#b28b55)!important;
+ box-shadow:0 10px 25px #123b4822!important;
+}
+#english .english-hero h2{font-size:clamp(20px,5vw,27px)!important}
+#english .english-tabs{
+ display:flex!important;flex-wrap:wrap!important;gap:7px!important;
+ justify-content:flex-start!important;overflow:visible!important;
+}
+#english .english-tab{
+ flex:1 1 calc(50% - 7px)!important;min-width:0!important;
+ white-space:normal!important;line-height:1.5!important;padding:10px 8px!important;
+}
+#english .english-card{
+ padding:clamp(12px,3vw,18px)!important;margin:9px 0 12px!important;
+ border-radius:16px!important;overflow:hidden!important;
+}
+#english .english-search,#english .english-tools{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ flex-wrap:wrap!important;
+}
+#english .english-search input{width:1%!important;flex:1 1 0!important;min-width:0!important}
+#english .english-tools>*{max-width:100%!important;white-space:normal!important}
+#english .dictionary-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+#english .eng-dict-entry{
+ display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ gap:8px!important;align-items:center!important;overflow:hidden!important;
+}
+#english .eng-dict-main{flex:1 1 0!important;width:1%!important;min-width:0!important;overflow-wrap:anywhere!important}
+#english .eng-dict-main b,#english .eng-dict-main span,#english .eng-dict-main small{
+ max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+#english .eng-dict-actions{flex:0 0 auto!important}
+#english .eng-word-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+}
+#english .eng-word-card{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:6px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ padding:10px!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+ white-space:normal!important;
+}
+#english .eng-word-card b,#english .eng-word-card span,#english .eng-word-card small{
+ display:block!important;max-width:100%!important;min-width:0!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#english .eng-unit-card,#english .eng-unit-detail section,#english .eng-dialogue,
+#english .eng-reading,#english .eng-question,#english .aba-story{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ overflow-wrap:anywhere!important;
+}
+#english .eng-unit-head{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+#english .eng-unit-head>div{flex:1 1 180px!important;min-width:0!important}
+#english table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;table-layout:fixed!important}
+#english iframe,#english img,#english video,#english canvas{max-width:100%!important}
+#english input,#english select,#english textarea{max-width:100%!important;min-width:0!important}
+#english .btnrow{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+#english .btnrow button{max-width:100%!important;white-space:normal!important}
+@media(max-width:420px){
+ #english .english-hero{padding:14px!important}
+ #english .english-hero-stats{gap:7px!important;flex-wrap:wrap!important}
+ #english .english-hero-stats>div{flex:1 1 28%!important;min-width:0!important}
+ #english .english-card{padding:11px!important}
+ #english .eng-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #english .eng-word-card{padding:8px!important}
+ #english .english-tab{font-size:12px!important}
+}
+@media(min-width:700px){
+ #english .eng-word-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #english .dictionary-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
