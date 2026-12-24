@@ -60,11 +60,11 @@ document.head.appendChild(style);
   const phone=normalizePhone($('amirOtpPhone').value),mode=$('amirPhoneAuthPanel').dataset.mode||'login',isSignup=mode==='signup';
   const name=$('amirOtpName').value.trim(),username=$('amirOtpUsername').value.trim().toLowerCase(),email=$('amirOtpEmail').value.trim().toLowerCase(),role=$('amirOtpRole').value;
   if(!phone)return $('amirOtpMessage').textContent='شماره را با قالب معتبر وارد کن؛ نمونه: 09123456789';
-  if(isSignup&&(!name||!/^[a-z0-9_]{3,24}$/.test(username)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)))return $('amirOtpMessage').textContent='برای ساخت حساب، نام کامل، آیدی معتبر و ایمیل صحیح لازم است.';
+  if(isSignup&&(!name||!/^[a-z0-9_]{3,24}$/.test(username)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return $('amirOtpMessage').textContent='برای ساخت حساب، نام، آیدی و ایمیل معتبر لازم است.';
   $('amirOtpMessage').textContent='در حال درخواست کد تأیید…';
   try{
    const options={shouldCreateUser:isSignup};if(isSignup)options.data={display_name:name,username,phone,email,requested_role:role};
-   const {error}=await client.auth.signInWithOtp({phone,options});
+   const {error}=await authRequestTimeout(client.auth.signInWithOtp({phone,options}),'ارسال کد پیامک');
    if(error){$('amirOtpMessage').textContent=isSignup?'ثبت‌نام پیامکی در Supabase مجاز نیست: '+error.message:'این شماره هنوز به حساب متصل و تأیید نشده یا ورود تلفنی فعال نیست: '+error.message+'. ابتدا با ایمیل وارد شو و شماره را از پروفایل متصل کن.';return;}
    $('amirOtpPhone').dataset.normalized=phone;$('amirOtpMessage').textContent='درخواست ارسال کد ثبت شد. پیامک را بررسی کن.';
   }catch(e){$('amirOtpMessage').textContent='ارتباط با سرویس ورود برقرار نشد: '+(e?.message||'خطای شبکه');}
@@ -103,12 +103,32 @@ document.head.appendChild(style);
   }catch(error){$('amirOtpMessage').textContent='ورود پس از تأیید پیامک کامل نشد: '+(error?.message||'خطای ارتباطی');}
   finally{if(button)button.disabled=false;}
  }
- async function login(){const {error}=await client.auth.signInWithPassword({email:$('amirAuthEmail').value.trim(),password:$('amirAuthPassword').value});if(error)return message(error.message);await loadProfile()}
+ async function login(){
+  const button=$('amirAuthLogin'),email=$('amirAuthEmail').value.trim().toLowerCase(),password=$('amirAuthPassword').value;
+  if(!client)return message('اتصال امن حساب کاربری آماده نیست.');
+  if(!email||!password)return message('ایمیل و رمز عبور را وارد کن.');
+  if(button){button.disabled=true;button.dataset.idleLabel=button.textContent;button.textContent='در حال ورود…';}
+  message('در حال بررسی اطلاعات ورود…');
+  try{
+   const {error}=await authRequestTimeout(client.auth.signInWithPassword({email,password}),'ورود با ایمیل');
+   if(error)throw error;
+   const loaded=await loadProfile();
+   if(!loaded&&!profile)message('ورود انجام شد اما پروفایل بارگذاری نشد؛ دوباره تلاش کن.');
+  }catch(error){message('ورود انجام نشد: '+(error?.message||'خطای ارتباطی'));}
+  finally{if(button){button.disabled=false;button.textContent=button.dataset.idleLabel||'ورود';}}
+ }
  async function signup(){
-  const email=$('amirAuthEmail').value.trim().toLowerCase(),password=$('amirAuthPassword').value,name=$('amirAuthName').value.trim(),username=$('amirAuthUsername').value.trim().toLowerCase(),phone=normalizePhone($('amirAuthPhone').value),role=$('amirAuthRole').value;
-  if(!name||!email||!phone||password.length<8||!/^[a-z0-9_]{3,24}$/.test(username))return message('برای ثبت‌نام، نام کامل، آیدی معتبر، شماره موبایل، ایمیل و رمز حداقل ۸ نویسه لازم است.');
-  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{display_name:name,username,phone,requested_role:role}}});if(error)return message(error.message);
-  if(data.session)await loadProfile();else message(role==='teacher'?'درخواست معلم ثبت شد؛ پس از تأیید ایمیل و مدیر کل فعال می‌شود.':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.');
+  const button=$('amirAuthSignup'),email=$('amirAuthEmail').value.trim().toLowerCase(),password=$('amirAuthPassword').value,name=$('amirAuthName').value.trim(),username=$('amirAuthUsername').value.trim().toLowerCase(),phone=normalizePhone($('amirAuthPhone').value),role=$('amirAuthRole').value;
+  if(!client)return message('اتصال امن حساب کاربری آماده نیست.');
+  if(!name||!email||!phone||password.length<8||!/^[a-z0-9_]{3,24}$/.test(username)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return message('نام کامل، آیدی معتبر، شماره موبایل، ایمیل صحیح و رمز حداقل ۸ نویسه لازم است.');
+  if(button){button.disabled=true;button.dataset.idleLabel=button.textContent;button.textContent='در حال ثبت‌نام…';}
+  message('در حال ساخت حساب…');
+  try{
+   const {data,error}=await authRequestTimeout(client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{display_name:name,username,phone,requested_role:role}}}),'ثبت‌نام');
+   if(error)throw error;
+   if(data.session)await loadProfile();else message(role==='teacher'?'درخواست معلم ثبت شد؛ پس از تأیید ایمیل و مدیر کل فعال می‌شود.':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.');
+  }catch(error){message('ثبت‌نام انجام نشد: '+(error?.message||'خطای ارتباطی'));}
+  finally{if(button){button.disabled=false;button.textContent=button.dataset.idleLabel||'ثبت‌نام';}}
  }
  async function loadProfile(){
   const requestId=++profileLoadSeq;if(!client)return false;
