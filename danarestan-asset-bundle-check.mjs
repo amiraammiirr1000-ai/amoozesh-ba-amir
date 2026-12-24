@@ -6,8 +6,9 @@ const local=x=>!x.startsWith('http:')&&!x.startsWith('https:')&&!x.startsWith('/
 const refs=[...html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(m=>m[1]).filter(local);
 const missing=refs.filter(x=>!fs.existsSync('web/'+x));
 assert.deepEqual(missing,[],'all local scripts referenced by web/index.html must be packaged');
+for(const path of refs){assert.ok(fs.existsSync(path),'missing root script '+path);assert.equal(read(path),read('web/'+path),'root/web script mismatch: '+path);}
 const styles=[...html.matchAll(/<link[^>]+href=["']([^"']+)["']/g)].map(m=>m[1].split('?')[0]).filter(x=>local(x)&&x.endsWith('.css'));
-for(const href of styles)assert.ok(fs.existsSync('web/'+href),'missing local stylesheet '+href);
+for(const href of styles){assert.ok(fs.existsSync(href),'missing root stylesheet '+href);assert.ok(fs.existsSync('web/'+href),'missing local stylesheet '+href);assert.equal(read(href),read('web/'+href),'root/web stylesheet mismatch: '+href);}
 assert.equal(read('auth.js'),read('web/auth.js'),'root and web auth must match');
 assert.equal(read('global-toolbar-v1.js'),read('web/global-toolbar-v1.js'),'root and web toolbar must match');
 assert.equal(read('worksheet-studio-v2.js'),read('web/worksheet-studio-v2.js'),'worksheet editor must be bundled exactly');
