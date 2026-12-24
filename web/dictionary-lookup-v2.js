@@ -172,5 +172,6 @@ document.addEventListener('input',e=>{if(e.target?.id==='abaPersianDictionarySea
 window.ABALexicon={version:2,searchEnglish,searchPersian,detailEnglish,offlineCount:async()=> (await all()).length};
 async function start(){try{await db();await importExisting();window.__ABA_LEX_LOCAL__=await all();const input=$('dictionarySearch');if(input&&input.value)searchEnglish(input.value)}catch(e){console.warn('Lexicon offline database unavailable',e)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.addEventListener('aba:dictionary-cache-updated',()=>{importExisting().then(async()=>{window.__ABA_LEX_LOCAL__=await all();const input=$('dictionarySearch');if(input?.value)searchEnglish(input.value)}).catch(e=>console.warn('Offline lexicon refresh failed',e))});
 window.addEventListener('online',()=>{const input=$('dictionarySearch');if(input?.value)searchEnglish(input.value)});
 })();
