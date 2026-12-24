@@ -19,12 +19,12 @@ assert.match(androidWorkflow, /danarestan-design-v23\.css/, 'Android build must 
 assert.match(androidWorkflow, /privacy\.html/, 'Android build must rerun when the privacy policy changes');
 assert.match(androidWorkflow, /android-signed-release\.yml/, 'Android build must rerun when the signed release workflow changes');
 assert.match(signed, /name: Danarestan Signed Release APK 3\.2\.6/);
-assert.match(signed, /versionCode 47/);
+assert.match(signed, /versionCode 48/);
 assert.match(signed, /versionName "3\.2\.6"/);
 assert.match(signed, /ANDROID_KEYSTORE_BASE64/);
 assert.match(signed, /assembleRelease/);
 assert.match(signed, /generate-grade6-pdfs\.py/);
 assert.match(signed, /RECORD_AUDIO/);
-assert.match(debug, /versionCode 47/);
+assert.match(debug, /versionCode 48/);
 assert.match(debug, /versionName "3\.2\.6"/);
 console.log('Danarestan store-readiness consistency checks passed.');
