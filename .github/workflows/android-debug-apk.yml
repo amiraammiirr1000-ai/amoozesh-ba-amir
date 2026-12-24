@@ -67,6 +67,10 @@ on:
       - 'grade6-pdf-library-v1.js'
       - 'scripts/generate-grade6-pdfs.py'
       - 'scripts/generate-primary-grade-pdfs.py'
+      - 'scripts/generate-primary-subject-pdfs.py'
+      - 'primary-subject-pdfs-check.mjs'
+      - 'primary-subject-pdf-library-v1.js'
+      - 'worksheet-studio-v2.js'
       - '504-essential-words.json'
       - 'english-hybrid-library-v1.js'
       - 'app-tree-menu.js'
@@ -132,6 +136,7 @@ jobs:
           python -m pip install reportlab arabic-reshaper python-bidi pypdf
           python scripts/generate-grade6-pdfs.py
           python scripts/generate-primary-grade-pdfs.py
+          python scripts/generate-primary-subject-pdfs.py
 
       - name: Run project quality checks
         run: npm run qa
