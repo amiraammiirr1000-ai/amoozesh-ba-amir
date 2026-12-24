@@ -1,5 +1,26 @@
 /* Danarestan v24 — adaptive landscape, accessible dictionary and refined premium surfaces. */
-:root{--d24-ink:#24333d;--d24-line:#dfe5e2;--d24-surface:#fffefa;--d24-navy:#193e50;--d24-gold:#b99257}
+:root{
+ --dana-ink:#24333d;--dana-muted:#718078;--dana-brand:#173f40;--dana-brand-2:#285d59;
+ --dana-accent:#bd8d52;--dana-accent-soft:#f4eadb;--dana-teal:#4f7b70;
+ --dana-bg:#eef1ec;--dana-surface:#fffefa;--dana-surface-2:#f6f8f3;--dana-line:#dce4dc;
+ --dana-shadow:0 9px 26px rgba(25,55,48,.075);--dana-shadow-hover:0 15px 34px rgba(25,55,48,.13);
+ --dana-radius:19px;--dana-radius-sm:13px;
+ --d24-ink:#24333d;--d24-line:#dfe5e2;--d24-surface:#fffefa;--d24-navy:#193e50;--d24-gold:#b99257
+}
+body{background:radial-gradient(ellipse at 12% 0%,#e0e9df 0,transparent 36%),linear-gradient(180deg,#f7f8f4 0%,#edf1eb 100%);color:var(--dana-ink)}
+.top{background:linear-gradient(118deg,#173a3c 0%,#205353 58%,#47766a 100%);box-shadow:0 14px 34px rgba(23,58,60,.16)}
+.top .logo{background:linear-gradient(145deg,#e9d3a9,#c19a61);box-shadow:0 5px 14px #101f2038}
+.aba-global-toolbar{border-color:#dce4dc}
+.card,.view>.card,.view .card,.english-card,.english-unit,.eng-unit-detail,.g6pdf-card{border-color:var(--dana-line);box-shadow:var(--dana-shadow)}
+.btn{background:linear-gradient(130deg,#173f40,#2d6960);box-shadow:0 5px 14px #173f4020}
+.btn.gold{background:linear-gradient(130deg,#e8d2a8,#c79b5e);color:#342d22}
+.nav{border-top-color:#dce4dc;box-shadow:0 -8px 28px rgba(25,55,48,.09)}
+.navinner button.active{background:#eaf1e9;color:#1e514b}
+.home-v3-card,.home-v3-grade,.home-grade-card,.home-subject-card,.dashboard-action,.chapter-card,.g6pdf-chapter{border-color:var(--dana-line);box-shadow:0 5px 17px rgba(25,55,48,.055)}
+.home-v3-card .ico,.home-grade-card>span,.home-subject-icon{background:#eaf1e9;color:#315e55}
+#home .home-hero,#home .home-v3-photo-hero{box-shadow:0 16px 36px rgba(20,48,45,.18)}
+#home .home-hero-shade{background:linear-gradient(90deg,rgba(12,35,37,.94) 0%,rgba(12,35,37,.76) 52%,rgba(12,35,37,.14) 100%)}
+
 html,body{width:100%;min-height:100%;overflow-x:hidden}
 img,video,canvas,svg{max-width:100%}
 img{height:auto}
