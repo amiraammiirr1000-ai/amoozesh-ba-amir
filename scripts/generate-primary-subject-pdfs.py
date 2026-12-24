@@ -52,7 +52,7 @@ def draw_pack(path,grade,subject,rows):
     c.setTitle(f'دانارستان | سه نمونه آزمون {subject} پایه {grade}')
     c.setAuthor('دانارستان | محتوای تألیفی')
     # Three distinct forms, each with four questions; overlapping selection keeps all forms balanced.
-    forms=[rows[:4],rows[2:6],rows[-4:]]
+    forms=[rows[:4],rows[1:5],rows[2:6]]
     for form_no,form in enumerate(forms,1):
         c.setFillColorRGB(.08,.22,.31); c.roundRect(32,h-105,w-64,68,12,fill=1,stroke=0)
         c.setFillColor(colors.white)
