@@ -23,6 +23,8 @@ on:
       - 'privacy.html'
       - '.github/workflows/android-signed-release.yml'
       - 'pdf-library-viewer-v1.js'
+      - 'worksheet-studio-v2.js'
+      - 'worksheet-studio-v2-check.mjs'
       - 'premium-redesign-v22-check.mjs'
       - 'manifest.webmanifest'
       - 'sw.js'
