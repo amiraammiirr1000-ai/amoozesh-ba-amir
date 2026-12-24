@@ -71,6 +71,7 @@ async function seedOffline(){
    if(!old)await dbPut(w);
    else if(!old.localMeaning&&w.localMeaning)await dbPut({...old,localMeaning:w.localMeaning,localExample:w.localExample});
   }
+  window.dispatchEvent(new CustomEvent('aba:dictionary-cache-updated',{detail:{source:'offline-seed'}}));
   return true;
  }catch(e){console.warn('Dictionary offline seed:',e);return false}
 }
@@ -98,6 +99,7 @@ async function sync504(showMessage=true){
   await metaSet('504-last-sync',Date.now());
   if(showMessage)setStatus('۵۰۴ واژه با معنی فارسی در حافظه آفلاین ذخیره شد · '+count+' مدخل');
   render504Course();
+  window.dispatchEvent(new CustomEvent('aba:dictionary-cache-updated',{detail:{source:'504-sync',count}}));
   return count>0;
  }catch(e){
   console.warn('504 sync failed:',e);
