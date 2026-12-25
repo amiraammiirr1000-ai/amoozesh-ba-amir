@@ -118,3 +118,13 @@ main.content{max-width:980px!important;margin-inline:auto!important;padding:12px
 #english .eng-word-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;height:auto!important;min-width:0!important;overflow:hidden!important;white-space:normal!important;direction:rtl!important;text-align:right!important}
 #english .eng-word-card b[dir="ltr"],#english .eng-word-card small[dir="ltr"],#english [dir="ltr"]{direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important;overflow-wrap:anywhere!important}
 @media(max-width:420px){#english .eng-word-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}}
+
+/* Home uses the reference's integrated scenic masthead; inner pages keep the compact app header. */
+body:has(#home.active) header.top,body:has(#home.active) #abaGlobalToolbar{display:none!important}
+.dn-hamburger{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #ffffff55;border-radius:12px;background:#ffffff18;color:#fff;font-size:27px;line-height:1}
+.dn-scene-top{direction:ltr}
+.dn-brand-lock{direction:rtl}
+.dn-scene-copy{direction:rtl;text-align:right}
+.dn-folder-text,.dn-folder-item{direction:rtl}
+.view *{word-break:normal!important;overflow-wrap:break-word}
+.view [dir="ltr"],.view .latin,.view code{word-break:normal!important;overflow-wrap:anywhere!important}
