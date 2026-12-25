@@ -32,7 +32,7 @@ assert.ok(worker.includes('includes(ctx.profile.role)'),'Admin and teacher role 
 assert.ok(ui.includes('کلاس زنده با اشتراک کامل'),'Classroom screen must advertise subscription access');
 assert.ok(html.includes('online-classroom-v2.js'),'Native classroom module must load');
 assert.ok(sw.includes('caches.match(request,{ignoreSearch:true})'),'versioned assets must resolve through the canonical precache entry');
-assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v145'"),'Native classroom must be cached in the current release cache');
+assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v146'"),'Native classroom must be cached in the current release cache');
 for(const field of ['realtimekit_meeting_id','live_status','live_enabled','live_started_at','live_ended_at']) assert.ok(migration.includes(field),'Missing database field '+field);
 assert.ok(!ui.includes('meet.google.com')&&!ui.includes('zoom.us'),'Classroom must not depend on external meeting links');
 console.log('Native classroom RealtimeKit integration and role-neutral subscription checks passed.');
