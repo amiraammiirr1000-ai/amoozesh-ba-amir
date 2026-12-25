@@ -19,3 +19,12 @@ assert.ok(lex.includes('function searchPersian')&&lex.includes('function searchE
 assert.ok(fa.includes('all:()=>entries.map(e=>e.slice())'),'offline Persian glossary must be exposed to shared cache');
 for(const file of ['dictionary-lookup-v2.js','persian-dictionary-inapp-v1.js'])execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
 console.log('PASS: bilingual multi-source search, online providers, offline cache, Persian glossary and pronunciation hooks.');
+
+assert.ok(lex.includes('/bulk/manifest'),'full Openjam offline manifest must be used');
+assert.ok(lex.includes('files.translations.fa')&&lex.includes('files.words'),'word and Persian translation bulk files must be imported');
+assert.ok(lex.includes('const bySense=new Map()')&&lex.includes('bySense.get(s.id)'),'translations must attach to their exact word senses');
+assert.ok(lex.includes("lang==='fa'&&x.lang==='en'"),'offline Persian reverse lookup must search English entries');
+assert.ok(lex.includes('function mountOfflineSyncButton')&&lex.includes('abaLexiconFullOfflineSync'),'user must be able to download the complete offline dictionary');
+assert.ok(lex.includes('dataset_version')&&lex.includes('meta:openjam'),'dataset version must prevent redundant downloads');
+assert.ok(lex.includes('allCache'),'dictionary records must be cached in memory for responsive searches');
+assert.ok(index.includes('dictionary-lookup-v2.js?v=146'),'dictionary script must be cache-busted');
