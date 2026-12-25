@@ -20,6 +20,8 @@ for(const label of ['تنظیمات','گزارش‌ها','خانه','اطلاع�
 assert.ok(referenceCss.includes('grid-template-columns:repeat(5,minmax(0,1fr))!important'),'reference bottom navigation must retain five equal destinations');
 assert.ok(toolbar.includes("rail.dataset.dnV28==='1'"),'legacy compact navigation must leave the reference navigation untouched');
 assert.ok(toolbar.includes('.navinner:not([data-dn-v28="1"])'),'legacy toolbar styles must be scoped away from the reference navigation');
+assert.ok(referenceHome.includes("if(id==='library'){showView('library');return}"),'educational resources must open the dedicated PDF library, not the English dictionary tab');
+assert.ok(html.includes('id="library"')||read('./grade6-pdf-library-v1.js').includes("view.id='library'"),'dedicated PDF library route must be mounted');
 const workspaceCss=read('./desktop-workspace-v1.css'),workspaceJs=read('./desktop-workspace-v1.js');
 assert.ok(html.includes('desktop-workspace-v1.css')&&html.includes('desktop-workspace-v1.js'),'app entry must load the workspace shell');
 assert.ok(workspaceCss.includes('overflow-y:auto')&&workspaceCss.includes('.view.active'),'workspace must contain scrolling in the active view');
