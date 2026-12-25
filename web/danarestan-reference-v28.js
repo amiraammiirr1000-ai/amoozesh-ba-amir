@@ -11,7 +11,7 @@ const folders=[
 const viewNames={onlineAssessments:['آزمون آنلاین','🖥️'],groupBoard:['گروه‌ها و امتیازها','🏅'],teacher:['کلاس‌ها و مدیریت دانش‌آموزان','🏫'],onlineClassroom:['کلاس آنلاین','🎥'],english:['آموزش زبان انگلیسی','🇬🇧'],dictionary:['دیکشنری و مترجم','📘'],worksheets:['کاربرگ‌ساز و تمرین‌ها','📝'],whiteboard:['وایت‌برد آموزشی','✍️'],memory:['دفتر حافظه','🧠'],tools:['ابزارهای آموزشی','🧩'],tutor:['معلم هوشمند','✨'],video:['ویدئوهای آموزشی','🎬'],shop:['اشتراک دانارستان','⭐'],profile:['حساب کاربری و تنظیمات','👤'],support:['پشتیبانی و ارتباط با ما','🎧'],about:['درباره دانارستان','📖'],privacy:['حریم خصوصی','🔒'],lesson:['درس و آزمون','📘'],quiz:['آزمون‌ها','📝'],library:['کتابخانه منابع','📚']};
 function go(id){
  if(id==='dictionary'){showView('english');document.querySelector('[data-etab="dictionary"]')?.click();return}
- if(id==='library'){showView('english');document.querySelector('[data-etab="library"]')?.click();return}
+ if(id==='library'){showView('library');return}
  if(id==='games'){showView('tools');if(typeof window.openGameLab==='function')window.openGameLab();return}
  if(id==='quiz'){showView('lesson');return}
  if(id==='onlineAssessments'){showView('onlineAssessments');return}
