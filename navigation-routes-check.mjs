@@ -22,6 +22,7 @@ assert.ok(referenceCss.includes('@keyframes dnFolderReveal')&&referenceCss.inclu
 assert.ok(toolbar.includes("rail.dataset.dnV28==='1'"),'legacy compact navigation must leave the reference navigation untouched');
 assert.ok(toolbar.includes('.navinner:not([data-dn-v28="1"])'),'legacy toolbar styles must be scoped away from the reference navigation');
 assert.ok(referenceHome.includes("if(id==='library'){showView('library');return}"),'educational resources must open the dedicated PDF library, not the English dictionary tab');
+assert.ok(referenceHome.includes("if(!head)return;"),'dynamic pages without a header must remain eligible for later visual decoration');
 assert.ok(html.includes('id="library"')||read('./grade6-pdf-library-v1.js').includes("view.id='library'"),'dedicated PDF library route must be mounted');
 assert.equal(read('./web/danarestan-reference-v28.js'),referenceHome,'reference home script must stay synchronized');
 assert.equal(read('./web/danarestan-reference-v28.css'),referenceCss,'reference visual system must stay synchronized');
