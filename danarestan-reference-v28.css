@@ -90,6 +90,7 @@ main.content{max-width:980px!important;margin-inline:auto!important;padding:12px
 .dn-cyan{--dn-light:#d7f6fb;--dn-soft:#a7e8f1;--dn-border:#52c5d7}
 .dn-lime{--dn-light:#e6f8d4;--dn-soft:#c8eda5;--dn-border:#9ccf5e}
 .dn-folder-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 11px 12px}
+.dn-folder{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.dn-folder:focus-within{box-shadow:0 8px 20px #123b5025}.dn-folder summary{transition:background .2s ease}.dn-folder-art img{transition:transform .32s ease,filter .32s ease}.dn-folder[open] .dn-folder-art img{transform:scale(1.045);filter:drop-shadow(0 5px 5px #173d5040)}.dn-folder-items{animation:dnFolderReveal .22s ease both}.dn-folder-item{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}.dn-folder-item:active{transform:scale(.985);box-shadow:0 3px 9px #123b5020}.dn-account-main,.dn-info-tile{transition:transform .18s ease,box-shadow .18s ease}.dn-account-main:active,.dn-info-tile:active{transform:translateY(1px) scale(.99)}@keyframes dnFolderReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 .dn-folder-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:8px;border:1px solid #ffffffa8;border-radius:13px;background:#ffffffc9;color:#173550;text-align:right}
 .dn-folder-item>span:nth-child(2){flex:1;min-width:0}.dn-folder-item b{display:block;font-size:11px;font-weight:950}.dn-folder-item small{display:block;font-size:9px;color:#4d6271;line-height:1.6}.dn-folder-item i{font-style:normal;font-size:20px;color:#0a5e53}
 .dn-item-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#fff;font-size:17px}
@@ -138,3 +139,5 @@ body:has(#home.active) header.top,body:has(#home.active) #abaGlobalToolbar{displ
 .dn-folder-art img{display:block;width:100%;height:100%;object-fit:contain}
 .dn-account-strip{direction:rtl}
 @media(max-width:430px){.dn-folder-art{padding:2px}.dn-account-main,.dn-info-tile{min-height:78px}}
+
+@media(prefers-reduced-motion:reduce){.dn-folder,.dn-folder summary,.dn-folder-art img,.dn-folder-item,.dn-account-main,.dn-info-tile{transition:none!important}.dn-folder-items{animation:none!important}}
