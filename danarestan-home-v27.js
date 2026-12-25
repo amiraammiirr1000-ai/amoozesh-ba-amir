@@ -16,6 +16,7 @@ const groups=[
 ];
 function go(id){
  if(id==='dictionary'){showView('english');document.querySelector('[data-etab="dictionary"]')?.click();return}
+ if(id==='library'){showView('libraryHub');return}
  if(id==='tools'){showView('tools');return}
  if(['englishFiles','englishAudio'].includes(id)){if(typeof window.routeLibraryAction==='function')window.routeLibraryAction(id);else showView('english');return}
  if(['games','quiz','worksheets','video','library'].includes(id)&&typeof window.routeLibraryAction==='function'){window.routeLibraryAction(id);return}
