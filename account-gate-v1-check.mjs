@@ -19,5 +19,5 @@ assert.ok(!root.includes("sessionStorage.setItem(key,'1')"),'Public landing must
 assert.ok(migration.includes("new.raw_user_meta_data->>'email'"),'Phone signup email must be persisted into profiles');
 assert.ok(migration.includes("new.raw_user_meta_data->>'phone'"),'Email signup mobile metadata must be persisted into profiles');
 assert.ok(sw.includes('caches.match(request,{ignoreSearch:true})'),'versioned assets must resolve through the canonical precache entry');
-assert.ok(sw.includes('danarestan-v145'),'Service worker cache must be bumped');
+assert.ok(sw.includes('danarestan-v146'),'Service worker cache must be bumped');
 console.log('Beautiful account gate and profile registration checks passed.');
