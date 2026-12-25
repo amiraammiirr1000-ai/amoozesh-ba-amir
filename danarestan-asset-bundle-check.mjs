@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const read=p=>fs.readFileSync(p,'utf8');
 const html=read('web/index.html'),root=read('index.html');
 const local=x=>!x.startsWith('http:')&&!x.startsWith('https:')&&!x.startsWith('//')&&!x.startsWith('data:')&&!x.startsWith('/');
-const refs=[...html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(m=>m[1]).filter(local);
+const refs=[...html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(m=>m[1].split('?')[0]).filter(local);
 const missing=refs.filter(x=>!fs.existsSync('web/'+x));
 assert.deepEqual(missing,[],'all local scripts referenced by web/index.html must be packaged');
 for(const path of refs){assert.ok(fs.existsSync(path),'missing root script '+path);assert.equal(read(path),read('web/'+path),'root/web script mismatch: '+path);}
