@@ -23,6 +23,9 @@ assert.ok(toolbar.includes("rail.dataset.dnV28==='1'"),'legacy compact navigatio
 assert.ok(toolbar.includes('.navinner:not([data-dn-v28="1"])'),'legacy toolbar styles must be scoped away from the reference navigation');
 assert.ok(referenceHome.includes("if(id==='library'){showView('library');return}"),'educational resources must open the dedicated PDF library, not the English dictionary tab');
 assert.ok(html.includes('id="library"')||read('./grade6-pdf-library-v1.js').includes("view.id='library'"),'dedicated PDF library route must be mounted');
+assert.equal(read('./web/danarestan-reference-v28.js'),referenceHome,'reference home script must stay synchronized');
+assert.equal(read('./web/danarestan-reference-v28.css'),referenceCss,'reference visual system must stay synchronized');
+assert.equal(read('./web/global-toolbar-v1.js'),toolbar,'legacy toolbar integration must stay synchronized');
 const workspaceCss=read('./desktop-workspace-v1.css'),workspaceJs=read('./desktop-workspace-v1.js');
 assert.ok(html.includes('desktop-workspace-v1.css')&&html.includes('desktop-workspace-v1.js'),'app entry must load the workspace shell');
 assert.ok(workspaceCss.includes('overflow-y:auto')&&workspaceCss.includes('.view.active'),'workspace must contain scrolling in the active view');
