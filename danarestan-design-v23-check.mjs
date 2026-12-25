@@ -17,3 +17,11 @@ assert.ok(css.includes('--dana-bg:#f4f3ef')&&css.includes('--dana-brand:#203f52'
 assert.ok(css.includes('@keyframes danaHeroDrift')&&css.includes('prefers-reduced-motion'),'motion and reduced-motion support must exist');
 assert.ok(manifest.includes('"theme_color": "#173f40"'),'PWA theme must match v23');
 console.log('Danarestan v23 design checks passed.');
+
+const referenceHome=read('./danarestan-reference-v28.js');
+const referenceCss=read('./danarestan-reference-v28.css');
+assert.ok(referenceHome.includes('آموزش با امیر')&&referenceHome.includes('folder-classroom.svg')&&referenceHome.includes('folder-english.svg'),'reference header subtitle and illustrated folders must be present');
+assert.ok(!referenceHome.includes('dn-home-quick'),'duplicate quick navigation row must not appear above the fixed bottom navigation');
+assert.ok(referenceHome.includes('folder-dictionary.svg')&&referenceHome.includes('folder-tests.svg')&&referenceHome.includes('folder-tools.svg')&&referenceHome.includes('folder-resources.svg'),'all six reference folder illustrations must be present');
+assert.ok(referenceCss.includes('.dn-folder-art img')&&referenceCss.includes('.dn-scene-copy h1 span'),'reference illustration and heading styles must be applied');
+for(const name of ['hero-library-gold.svg','folder-classroom.svg','folder-english.svg','folder-dictionary.svg','folder-tests.svg','folder-tools.svg','folder-resources.svg']){assert.ok(fs.existsSync('assets/illustrations/'+name),'missing root illustration '+name);assert.ok(fs.existsSync('web/assets/illustrations/'+name),'missing web illustration '+name);}
