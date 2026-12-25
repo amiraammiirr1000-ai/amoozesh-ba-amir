@@ -1,7 +1,7 @@
 /* Shared top navigation: search icon + three-dot section menu. */
 (()=>{'use strict';
 function compactBottomNav(){
- const rail=document.getElementById('appNavInner');if(!rail||rail.dataset.danarestanCompact==='1')return;
+ const rail=document.getElementById('appNavInner');if(!rail||rail.dataset.dnV28==='1'||rail.dataset.danarestanCompact==='1')return;
  rail.dataset.danarestanCompact='1';
  rail.innerHTML='<button type="button" data-view="home" onclick="showView(\'home\')"><span class="ico">⌂</span>خانه</button><button type="button" data-view="libraryHub" onclick="showView(\'libraryHub\')"><span class="ico">🗂️</span>پوشه‌ها</button><button type="button" data-view="teacher" onclick="showView(\'teacher\')"><span class="ico">🏫</span>کلاس‌ها</button><button type="button" data-view="profile" onclick="showView(\'profile\')"><span class="ico">👤</span>حساب</button>';
  document.querySelectorAll('.nav-arrow').forEach(b=>b.hidden=true);
