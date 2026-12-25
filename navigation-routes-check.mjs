@@ -18,6 +18,7 @@ assert.ok(menu.includes('data-folder="courses"')&&menu.includes('data-folder="pe
 assert.ok(referenceHome.includes("nav.dataset.dnV28='1'"),'reference home must own the bottom navigation');
 for(const label of ['تنظیمات','گزارش‌ها','خانه','اطلاعیه‌ها','پشتیبانی'])assert.ok(referenceHome.includes(label),'reference bottom navigation missing '+label);
 assert.ok(referenceCss.includes('grid-template-columns:repeat(5,minmax(0,1fr))!important'),'reference bottom navigation must retain five equal destinations');
+assert.ok(referenceCss.includes('@keyframes dnFolderReveal')&&referenceCss.includes('prefers-reduced-motion:reduce'),'reference folders must animate smoothly and respect reduced-motion settings');
 assert.ok(toolbar.includes("rail.dataset.dnV28==='1'"),'legacy compact navigation must leave the reference navigation untouched');
 assert.ok(toolbar.includes('.navinner:not([data-dn-v28="1"])'),'legacy toolbar styles must be scoped away from the reference navigation');
 assert.ok(referenceHome.includes("if(id==='library'){showView('library');return}"),'educational resources must open the dedicated PDF library, not the English dictionary tab');
