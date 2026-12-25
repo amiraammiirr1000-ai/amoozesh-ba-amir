@@ -18,8 +18,8 @@ assert.ok(css.includes('@keyframes danaHeroDrift')&&css.includes('prefers-reduce
 assert.ok(manifest.includes('"theme_color": "#173f40"'),'PWA theme must match v23');
 console.log('Danarestan v23 design checks passed.');
 
-const referenceHome=read('./danarestan-reference-v28.js');
-const referenceCss=read('./danarestan-reference-v28.css');
+const referenceHome=fs.readFileSync('danarestan-reference-v28.js','utf8');
+const referenceCss=fs.readFileSync('danarestan-reference-v28.css','utf8');
 assert.ok(referenceHome.includes('آموزش با امیر')&&referenceHome.includes('folder-classroom.svg')&&referenceHome.includes('folder-english.svg'),'reference header subtitle and illustrated folders must be present');
 assert.ok(!referenceHome.includes('dn-home-quick'),'duplicate quick navigation row must not appear above the fixed bottom navigation');
 assert.ok(referenceHome.includes('folder-dictionary.svg')&&referenceHome.includes('folder-tests.svg')&&referenceHome.includes('folder-tools.svg')&&referenceHome.includes('folder-resources.svg'),'all six reference folder illustrations must be present');
