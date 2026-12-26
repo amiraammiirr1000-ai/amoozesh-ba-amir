@@ -21,15 +21,16 @@ function go(id){
  showView(id);
 }
 function renderHome(){
- const home=document.getElementById('home');if(!home||home.dataset.homeV28==='1')return;
+ const home=document.getElementById('home');if(!home)return;if(home.dataset.homeV28==='1'&&home.querySelector('.dn-folder-stack'))return;
  home.innerHTML='<div class="dn-home"><section class="dn-scene"><img class="dn-scene-art" src="./assets/illustrations/hero-library-gold.svg" alt="" fetchpriority="high"><div class="dn-scene-copy"><h1>با <span>دانارستان</span>،</h1><p>آینده‌ای روشن‌تر بسازید...</p></div></section><section class="dn-account-strip"><button class="dn-account-main" type="button" data-dn-go="profile"><span>👤</span><b>حساب کاربری</b><i>‹</i></button><div class="dn-info-tile"><span>🌟</span><small>پلن شما</small><b id="dnPlan">—</b></div><div class="dn-info-tile"><span>📅</span><small>مدت اشتراک</small><b id="dnDuration">—</b></div><div class="dn-info-tile"><span>🏆</span><small>امتیاز شما</small><b id="dnPoints">۰</b></div></section><section class="dn-folder-stack" aria-label="دسته‌بندی امکانات">'+folders.map(f=>'<details class="dn-folder dn-'+f.tone+'" data-dn-folder="'+f.id+'"><summary><span class="dn-folder-art"><img src="./assets/illustrations/'+f.art+'" alt="" loading="lazy"></span><span class="dn-folder-text"><b>'+f.title+'</b><small>'+f.sub+'</small></span><span class="dn-chevron">⌄</span></summary><div class="dn-folder-items">'+f.items.map(it=>'<button class="dn-folder-item" type="button" data-dn-action="'+it[3]+'"><span class="dn-item-icon">'+it[0]+'</span><span><b>'+it[1]+'</b><small>'+it[2]+'</small></span><i>‹</i></button>').join('')+'</div></details>').join('')+'</section></div>';
- home.dataset.homeV28='1';
+ home.dataset.homeV28='1';home.dataset.homeV27='1';
  const p=document.getElementById('statPoints');if(p)document.getElementById('dnPoints').textContent=p.textContent.trim()||'۰';
  const plan=document.querySelector('#profile .subscription-plan-name,#profile [data-subscription-plan],#shop .current-plan-name');if(plan)document.getElementById('dnPlan').textContent=plan.textContent.trim();
  const days=document.querySelector('#profile .subscription-days,#profile [data-subscription-days],#shop .remaining-days');if(days)document.getElementById('dnDuration').textContent=days.textContent.trim();
  home.addEventListener('toggle',e=>{const d=e.target.closest('.dn-folder');if(!d||!d.open)return;home.querySelectorAll('.dn-folder').forEach(x=>{if(x!==d)x.open=false})},true);
  home.addEventListener('click',e=>{const menu=e.target.closest('[data-dn-menu]');if(menu){document.getElementById('abaTreeFab')?.click();return}const action=e.target.closest('[data-dn-action]');if(action){go(action.dataset.dnAction);return}const b=e.target.closest('[data-dn-go]');if(b)go(b.dataset.dnGo)});
 }
+function ensureReferenceHome(){const home=document.getElementById('home');if(home&&!home.querySelector('.dn-folder-stack')){home.dataset.homeV28='';renderHome()}}
 function decorateViews(){
  document.querySelectorAll('main.content>.view').forEach(v=>{
   if(v.id==='home'||v.dataset.dnDecorated==='1')return;
@@ -59,11 +60,11 @@ function setBottomNav(){
 function watchDynamicViews(){
  const root=document.querySelector('main.content');if(!root||root.dataset.dnViewObserver==='1')return;
  root.dataset.dnViewObserver='1';let queued=false;
- const observer=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;decorateViews()})});
+ const observer=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;ensureReferenceHome();decorateViews()})});
  observer.observe(root,{childList:true,subtree:true});
 }
 function init(){renderHome();makeNotifications();decorateViews();setBottomNav();watchDynamicViews();
- const base=window.showView;if(typeof base==='function'&&!base.__dnHomeV28){const wrapped=function(id,...args){const out=base.call(this,id,...args);if(id==='home')renderHome();decorateViews();return out};wrapped.__dnHomeV28=true;window.showView=wrapped}
+ const base=window.showView;if(typeof base==='function'&&!base.__dnHomeV28){const wrapped=function(id,...args){const out=base.call(this,id,...args);if(id==='home')ensureReferenceHome();decorateViews();return out};wrapped.__dnHomeV28=true;window.showView=wrapped}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
