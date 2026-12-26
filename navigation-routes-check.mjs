@@ -31,6 +31,8 @@ assert.ok(!referenceHome.includes('dn-scene-top'),'home hero must not duplicate 
 assert.ok(!referenceCss.includes('body:has(#home.active) header.top'),'home must keep the branded top header visible');
 assert.ok(!referenceCss.includes('body:has(#home.active) #abaGlobalToolbar'),'home must keep search and options controls visible');
 assert.ok(referenceHome.includes('new MutationObserver')&&referenceHome.includes('observer.observe(root,{childList:true,subtree:true})'),'dynamic pages must receive reference styling when mounted asynchronously');
+assert.ok(referenceHome.includes('function ensureReferenceHome()')&&referenceHome.includes("home.querySelector('.dn-folder-stack')")&&referenceHome.includes('ensureReferenceHome();decorateViews()'),'the six-folder reference home must restore itself if a competing legacy renderer replaces its contents');
+assert.ok(referenceHome.includes("home.dataset.homeV27='1'")&&referenceHome.includes("home.dataset.homeV28='1'"),'the reference home must take ownership from the legacy home renderer');
 assert.ok(html.includes('id="library"')||read('./grade6-pdf-library-v1.js').includes("view.id='library'"),'dedicated PDF library route must be mounted');
 assert.equal(read('./web/danarestan-reference-v28.js'),referenceHome,'reference home script must stay synchronized');
 assert.equal(read('./web/danarestan-reference-v28.css'),referenceCss,'reference visual system must stay synchronized');
