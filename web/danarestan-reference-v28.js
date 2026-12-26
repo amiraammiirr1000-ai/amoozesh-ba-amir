@@ -33,8 +33,12 @@ function renderHome(){
 function decorateViews(){
  document.querySelectorAll('main.content>.view').forEach(v=>{
   if(v.id==='home'||v.dataset.dnDecorated==='1')return;
-  const head=v.querySelector(':scope > .section-head');
-  if(!head)return;
+  let head=v.querySelector(':scope > .section-head');
+  if(!head){
+   if(v.querySelector(':scope > .english-hero')){v.dataset.dnDecorated='1';return;}
+   const meta=viewNames[v.id];if(!meta)return;
+   head=document.createElement('div');head.className='section-head';head.innerHTML='<h2>'+meta[0]+'</h2>';v.insertBefore(head,v.firstChild);
+  }
   head.classList.add('dn-section-head');const h=head.querySelector('h2');if(h&&!head.querySelector('.dn-page-mark')){const mark=document.createElement('span');mark.className='dn-page-mark';mark.textContent=(viewNames[v.id]||['فضای دانارستان','✨'])[1];head.prepend(mark)}
   v.dataset.dnDecorated='1';
  });
