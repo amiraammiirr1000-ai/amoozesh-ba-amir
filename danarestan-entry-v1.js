@@ -15,6 +15,7 @@ body:not(.app-entered) #publicLanding>.pl-wrap{display:none!important}
 .amir-auth-overlay.danarestan-entry .amir-auth-chip{background:#e9f7f4;color:#17635b}
 .amir-auth-overlay.danarestan-entry .amir-auth-panel input,.amir-auth-overlay.danarestan-entry .amir-auth-panel select{min-height:46px}
 .amir-auth-overlay.danarestan-entry .amir-auth-panel .amir-actions button{min-height:46px}
+.amir-auth-overlay.danarestan-entry #amirAuthClose{display:none!important}
 .amir-auth-overlay.danarestan-entry .amir-auth-visual img:not(.amir-auth-brand img){width:145px;height:128px}
 @media(max-width:600px){
  .amir-auth-overlay.danarestan-entry{padding:0;align-items:stretch}
@@ -62,6 +63,8 @@ function setup(){
   setMode('login');
  }
  overlay.classList.add('open');
+ const closeButton=document.getElementById('amirAuthClose');if(closeButton)closeButton.hidden=true;
+ overlay.addEventListener('click',e=>{if(e.target===overlay){e.stopImmediatePropagation();e.preventDefault();}},{capture:true});
  return true;
 }
 if(setup())return;
