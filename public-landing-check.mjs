@@ -9,7 +9,7 @@ const webSw=fs.readFileSync('web/sw.js','utf8');
 assert.equal(root,web,'Root and web HTML copies must stay synchronized');
 assert.equal(sw,webSw,'Root and web service workers must stay synchronized');
 assert.equal(entry,entryWeb,'Root and web entry scripts must stay synchronized');
-assert.ok(root.includes('danarestan-entry-v1.js?v=1'),'First-screen sign-in experience must load before the app shell');
+assert.ok(root.includes('danarestan-entry-v1.js?v=2'),'First-screen sign-in experience must load before the app shell');
 for (const phrase of ['amir-auth-overlay.danarestan-entry','amir-entry-mode-switch','ورود به حساب','ساخت حساب جدید','amirAuthLogin','amirAuthSignup']) assert.ok(entry.includes(phrase),'Missing entry-screen behavior: '+phrase);
 assert.ok(sw.includes('./danarestan-entry-v1.js'),'Offline cache must include the entry screen script');
 assert.ok(entry.includes('.amir-auth-overlay.danarestan-entry.open{display:flex!important}'),'Entry overlay must only be forced visible while open');
