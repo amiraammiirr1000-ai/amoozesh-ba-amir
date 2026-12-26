@@ -22,7 +22,8 @@ assert.ok(referenceCss.includes('@keyframes dnFolderReveal')&&referenceCss.inclu
 assert.ok(toolbar.includes("rail.dataset.dnV28==='1'"),'legacy compact navigation must leave the reference navigation untouched');
 assert.ok(toolbar.includes('.navinner:not([data-dn-v28="1"])'),'legacy toolbar styles must be scoped away from the reference navigation');
 assert.ok(referenceHome.includes("if(id==='library'){showView('library');return}"),'educational resources must open the dedicated PDF library, not the English dictionary tab');
-assert.ok(referenceHome.includes("if(!head)return;"),'dynamic pages without a header must remain eligible for later visual decoration');
+assert.ok(referenceHome.includes("const meta=viewNames[v.id];if(!meta)return;")&&referenceHome.includes("head=document.createElement('div');head.className='section-head'"),'pages without a native header must receive the shared page heading');
+assert.ok(referenceHome.includes("v.querySelector(':scope > .english-hero')"),'the English studio keeps its own illustrated hero instead of receiving a duplicate heading');
 assert.ok(html.includes('<div class="sub">آموزش با امیر</div>'),'main branded header must use the approved subtitle');
 assert.ok(!referenceHome.includes('dn-scene-top'),'home hero must not duplicate the branded top header');
 assert.ok(!referenceCss.includes('body:has(#home.active) header.top'),'home must keep the branded top header visible');
