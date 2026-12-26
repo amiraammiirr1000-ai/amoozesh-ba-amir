@@ -3,7 +3,9 @@
 const css=`
 body:not(.app-entered) #publicLanding{min-height:100dvh;background:radial-gradient(circle at 12% 8%,#dce9ff 0,transparent 28%),radial-gradient(circle at 90% 90%,#fce7d6 0,transparent 30%),linear-gradient(145deg,#f4f8ff,#eef4f8)}
 body:not(.app-entered) #publicLanding>.pl-wrap{display:none!important}
-.amir-auth-overlay.danarestan-entry{position:fixed;inset:0;z-index:99999;display:flex!important;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0e3446f2,#233c70f2 58%,#654b91f2);backdrop-filter:blur(14px)}
+.amir-auth-overlay.danarestan-entry{position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0e3446f2,#233c70f2 58%,#654b91f2);backdrop-filter:blur(14px)}
+.amir-auth-overlay.danarestan-entry.open{display:flex!important}
+.amir-auth-overlay.danarestan-entry:not(.open){display:none!important}
 .amir-auth-overlay.danarestan-entry .amir-auth-panel{width:min(100%,560px);max-height:min(94dvh,900px);min-height:0;border-radius:30px!important;overflow:hidden;display:flex;flex-direction:column}
 .amir-auth-overlay.danarestan-entry .amir-auth-visual{min-height:190px;padding:23px 25px 18px;background:linear-gradient(115deg,#073f42,#126d69 58%,#6357a6)}
 .amir-auth-overlay.danarestan-entry .amir-auth-visual h2{font-size:clamp(20px,4vw,25px);margin-top:17px}
@@ -34,6 +36,19 @@ function setup(){
  if(!overlay||overlay.dataset.entryReady==='1')return false;
  const st=document.createElement('style');st.id='danarestanEntryV1Styles';st.textContent=css;document.head.append(st);
  overlay.classList.add('danarestan-entry');overlay.dataset.entryReady='1';
+ if(!window.__danarestanEntryCompletionPatched){
+  const previousComplete=window.completeDanarestanEntry;
+  window.completeDanarestanEntry=function(){
+   const layer=document.getElementById('amirAuthOverlay');
+   if(layer){layer.classList.remove('open');layer.setAttribute('aria-hidden','true');}
+   document.body.classList.add('app-entered');
+   const landing=document.getElementById('publicLanding');if(landing)landing.hidden=true;
+   if(typeof window.showView==='function')window.showView('home');
+   if(typeof previousComplete==='function')previousComplete();
+   window.scrollTo(0,0);
+  };
+  window.__danarestanEntryCompletionPatched=true;
+ }
  const emailFields=document.getElementById('amirEmailAuthFields');
  if(emailFields){
   const mode=document.createElement('div');mode.className='amir-entry-mode-switch';mode.innerHTML='<button type="button" data-entry-mode="login" class="active" aria-pressed="true">ورود به حساب</button><button type="button" data-entry-mode="signup" aria-pressed="false">ساخت حساب جدید</button>';
