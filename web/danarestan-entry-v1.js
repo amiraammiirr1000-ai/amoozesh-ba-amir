@@ -50,8 +50,8 @@ function setup(){
    signupOnly.forEach(el=>el.classList.toggle('hidden',!signup));
    mode.querySelectorAll('button').forEach(b=>{const active=b.dataset.entryMode===value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
    const login=document.getElementById('amirAuthLogin'),create=document.getElementById('amirAuthSignup');
-   if(login)login.textContent=signup?'ورود به‌جای ثبت‌نام':'ورود';
-   if(create)create.textContent=signup?'ثبت‌نام و ساخت حساب':'ثبت‌نام';
+   if(login){login.textContent='ورود';login.hidden=signup;}
+   if(create){create.textContent='ثبت‌نام و ساخت حساب';create.hidden=!signup;}
    const msg=document.getElementById('amirAuthMessage');
    if(msg)msg.textContent=signup?'نام، آیدی، شماره موبایل، ایمیل و رمز عبور را وارد کن.':'ایمیل و رمز عبور حساب خود را وارد کن یا از ورود پیامکی استفاده کن.';
   };
