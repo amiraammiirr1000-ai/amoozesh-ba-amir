@@ -20,6 +20,8 @@ for(const label of ['تنظیمات','گزارش‌ها','خانه','اطلاع�
 assert.ok(referenceCss.includes('grid-template-columns:repeat(5,minmax(0,1fr))!important'),'reference bottom navigation must retain five equal destinations');
 assert.ok(referenceCss.includes('@keyframes dnFolderReveal')&&referenceCss.includes('prefers-reduced-motion:reduce'),'reference folders must animate smoothly and respect reduced-motion settings');
 assert.ok(toolbar.includes("rail.dataset.dnV28==='1'"),'legacy compact navigation must leave the reference navigation untouched');
+assert.ok(toolbar.includes('header.append(bar)')&&!toolbar.includes("header.insertAdjacentElement('afterend',bar)"),'search and options controls must sit inside the dark branded header');
+assert.ok(toolbar.includes('#abaGlobalToolbar{position:relative')&&referenceCss.includes('margin:0 0 0 auto!important'),'toolbar must align within the header rather than render as a separate white row');
 assert.ok(toolbar.includes('.navinner:not([data-dn-v28="1"])'),'legacy toolbar styles must be scoped away from the reference navigation');
 assert.ok(referenceHome.includes("if(id==='library'){showView('library');return}"),'educational resources must open the dedicated PDF library, not the English dictionary tab');
 assert.ok(referenceHome.includes("const meta=viewNames[v.id];if(!meta)return;")&&referenceHome.includes("head=document.createElement('div');head.className='section-head'"),'pages without a native header must receive the shared page heading');
