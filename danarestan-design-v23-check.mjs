@@ -20,7 +20,7 @@ console.log('Danarestan v23 design checks passed.');
 
 const referenceHome=fs.readFileSync('danarestan-reference-v28.js','utf8');
 const referenceCss=fs.readFileSync('danarestan-reference-v28.css','utf8');
-assert.ok(referenceHome.includes('آموزش با امیر')&&referenceHome.includes('folder-classroom.svg')&&referenceHome.includes('folder-english.svg'),'reference header subtitle and illustrated folders must be present');
+assert.ok(root.includes('<div class="sub">آموزش با امیر</div>')&&!referenceHome.includes('dn-brand-lock')&&referenceHome.includes('folder-classroom.svg')&&referenceHome.includes('folder-english.svg'),'approved header subtitle and non-duplicated illustrated home folders must be present');
 assert.ok(!referenceHome.includes('dn-home-quick'),'duplicate quick navigation row must not appear above the fixed bottom navigation');
 assert.ok(referenceHome.includes('folder-dictionary.svg')&&referenceHome.includes('folder-tests.svg')&&referenceHome.includes('folder-tools.svg')&&referenceHome.includes('folder-resources.svg'),'all six reference folder illustrations must be present');
 assert.ok(referenceCss.includes('.dn-folder-art img')&&referenceCss.includes('.dn-scene-copy h1 span'),'reference illustration and heading styles must be applied');
