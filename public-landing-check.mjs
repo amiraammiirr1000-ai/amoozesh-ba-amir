@@ -12,6 +12,9 @@ assert.equal(entry,entryWeb,'Root and web entry scripts must stay synchronized')
 assert.ok(root.includes('danarestan-entry-v1.js?v=1'),'First-screen sign-in experience must load before the app shell');
 for (const phrase of ['amir-auth-overlay.danarestan-entry','amir-entry-mode-switch','ورود به حساب','ساخت حساب جدید','amirAuthLogin','amirAuthSignup']) assert.ok(entry.includes(phrase),'Missing entry-screen behavior: '+phrase);
 assert.ok(sw.includes('./danarestan-entry-v1.js'),'Offline cache must include the entry screen script');
+assert.ok(entry.includes('.amir-auth-overlay.danarestan-entry.open{display:flex!important}'),'Entry overlay must only be forced visible while open');
+assert.ok(entry.includes('.amir-auth-overlay.danarestan-entry:not(.open){display:none!important}'),'Successful authentication must hide the entry overlay');
+assert.ok(entry.includes('window.completeDanarestanEntry=function()') && entry.includes("layer.classList.remove('open')"),'Successful authentication must complete the app-entry transition');
 for (const phrase of ['دانارستان','خدمات و امکانات دانارستان','کاربرگ و آزمون','آموزش زبان انگلیسی','سیاست حریم خصوصی','ورود و ثبت‌نام در دانارستان']) assert.ok(root.includes(phrase),'Missing public content: '+phrase);
 assert.ok(root.includes('id="publicLanding"'),'Public landing section is missing');
 assert.ok(root.includes('function(){') && root.includes('enterLearningApp'),'App entry handler is missing');
