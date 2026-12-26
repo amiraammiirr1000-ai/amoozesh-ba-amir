@@ -35,6 +35,7 @@ assert.equal(read('./web/global-toolbar-v1.js'),toolbar,'legacy toolbar integrat
 const workspaceCss=read('./desktop-workspace-v1.css'),workspaceJs=read('./desktop-workspace-v1.js');
 assert.ok(html.includes('desktop-workspace-v1.css')&&html.includes('desktop-workspace-v1.js'),'app entry must load the workspace shell');
 assert.ok(workspaceCss.includes('overflow-y:auto')&&workspaceCss.includes('.view.active'),'workspace must contain scrolling in the active view');
+assert.ok(workspaceCss.includes('min-width:0!important')&&workspaceCss.includes('flex:1 1 0!important')&&workspaceCss.includes('overflow-x:hidden!important'),'five bottom navigation items must fit without horizontal scrolling on narrow phones');
 assert.ok(workspaceCss.includes('@media(max-width:899px)')&&workspaceCss.includes('right:0;top:0;bottom:0'),'workspace must provide desktop rail and responsive mobile navigation');
 assert.ok(workspaceJs.includes("classList.contains('app-entered')"),'workspace must not interfere with the public landing page');
 assert.ok(workspaceCss.includes('body.danarestan-workspace{height:100dvh'),'public landing page must remain scrollable before app entry');
