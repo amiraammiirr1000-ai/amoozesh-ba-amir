@@ -15,7 +15,7 @@ function init(){
  if(!header||document.getElementById('abaGlobalToolbar'))return;
  const bar=document.createElement('div');bar.id='abaGlobalToolbar';bar.className='aba-global-toolbar';
  bar.innerHTML='<div class="aba-toolbar-inner"><div class="aba-toolbar-brand"><img src="icon.svg" alt="" width="27" height="27"><b>دانارستان</b></div><div class="aba-toolbar-actions"><button id="abaSearchToggle" class="aba-toolbar-icon" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><button id="abaOptionsToggle" class="aba-toolbar-icon" type="button" aria-label="گزینه‌ها" aria-expanded="false" title="گزینه‌ها">⋮</button></div></div><div id="abaToolbarSearchHost" class="aba-toolbar-search-host" hidden></div>';
- header.insertAdjacentElement('afterend',bar);
+ header.append(bar);
  compactBottomNav();
  const search=document.getElementById('globalSearch'),host=document.getElementById('abaToolbarSearchHost');
  if(search){host.append(search);search.classList.add('aba-search-panel');search.hidden=true;}
@@ -43,7 +43,7 @@ function init(){
   if(!bar.contains(e.target)&&!document.getElementById('abaTreePanel')?.contains(e.target)&&!document.getElementById('abaTreeShade')?.classList.contains('open'))setSearch(false);
  });
  const style=document.createElement('style');style.id='abaGlobalToolbarStyle';style.textContent=`
- #abaGlobalToolbar{position:sticky;top:0;z-index:10030;background:rgba(255,255,255,.97);border-bottom:1px solid #dce6ea;box-shadow:0 5px 18px #1837500b;backdrop-filter:blur(14px);padding:7px 14px;direction:rtl}
+ #abaGlobalToolbar{position:relative;top:auto;z-index:3;flex:0 0 auto;margin-inline-start:auto;background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0;direction:rtl}
  .aba-toolbar-inner{max-width:980px;margin:auto;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
  .aba-toolbar-brand{display:flex;align-items:center;gap:8px;color:#183750;font-size:12px;font-weight:900}.aba-toolbar-brand img{border-radius:8px}
  .aba-toolbar-actions{display:flex;align-items:center;gap:8px}
