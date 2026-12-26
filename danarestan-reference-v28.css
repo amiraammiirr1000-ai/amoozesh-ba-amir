@@ -9,7 +9,7 @@ header.top .brand-logo{width:52px!important;height:52px!important;padding:3px!im
 header.top .brand{color:#fff!important;font-size:24px!important;font-weight:1000!important}
 header.top .sub{color:#f6d879!important;font-weight:800!important;font-size:12px!important}
 header.top .welcome{display:none!important}
-#abaGlobalToolbar{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0 12px!important}
+#abaGlobalToolbar{background:transparent!important;border:0!important;box-shadow:none!important;margin:0 0 0 auto!important;padding:0!important;flex:0 0 auto!important}
 #abaGlobalToolbar .aba-toolbar-inner{min-height:48px!important}
 #abaGlobalToolbar .aba-toolbar-brand{display:none!important}
 #abaGlobalToolbar .aba-toolbar-icon{border:1px solid #ffffff55!important;background:#ffffff16!important;color:#fff!important;border-radius:12px!important}
