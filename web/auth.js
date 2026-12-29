@@ -32,7 +32,7 @@ document.head.appendChild(style);
   $('amirEmailMode').onclick=()=>$('amirEmailModeTab').click();
   $('amirAccountOpen').onclick=()=>profile?logout():window.openDanarestanAccount?.();$('amirAuthClose').onclick=()=>overlay.classList.remove('open');overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});$('amirAuthLogin').onclick=login;$('amirAuthSignup').onclick=signup;
   $('amirOtpSend').onclick=sendPhoneCode;$('amirOtpVerify').onclick=verifyPhoneCode;
-  window.openDanarestanAccount=()=>{overlay.classList.add('open');if(!ready)message('اتصال امن حساب کاربری آماده نیست؛ ابتدا تنظیمات اتصال را بررسی می‌کنیم.');};
+  window.openDanarestanAccount=()=>{overlay.hidden=false;overlay.style.removeProperty('display');overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');if(!ready)message('اتصال امن حساب کاربری آماده نیست؛ ابتدا تنظیمات اتصال را بررسی می‌کنیم.');};
  }
  const message=t=>{if($('amirAuthMessage'))$('amirAuthMessage').textContent=t};
  function authRequestTimeout(promise,label,ms=15000){
@@ -153,7 +153,18 @@ document.head.appendChild(style);
    try{window.AmirProgress?.switchUser(profile.id);window.AbaGrowth?.switchUser(profile.id);}catch(syncError){console.warn('Account progress initialization:',syncError);}
    try{window.dispatchEvent(new CustomEvent('amir:user-changed',{detail:{userId:profile.id}}));}catch(eventError){console.warn('Account event dispatch:',eventError);}
    try{render();}catch(renderError){console.error('Account dashboard rendering failed:',renderError);message('ورود انجام شد، اما بخشی از پنل کامل بارگذاری نشد. صفحه را یک‌بار تازه‌سازی کن.');}
-   try{window.completeDanarestanEntry?.();}catch(entryError){console.warn('App entry transition failed:',entryError);}
+   try{
+    document.body.classList.add('app-entered');
+    const landing=$('publicLanding');if(landing)landing.hidden=true;
+    const layer=$('amirAuthOverlay');
+    if(layer){layer.classList.remove('open');layer.hidden=true;layer.setAttribute('aria-hidden','true');layer.style.setProperty('display','none','important');}
+    const home=$('home');
+    if(home){document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view===home));home.classList.add('active');}
+    if(typeof window.showView==='function')window.showView('home');
+    window.completeDanarestanEntry?.();
+    if(layer){layer.classList.remove('open');layer.hidden=true;layer.setAttribute('aria-hidden','true');layer.style.setProperty('display','none','important');}
+    window.scrollTo(0,0);
+   }catch(entryError){console.error('App entry transition failed:',entryError);message('ورود انجام شد؛ برای نمایش صفحهٔ اصلی یک‌بار صفحه را تازه‌سازی کن.');}
    if(profile.role==='student'&&profile.approval_status==='approved')syncStudentProgress();
    if(profile.approval_status==='pending')alert('درخواست معلم در انتظار تأیید مدیر کل است.');
    if(['rejected','suspended'].includes(profile.approval_status))alert('حساب فعلاً اجازه استفاده از پنل معلم را ندارد.');
