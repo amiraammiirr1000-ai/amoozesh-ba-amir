@@ -28,6 +28,10 @@ assert.ok(!openjam.includes("if(input)search('')"),'legacy Openjam renderer must
 assert.ok(hybrid.includes('window.ABA_HYBRID_LOCAL_WORDS=local;'),'offline word bank must remain available as a flashcard source');
 for(const x of ['ACTIVE RECALL','بلدم','نیاز به مرور','localStorage','abaFlashCard','abaFlashProgress','abaFlashCategory'])assert.ok(flash.includes(x),'flashcard feature missing: '+x);
 assert.ok(flash.includes('function buildDeck()')&&flash.includes('function rebuild()')&&flash.includes('function mark(type)'),'flashcard deck, filters and review actions missing');
+assert.ok(flash.includes("check('flashcards')"),'flashcards must enforce the shared subscription entitlement');
+const subscriptions=read('./subscriptions-v1.js');
+assert.ok(subscriptions.includes("flashcards:'فلش‌کارت‌ها'"),'subscription gate must name the flashcard feature');
+assert.equal(subscriptions,read('./web/subscriptions-v1.js'),'subscription gate must match web copy');
 assert.ok(css.includes('#dictionaryResults .dn-dict-word')&&css.includes('.aba-flash-card.is-flipped'),'RTL/LTR dictionary and flip states missing');
 for(const file of ['dictionary-lookup-v2.js','dictionary-unified-v1.js','flashcards-v1.js'])execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
 console.log('PASS: authoritative bilingual dictionary, no competing dictionary startup, RTL/LTR styling, flashcard flip/filter/review/persistence, and root/web/SW parity.');
