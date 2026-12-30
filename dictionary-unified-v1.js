@@ -237,17 +237,14 @@ document.addEventListener('click',e=>{
  const row=e.target.closest('.aba-dict-v2-result');if(row){openDetail(row.dataset.word);return}
  const word=e.target.closest('.aba-504-open');if(word){switchToDictionary(word.dataset.word);return}
 });
-window.searchEnglishDictionary=search;
-window.showFavoriteWords=async()=>{
- const f=favorites(),all=await dbAll(),rows=all.filter(w=>f.includes(w.english));
- renderRows(rows,'واژه‌های نشان‌شده');
-};
+// Search is intentionally owned by dictionary-lookup-v2.js; avoid a second renderer.
+// Favorites are rendered by the authoritative multi-source lexicon.
 async function start(){
  await seedOffline();
  initSyncButton();
  render504Course();
- const input=$('dictionarySearch');
- if(input&&!input.value)await search('');
+ // The multi-source lookup v2 is the only active renderer for dictionaryResults.
+ // Keep this module responsible for the 504 course and legacy offline migration only.
  const synced=await metaGet('504-last-sync');
  if(navigator.onLine&&(!synced||Date.now()-synced>7*24*60*60*1000))sync504(false).then(ok=>{if(ok){initSyncButton();setStatus('بانک ۵۰۴ واژه به‌روز و آفلاین ذخیره شد')}})
 }
