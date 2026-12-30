@@ -14,6 +14,8 @@ assert.ok(index.includes('dictionary-flashcards-v1.css?v=151'),'dictionary and f
 assert.ok(sw.includes("danarestan-v151")&&sw.includes("'./flashcards-v1.js'")&&sw.includes("'./dictionary-flashcards-v1.css'"),'new files must be precached');
 assert.ok(lookup.includes('function searchEnglish')&&lookup.includes('function searchPersian'),'bilingual search functions missing');
 assert.ok(lookup.includes('function renderEnglishRows'),'authoritative dictionary renderer missing');
+assert.ok(lookup.includes("searchEnglish(input?.value||'')"),'offline dictionary must populate when the English hub opens');
+assert.equal(lookup,read('./web/dictionary-lookup-v2.js'),'authoritative dictionary must match web copy');
 assert.ok(!unified.includes("if(input&&!input.value)await search('');"),'legacy dictionary must not race the authoritative renderer');
 assert.ok(!unified.includes('window.searchEnglishDictionary=search;'),'legacy dictionary must not replace the authoritative search');
 assert.ok(!hybrid.includes("mountLearning();search('')"),'legacy hybrid dictionary must not render when navigating to English');
