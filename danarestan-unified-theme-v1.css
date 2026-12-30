@@ -1,0 +1,66 @@
+/* Danarestan unified visual identity v1 — emerald, warm ivory and restrained gold. */
+:root{
+ --navy:#174b47;--navy2:#21665e;--accent:#18766a;--accent2:#c69b3c;--glow:#18766a18;
+ --bg:#f5f6f1;--ink:#233b37;--muted:#687a73;--line:#dce5dd;--white:#fffefa;
+ --green:#21856f;--gold:#d8ad4d;--radius:19px;
+}
+html{background:var(--bg)}
+body{background:radial-gradient(circle at 8% 0,#e6efe6 0,transparent 31%),radial-gradient(circle at 100% 18%,#f5edda 0,transparent 25%),var(--bg);color:var(--ink)}
+.top{background:linear-gradient(125deg,#123e3a 0%,#1b6258 68%,#2b7667 100%);box-shadow:0 12px 30px #173f3520}
+.top:before{border-color:#ffffff28;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff05}
+.logo{background:linear-gradient(145deg,#f7df9a,#d3a847);color:#16453e;border:1px solid #fff5d5;box-shadow:0 7px 20px #071d192b}
+.brand{color:#fff}.sub{color:#d7e9e0}
+.hero-art{background:linear-gradient(120deg,#143f3a,#21685d 62%,#b18a3b);box-shadow:0 12px 28px #173f3522}
+.hero-art:after{color:#fff2}
+.card,.english-card,.chapter-card,.tool-tile,.memory-item{border-color:var(--line);border-radius:var(--radius);box-shadow:0 7px 22px #23463a0b}
+.card{background:var(--white)}
+.card h2,.card h3,.section-head h2,.section-head h3{color:#214d45}
+.stat{background:linear-gradient(145deg,#fffefa,#f0f5ee)}
+.stat strong{background:linear-gradient(90deg,#174b47,#b28a37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lesson-icon{background:linear-gradient(145deg,#e4f0e7,#f5edd9);color:#22675a}
+.btn{background:linear-gradient(120deg,#174b47,#28786a);box-shadow:0 5px 14px #174b471c;color:#fff}
+.btn.gold{background:linear-gradient(120deg,#f2d78e,#d4a642);color:#263e35;box-shadow:0 5px 14px #b78d3524}
+.btn.light,.btn.outline{background:#edf3ed;color:#24574e;border:1px solid #d9e5dc}
+.btn.outline{background:var(--white)}
+.nav{background:#fffefaed;border-top-color:#dce5dd;backdrop-filter:blur(18px)}
+.nav button{background:transparent;color:#687b73}
+.nav button.active{color:#175b50;background:linear-gradient(180deg,#eaf2e9,#fffefa);border-top:2px solid #c69b3c}
+.hero-art h2,.hero-art p{color:#fff}
+.tag,.chip{background:#f5edd8;color:#74591f;border:1px solid #eadbb4}
+.progress span{background:linear-gradient(90deg,#1b7567,#d0a344)}
+.input,input.input,textarea.input,select.input{background:#fffefa;border-color:#d5e1d8;color:#263f38}
+.input:focus,input.input:focus,textarea.input:focus,select.input:focus{outline:2px solid #2a8978;outline-offset:1px;border-color:#2a8978}
+.option{background:#f7f8f3;border-color:#dce5dd;color:#29443c}
+.option.selected{background:#e8f1e8;border-color:#378675}
+.option.correct{background:#e6f3e8;border-color:#36866d}
+.example,.mutedbox{background:#f0f5ef;color:#52665e}
+.example{border-right-color:#c49b42}
+.english-hero{background:linear-gradient(125deg,#153f3a,#21665c 62%,#b28a3b);box-shadow:0 12px 26px #173f3520}
+.english-hero h2,.english-hero p,.english-hero small,.english-kicker{color:#fff}
+.english-flag,.english-icon{background:linear-gradient(145deg,#f5df9e,#d0a548);color:#174b47}
+.english-card{background:var(--white);border-color:var(--line)}
+.english-tab{border-color:var(--line);background:#f6f7f1;color:#52675e}
+.english-tab.active{background:#e8f1e8;color:#175b50;border-color:#b8d1c0;box-shadow:inset 0 -2px #c69b3c}
+.english-chip{background:#edf3ed;color:#215a4f;border:1px solid #d7e4d9;border-radius:999px}
+.english-chip:active{background:#dcebe0}
+.english-search{background:#fffefa;border-color:#d8e3da}
+.dictionary-list .eng-dict-entry,.eng-dict-entry{background:#fffefa;border-color:#dce5dd}
+.chapter-number{background:linear-gradient(145deg,#1b7668,#c29a42)}
+.chapter-explain{background:#f0f5ef;border-color:#dce5dd}
+.tool-tile{background:linear-gradient(145deg,#fffefa,#f0f5ee);color:var(--ink)}
+.achievement{background:linear-gradient(120deg,#fbf4df,#fffefa);border-color:#eadbb4}
+.about-hero{background:linear-gradient(125deg,#153f3a,#21665c 62%,#b28a3b)}
+.about-emblem{background:linear-gradient(145deg,#f5df9e,#d0a548);color:#174b47}
+.search-hit{border-color:var(--line);background:var(--white);color:var(--ink)}
+a{color:#176b5e}
+body[data-theme="midnight"]{--bg:#101b1a;--ink:#e6eee9;--muted:#a7b8ae;--line:#2b4038;--white:#182522;--navy:#286c60;--navy2:#337c6e;--accent:#53ad98;--accent2:#d0ab57;--glow:#53ad9822;background:radial-gradient(circle at 0 0,#1b3a32,transparent 35%),var(--bg)}
+body[data-theme="midnight"] .top{background:linear-gradient(125deg,#102d29,#1a5147 70%,#725c2e)}
+body[data-theme="midnight"] .card,body[data-theme="midnight"] .english-card,body[data-theme="midnight"] .chapter-card{background:#182522;color:var(--ink)}
+body[data-theme="midnight"] .nav,body[data-theme="midnight"] .nav button{background:#14211e;color:#d3e0d8}
+body[data-theme="midnight"] .nav button.active{background:#1d3830;color:#e3f3e9}
+body[data-theme="midnight"] .input,body[data-theme="midnight"] .option,body[data-theme="midnight"] .english-search{background:#14211e;color:var(--ink);border-color:var(--line)}
+body[data-theme="midnight"] .example,body[data-theme="midnight"] .mutedbox,body[data-theme="midnight"] .chapter-explain{background:#20352d;color:#d8e5dc}
+body[data-theme="midnight"] .english-tab{background:#1b2c26;color:#d8e5dc;border-color:var(--line)}
+body[data-theme="midnight"] .english-tab.active{background:#24483c;color:#eff8f1;border-color:#527a60}
+@media(max-width:520px){.card,.english-card{border-radius:17px}.top{border-radius:0 0 24px 24px}.section-head{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
