@@ -15,6 +15,9 @@ assert.ok(lookup.includes('function searchEnglish')&&lookup.includes('function s
 assert.ok(lookup.includes('function renderEnglishRows'),'authoritative dictionary renderer missing');
 assert.ok(!unified.includes("if(input&&!input.value)await search('');"),'legacy dictionary must not race the authoritative renderer');
 assert.ok(!unified.includes('window.searchEnglishDictionary=search;'),'legacy dictionary must not replace the authoritative search');
+assert.ok(!hybrid.includes("mountLearning();search('')"),'legacy hybrid dictionary must not render when navigating to English');
+const openjam=read('./dictionary-openjam.js');
+assert.ok(!openjam.includes("if(input)search('')"),'legacy Openjam renderer must not start a competing initial search');
 assert.ok(hybrid.includes('window.ABA_HYBRID_LOCAL_WORDS=local;'),'offline word bank must remain available as a flashcard source');
 for(const x of ['ACTIVE RECALL','بلدم','نیاز به مرور','localStorage','abaFlashCard','abaFlashProgress','abaFlashCategory'])assert.ok(flash.includes(x),'flashcard feature missing: '+x);
 assert.ok(flash.includes('function buildDeck()')&&flash.includes('function rebuild()')&&flash.includes('function mark(type)'),'flashcard deck, filters and review actions missing');
