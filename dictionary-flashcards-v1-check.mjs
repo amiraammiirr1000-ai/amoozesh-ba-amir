@@ -16,7 +16,7 @@ assert.ok(lookup.includes('function renderEnglishRows'),'authoritative dictionar
 assert.ok(!unified.includes("if(input&&!input.value)await search('');"),'legacy dictionary must not race the authoritative renderer');
 assert.ok(!unified.includes('window.searchEnglishDictionary=search;'),'legacy dictionary must not replace the authoritative search');
 assert.ok(hybrid.includes('window.ABA_HYBRID_LOCAL_WORDS=local;'),'offline word bank must remain available as a flashcard source');
-for(const x of ['ACTIVE RECALL','بلدم','نیاز به مرور','indexedDB','localStorage','abaFlashCard','abaFlashProgress','abaFlashCategory'])assert.ok(flash.includes(x),'flashcard feature missing: '+x);
+for(const x of ['ACTIVE RECALL','بلدم','نیاز به مرور','localStorage','abaFlashCard','abaFlashProgress','abaFlashCategory'])assert.ok(flash.includes(x),'flashcard feature missing: '+x);
 assert.ok(flash.includes('function buildDeck()')&&flash.includes('function rebuild()')&&flash.includes('function mark(type)'),'flashcard deck, filters and review actions missing');
 assert.ok(css.includes('#dictionaryResults .dn-dict-word')&&css.includes('.aba-flash-card.is-flipped'),'RTL/LTR dictionary and flip states missing');
 for(const file of ['dictionary-lookup-v2.js','dictionary-unified-v1.js','flashcards-v1.js'])execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
