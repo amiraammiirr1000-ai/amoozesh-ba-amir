@@ -11,6 +11,9 @@ for(const file of ['english-hybrid-library-v1.js','dictionary-openjam.js','dicti
 assert.ok(index.includes('dictionary-lookup-v2.js?v=146'),'authoritative dictionary script must load');
 assert.ok(index.includes('flashcards-v1.js?v=151'),'flashcards must load after dictionary');
 assert.ok(index.includes('dictionary-flashcards-v1.css?v=151'),'dictionary and flashcard styles must load');
+assert.ok(index.includes('danarestan-unified-theme-v1.css?v=152'),'unified emerald/gold app theme must load last');
+assert.ok(sw.includes("'./danarestan-unified-theme-v1.css'"),'unified theme must be cached offline');
+assert.equal(read('./danarestan-unified-theme-v1.css'),read('./web/danarestan-unified-theme-v1.css'),'theme must match web copy');
 assert.ok(sw.includes("danarestan-v151")&&sw.includes("'./flashcards-v1.js'")&&sw.includes("'./dictionary-flashcards-v1.css'"),'new files must be precached');
 assert.ok(lookup.includes('function searchEnglish')&&lookup.includes('function searchPersian'),'bilingual search functions missing');
 assert.ok(lookup.includes('function renderEnglishRows'),'authoritative dictionary renderer missing');
