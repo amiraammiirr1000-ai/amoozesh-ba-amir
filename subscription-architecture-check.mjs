@@ -26,6 +26,7 @@ assert.ok(worker.includes('checkSubscriptionFeature(env, auth, "ai_tutor")'),'AI
 assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "class_management")'),'class creation must be checked on the server');
 assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "online_classroom")'),'live classroom access must be checked for teachers and students');
 assert.ok(ui.includes('یکسان برای معلم و دانش‌آموز'),'UI must show same subscription for every role');
+assert.ok(ui.includes("flashcards:'فلش‌کارت‌ها'"),'flashcards must have a clear subscription gate message');
 assert.ok(ui.includes('پنل اختصاصی اشتراک من')&&ui.includes('روز باقی‌مانده')&&ui.includes('user_subscriptions')&&ui.includes('subscription_requests'),'personal subscription panel must show remaining days, active term, and request history');
 assert.ok(ui.includes('یک سال تحصیلی (۳۶۵ روز)'),'paid plans must display one school-year term');
 assert.ok(ui.includes('p_days:365')&&!ui.includes("prompt('مدت اعتبار اشتراک به روز؟"),'admin approval must use a fixed annual term without asking for days');
