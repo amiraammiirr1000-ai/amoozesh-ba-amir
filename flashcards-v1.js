@@ -52,7 +52,7 @@ function mark(type){
  const item=current();if(!item)return;
  if(type==='known'){known.add(item.id);review.delete(item.id);stats.known=(stats.known||0)+1}
  else{known.delete(item.id);review.add(item.id);stats.review=(stats.review||0)+1}
- persist();const previousMode=mode;rebuild();if(previousMode==='all'&&filtered.length&&index<filtered.length-1)index++;render();
+ persist();const currentId=item.id;rebuild();if(filtered.some(x=>x.id===currentId)&&filtered.length>1)index=(index+1)%filtered.length;render();
 }
 function mount(){
  const view=$('english'),tabs=view?.querySelector('.english-tabs'),audio=$('english-pane-audio');
