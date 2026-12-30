@@ -28,6 +28,7 @@ assert.ok(!openjam.includes("if(input)search('')"),'legacy Openjam renderer must
 assert.ok(hybrid.includes('window.ABA_HYBRID_LOCAL_WORDS=local;'),'offline word bank must remain available as a flashcard source');
 for(const x of ['ACTIVE RECALL','بلدم','نیاز به مرور','localStorage','abaFlashCard','abaFlashProgress','abaFlashCategory'])assert.ok(flash.includes(x),'flashcard feature missing: '+x);
 assert.ok(flash.includes('function buildDeck()')&&flash.includes('function rebuild()')&&flash.includes('function mark(type)'),'flashcard deck, filters and review actions missing');
+assert.ok(flash.includes('filtered.some(x=>x.id===currentId)&&filtered.length>1'),'flashcards must advance without skipping cards when review filters change');
 assert.ok(flash.includes("check('flashcards')"),'flashcards must enforce the shared subscription entitlement');
 const subscriptions=read('./subscriptions-v1.js');
 assert.ok(subscriptions.includes("flashcards:'فلش‌کارت‌ها'"),'subscription gate must name the flashcard feature');
