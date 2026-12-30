@@ -386,5 +386,5 @@ aud?.addEventListener('change',async()=>{const file=aud.files?.[0];if(!file)retu
 lib?.addEventListener('click',e=>{const b=e.target.closest('[data-open-file]');if(b)openSaved(b.dataset.openFile)});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountLearning,{once:true});else mountLearning();
-const prior=window.showView;if(typeof prior==='function')window.showView=function(id){prior(id);if(id==='english'){mountLearning();search('')}};
+const prior=window.showView;if(typeof prior==='function')window.showView=function(id){prior(id);if(id==='english'){mountLearning();}};
 })();
