@@ -27,4 +27,6 @@ assert.ok(lex.includes("lang==='fa'&&x.lang==='en'"),'offline Persian reverse lo
 assert.ok(lex.includes('function mountOfflineSyncButton')&&lex.includes('abaLexiconFullOfflineSync'),'user must be able to download the complete offline dictionary');
 assert.ok(lex.includes('dataset_version')&&lex.includes('meta:openjam'),'dataset version must prevent redundant downloads');
 assert.ok(lex.includes('allCache'),'dictionary records must be cached in memory for responsive searches');
-assert.ok(index.includes('dictionary-lookup-v2.js?v=146'),'dictionary script must be cache-busted');
+assert.ok(index.includes('dictionary-lookup-v2.js?v=153'),'dictionary script must be cache-busted');
+assert.ok(index.includes('flashcards-v1.js?v=153')&&index.includes('dictionary-flashcards-v1.css?v=153'),'flashcard code and styles must be cache-busted');
+assert.ok(sw.includes('danarestan-v153'),'service worker cache must be versioned with the active release');
