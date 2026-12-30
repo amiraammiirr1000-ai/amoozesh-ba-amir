@@ -17,6 +17,7 @@ assert.equal(read('./danarestan-unified-theme-v1.css'),read('./web/danarestan-un
 assert.ok(sw.includes("danarestan-v151")&&sw.includes("'./flashcards-v1.js'")&&sw.includes("'./dictionary-flashcards-v1.css'"),'new files must be precached');
 assert.ok(lookup.includes('function searchEnglish')&&lookup.includes('function searchPersian'),'bilingual search functions missing');
 assert.ok(lookup.includes('function renderEnglishRows'),'authoritative dictionary renderer missing');
+assert.ok(lookup.includes("norm(x.record?.localMeaning||'').includes(n)"),'offline Persian meanings must be searchable in the English-to-Persian word bank');
 assert.ok(lookup.includes("searchEnglish(input?.value||'')"),'offline dictionary must populate when the English hub opens');
 assert.equal(lookup,read('./web/dictionary-lookup-v2.js'),'authoritative dictionary must match web copy');
 assert.ok(!unified.includes("if(input&&!input.value)await search('');"),'legacy dictionary must not race the authoritative renderer');
