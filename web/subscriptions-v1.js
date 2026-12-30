@@ -90,7 +90,7 @@ async function request(plan){
 function featureKey(key){return ALIASES[key]||key;}
 function canAccess(key){return Boolean(s.features?.[featureKey(key)]);}
 function gate(key){
- const name=({ai_tutor:'معلم هوشمند',online_classroom:'کلاس آنلاین',assessments:'آزمون آنلاین',worksheets:'کاربرگ‌ها',learning_content:'محتوای آموزشی',class_management:'مدیریت کلاس'})[featureKey(key)]||'این قابلیت';
+ const name=({ai_tutor:'معلم هوشمند',online_classroom:'کلاس آنلاین',assessments:'آزمون آنلاین',worksheets:'کاربرگ‌ها',flashcards:'فلش‌کارت‌ها',learning_content:'محتوای آموزشی',class_management:'مدیریت کلاس'})[featureKey(key)]||'این قابلیت';
  const msg=name+' در سطح اشتراک فعلی در دسترس نیست. برای استفاده، اشتراک حرفه‌ای یا کامل تهیه کن.';
  if(v){window.showView?.('subscriptions');v.querySelector('.subscription-gate')?.remove();const el=document.createElement('div');el.className='subscription-gate';el.innerHTML='<b>نیاز به ارتقای اشتراک</b><div>'+esc(msg)+'</div>';v.prepend(el);}
  else alert(msg);
