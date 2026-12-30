@@ -42,3 +42,5 @@ body[data-theme="midnight"] .aba-flash-card{background:linear-gradient(145deg,#1
 body[data-theme="midnight"] .aba-flash-word,body[data-theme="midnight"] .aba-flash-meaning{color:#d6eee5}
 body[data-theme="midnight"] .aba-flash-example{color:#c1d0c9}
 @media(prefers-reduced-motion:reduce){.aba-flash-card,.aba-flash-progress>div span{transition:none}}
+
+.aba-flash-speak{margin:0 auto;display:block;min-height:40px;padding:8px 17px}
