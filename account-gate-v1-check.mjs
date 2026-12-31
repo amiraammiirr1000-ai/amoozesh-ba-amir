@@ -15,11 +15,11 @@ assert.ok(auth.includes('email,requested_role:role'),'Phone signup must send ema
 assert.ok(auth.includes('shouldCreateUser:isSignup'),'Phone login must not create duplicate accounts');
 assert.ok(auth.includes('window.completeDanarestanEntry?.()'),'Successful profile load must enter the app');
 assert.ok(root.includes('window.openDanarestanAccount()'),'Public landing must open the account gate');
-assert.ok(root.includes('danarestan-entry-v1.js?v=2'),'New first-screen login experience must load');
+assert.ok(root.includes('danarestan-entry-v1.js?v=3'),'New first-screen login experience must load');
 assert.ok(sw.includes('./danarestan-entry-v1.js'),'First-screen login script must be precached');
 assert.ok(!root.includes("sessionStorage.setItem(key,'1')"),'Public landing must not bypass authentication by remembering entry');
 assert.ok(migration.includes("new.raw_user_meta_data->>'email'"),'Phone signup email must be persisted into profiles');
 assert.ok(migration.includes("new.raw_user_meta_data->>'phone'"),'Email signup mobile metadata must be persisted into profiles');
 assert.ok(sw.includes('caches.match(request,{ignoreSearch:true})'),'versioned assets must resolve through the canonical precache entry');
-assert.ok(sw.includes('danarestan-v150'),'Service worker cache must be bumped');
+assert.ok(sw.includes('danarestan-v156'),'Service worker cache must be bumped');
 console.log('Beautiful account gate and profile registration checks passed.');
