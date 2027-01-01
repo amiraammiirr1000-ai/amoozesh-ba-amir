@@ -17,7 +17,7 @@ assert.ok(bodyStart > 0 && headEnd > 0 && headEnd < bodyStart, 'document head mu
 assert.ok(appHtml.includes('danarestan-unified-theme-v1.css?v=157'), 'unified Danarestan theme must be versioned in the document head');
 assert.ok(appHtml.indexOf('danarestan-unified-theme-v1.css?v=157') < bodyStart, 'unified theme must load before the first body paint');
 assert.ok(!/<body[\\s\\S]*?<link[^>]+rel=["']stylesheet["']/.test(appHtml), 'no stylesheet may be injected after body rendering starts');
-assert.match(serviceWorker, /danarestan-v157/, 'service worker cache must be bumped to invalidate the previous visual shell');
+assert.match(serviceWorker, /danarestan-v158/, 'service worker cache must be bumped to invalidate the previous visual shell');
 assert.equal(privacy, webPrivacy, 'root and web privacy pages must stay synchronized');
 assert.match(privacy, /سیاست حریم خصوصی دانارستان/, 'privacy policy must use the current Danarestan brand');
 assert.match(privacy, /۱۱ دی ۱۴۰۵/, 'privacy policy review date must be current');
