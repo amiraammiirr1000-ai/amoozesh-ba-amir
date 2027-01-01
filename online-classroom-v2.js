@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API_KEY='amirTutorEndpointV10',DEFAULT_API='https://amoozesh-ba-amir-ai.amir-aammiirr-1000.workers.dev';
 let activeMeeting=null,activeJitsi=null;
+let activeToolsChannel=null,activeToolsClassId=null,boardHistory=[],boardCanvas=null,sharedMaterials=[];
 const base=()=>String(localStorage.getItem(API_KEY)||DEFAULT_API).replace(/\/+$/,'');
 function mount(){
  const main=document.querySelector('main.content');if(!main||$('onlineClassroom'))return;
@@ -65,19 +66,129 @@ async function openMeeting(d){
  try{const Client=await loadKit();activeMeeting=await Client.init({authToken:d.authToken});mount.innerHTML='';const el=document.createElement('rtk-meeting');el.setAttribute('show-setup-screen','true');el.setAttribute('mode','fill');el.style.cssText='display:block;width:100%;height:100%;min-height:520px';mount.append(el);el.meeting=activeMeeting;$('abaMeetingSub').textContent='کلاس زنده · '+(d.participantRole==='host'?'مدیر کلاس':'دانش‌آموز');}
  catch(err){mount.innerHTML='<div style="color:white;padding:25px;text-align:center">'+esc(err.message||'اتصال ناموفق بود.')+'<p><button class="btn outline" id="abaMeetingRetry">تلاش دوباره</button></p></div>';$('abaMeetingRetry').onclick=()=>openMeeting(d);}
 }
+function safeMaterialName(name){return String(name||'فایل آموزشی').replace(/[<>"'&]/g,'').slice(0,120);}
+function drawBoardStroke(ctx,canvas,stroke){
+ if(!stroke||!Array.isArray(stroke.points)||stroke.points.length<2)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ ctx.save();ctx.strokeStyle=stroke.erase?'#fff':(stroke.color||'#183b66');ctx.lineWidth=Math.max(1,Math.min(24,Number(stroke.size)||4));ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+ ctx.moveTo(stroke.points[0].x*w,stroke.points[0].y*h);
+ for(let i=1;i<stroke.points.length;i++)ctx.lineTo(stroke.points[i].x*w,stroke.points[i].y*h);
+ ctx.stroke();ctx.restore();
+}
+function redrawBoard(){if(!boardCanvas)return;const ctx=boardCanvas.getContext('2d');const r=boardCanvas.getBoundingClientRect();ctx.clearRect(0,0,boardCanvas.width,boardCanvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,boardCanvas.width,boardCanvas.height);boardHistory.forEach(s=>drawBoardStroke(ctx,boardCanvas,s));}
+async function sendToolEvent(event,payload){
+ if(!activeToolsChannel)return false;
+ try{const result=await activeToolsChannel.send({type:'broadcast',event,payload});return result==='ok'||result?.status==='ok'||result?.status==='success';}catch(error){console.warn('[Danarestan classroom tools]',error);return false;}
+}
+function addMaterialCard(container,item){
+ if(!container||!item?.url)return;
+ const card=document.createElement('article');card.style.cssText='border:1px solid #dbe3ee;border-radius:12px;padding:10px;margin:8px 0;background:#fff';
+ const name=document.createElement('b');name.textContent=safeMaterialName(item.name);name.style.display='block';
+ const meta=document.createElement('small');meta.textContent=(item.type||'فایل')+' · '+(item.size?Math.max(1,Math.round(item.size/1024))+' کیلوبایت':'');meta.style.color='#64748b';
+ const open=document.createElement('a');open.href=item.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='بازکردن / دریافت';open.style.cssText='display:inline-block;margin-top:8px;color:#2459a6;font-weight:700';
+ card.append(name,meta,document.createElement('br'),open);container.append(card);
+}
+function renderSharedMaterials(){
+ const body=$('abaPanelBody');if(!body)return;
+ let list=$('abaSharedMaterials');if(!list){list=document.createElement('div');list.id='abaSharedMaterials';body.append(list);}
+ list.replaceChildren();
+ if(!sharedMaterials.length){const empty=document.createElement('p');empty.textContent='هنوز فایلی برای این کلاس بارگذاری نشده است.';list.append(empty);return;}
+ sharedMaterials.slice().reverse().forEach(item=>addMaterialCard(list,item));
+}
+async function loadStoredMaterials(client,classId){
+ try{
+  const {data,error}=await client.storage.from('classroom-materials').list(classId,{limit:50,sortBy:{column:'created_at',order:'desc'}});
+  if(error)throw error;
+  for(const file of (data||[])){
+   if(!file.name||file.name==='.emptyFolderPlaceholder')continue;
+   const path=classId+'/'+file.name;
+   const signed=await client.storage.from('classroom-materials').createSignedUrl(path,3600);
+   if(signed.error||!signed.data?.signedUrl)continue;
+   if(!sharedMaterials.some(x=>x.path===path))sharedMaterials.push({path,name:file.name,type:file.metadata?.mimetype||'فایل آموزشی',size:file.metadata?.size||0,url:signed.data.signedUrl});
+  }
+  renderSharedMaterials();
+ }catch(error){console.warn('[Danarestan classroom materials]',error);}
+}
+async function setupClassTools(d,client){
+ if(!d.classId||!client)return;
+ if(activeToolsChannel){try{await client.removeChannel(activeToolsChannel);}catch{}activeToolsChannel=null;}
+ activeToolsClassId=d.classId;boardHistory=[];sharedMaterials=[];boardCanvas=null;
+ const channel=client.channel('class:'+d.classId+':tools',{config:{private:true}});
+ activeToolsChannel=channel;
+ channel.on('broadcast',{event:'board-stroke'},message=>{const p=message?.payload||message;if(p?.stroke){boardHistory.push(p.stroke);if(boardHistory.length>500)boardHistory.shift();if(boardCanvas)drawBoardStroke(boardCanvas.getContext('2d'),boardCanvas,p.stroke);}});
+ channel.on('broadcast',{event:'board-clear'},()=>{boardHistory=[];redrawBoard();});
+ channel.on('broadcast',{event:'board-request'},()=>{if(boardHistory.length)sendToolEvent('board-state',{strokes:boardHistory.slice(-500)});});
+ channel.on('broadcast',{event:'board-state'},message=>{const p=message?.payload||message;if(!boardHistory.length&&Array.isArray(p?.strokes)){boardHistory=p.strokes.slice(-500);redrawBoard();}});
+ channel.on('broadcast',{event:'material'},message=>{const p=message?.payload||message;if(p?.url&&!sharedMaterials.some(x=>x.path===p.path)){sharedMaterials.push(p);renderSharedMaterials();}});
+ channel.on('broadcast',{event:'material-request'},()=>{if(d.participantRole==='host'&&sharedMaterials.length)sendToolEvent('material-list',{items:sharedMaterials.slice(-50)});});
+ channel.on('broadcast',{event:'material-list'},message=>{const p=message?.payload||message;if(Array.isArray(p?.items)){p.items.forEach(item=>{if(item?.url&&!sharedMaterials.some(x=>x.path===item.path))sharedMaterials.push(item);});renderSharedMaterials();}});
+ channel.subscribe(status=>{
+  const hint=$('abaToolsConnection');
+  if(status==='SUBSCRIBED'){
+   if(hint)hint.textContent='اتصال همگام‌سازی فعال است · تخته و فایل‌ها برای اعضای کلاس ارسال می‌شوند.';
+   sendToolEvent('board-request',{});
+   sendToolEvent('material-request',{});
+   loadStoredMaterials(client,d.classId);
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   if(hint)hint.textContent='همگام‌سازی آنلاین برقرار نشد؛ دسترسی اینترنت و مجوز کلاس را بررسی کن.';
+  }
+ });
+}
 function addClassTools(d){
- const stage=$('abaMeetingStage'),mount=$('abaMeetingMount');if(!stage||stage.querySelector('.aba-class-tools'))return;
- const bar=document.createElement('div');bar.className='aba-class-tools';bar.innerHTML='<button type="button" data-tool="board">✎ تخته‌سفید</button><button type="button" data-tool="file">▤ فایل آموزشی</button><button type="button" data-tool="share">▣ اشتراک صفحه</button><button type="button" data-tool="chat">☰ گفت‌وگو</button><button type="button" data-tool="people">♙ شرکت‌کنندگان</button><span class="aba-tools-hint">برای نمایش فایل یا تخته به کلاس، پس از بازکردن آن «اشتراک صفحه» را فعال کن.</span>';
+ const stage=$('abaMeetingStage'),mount=$('abaMeetingMount'),client=window.AmirAuth?.client;
+ if(!stage||!mount)return;
+ stage.querySelector('.aba-class-tools')?.remove();stage.querySelector('.aba-class-panel')?.remove();stage.querySelector('.aba-class-tools-style')?.remove();
+ const bar=document.createElement('div');bar.className='aba-class-tools';bar.innerHTML='<button type="button" data-tool="board">✎ تخته‌سفید مشترک</button><button type="button" data-tool="file">▤ فایل آموزشی</button><button type="button" data-tool="share">▣ اشتراک صفحه</button><button type="button" data-tool="chat">☰ گفت‌وگو</button><button type="button" data-tool="people">♙ شرکت‌کنندگان</button><span class="aba-tools-hint" id="abaToolsConnection">در حال اتصال ابزارهای مشترک…</span>';
  stage.insertBefore(bar,mount);
- const panel=document.createElement('div');panel.className='aba-class-panel';panel.hidden=true;panel.innerHTML='<div class="aba-panel-head"><b id="abaPanelTitle">ابزار کلاس</b><button type="button" data-close-panel>✕</button></div><div class="aba-panel-body" id="abaPanelBody"></div>';
+ const panel=document.createElement('div');panel.className='aba-class-panel';panel.hidden=true;panel.innerHTML='<div class="aba-panel-head"><b id="abaPanelTitle">ابزار کلاس</b><button type="button" data-close-panel aria-label="بستن">✕</button></div><div class="aba-panel-body" id="abaPanelBody"></div>';
  stage.append(panel);
- const style=document.createElement('style');style.textContent='#onlineClassroom .aba-class-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 12px;background:#1d2b42;border-bottom:1px solid #ffffff20}#onlineClassroom .aba-class-tools button,#onlineClassroom .aba-panel-head button,#onlineClassroom .aba-board-actions button{border:1px solid #ffffff35;background:#263a56;color:#fff;border-radius:11px;padding:9px 12px;font:inherit;font-size:12px}#onlineClassroom .aba-tools-hint{color:#c6d3e4;font-size:10px;margin-inline-start:auto}#onlineClassroom .aba-class-panel{position:absolute;z-index:5;inset:112px 10px 10px;background:#f8fafc;color:#172238;border-radius:18px;box-shadow:0 12px 45px #0008;overflow:auto}#onlineClassroom .aba-panel-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#17324f;color:white}#onlineClassroom .aba-panel-body{padding:12px}#onlineClassroom .aba-board{width:100%;height:min(55vh,520px);background:#fff;border:1px solid #d6deea;border-radius:12px;touch-action:none}#onlineClassroom .aba-board-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}#onlineClassroom .aba-board-actions button{background:#17324f}#onlineClassroom .aba-file-preview{width:100%;height:60vh;border:0;background:#e8edf4;border-radius:12px}#onlineClassroom .aba-class-panel input{max-width:100%}#onlineClassroom .aba-class-tools button:active{transform:scale(.97)}@media(max-width:520px){#onlineClassroom .aba-tools-hint{width:100%;margin:0}#onlineClassroom .aba-class-panel{inset:145px 7px 7px}}';stage.append(style);
- const show=(title,html)=>{ $('abaPanelTitle').textContent=title; $('abaPanelBody').innerHTML=html; panel.hidden=false; };
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const tool=b.dataset.tool;
- if(tool==='share'){try{activeJitsi?.executeCommand('toggleShareScreen');}catch(err){alert('اشتراک صفحه در این دستگاه در دسترس نیست.');}return;}
- if(tool==='chat'||tool==='people'){try{activeJitsi?.executeCommand(tool==='chat'?'toggleChat':'toggleParticipantsPane');}catch{}return;}
- if(tool==='file'){show('فایل آموزشی','<p>فایل PDF، تصویر یا ویدئو را از دستگاه انتخاب کن. برای نمایش به دانش‌آموزان، بعد از بازشدن پیش‌نمایش، اشتراک صفحه را فعال کن.</p><input id="abaClassFile" type="file" accept=".pdf,image/*,video/*,audio/*"><div id="abaFileView"></div>');$('abaClassFile').onchange=()=>{const f=$('abaClassFile').files?.[0];if(!f)return;const url=URL.createObjectURL(f);const view=$('abaFileView');let el;if(f.type==='application/pdf')el=document.createElement('iframe');else if(f.type.startsWith('image/'))el=document.createElement('img');else if(f.type.startsWith('video/'))el=document.createElement('video');else if(f.type.startsWith('audio/'))el=document.createElement('audio');else{alert('این نوع فایل پشتیبانی نمی‌شود.');return;}el.src=url;el.className='aba-file-preview';if(el.tagName==='IMG')el.style.objectFit='contain';if(el.tagName==='VIDEO'||el.tagName==='AUDIO')el.controls=true;view.replaceChildren(el);};return;}
- if(tool==='board'){show('تخته‌سفید کلاس','<div class="aba-board-actions"><label>رنگ <input id="abaPenColor" type="color" value="#183b66"></label><label>ضخامت <input id="abaPenSize" type="range" min="1" max="18" value="4"></label><button type="button" id="abaEraser">پاک‌کن</button><button type="button" id="abaClearBoard">پاک‌کردن تخته</button><button type="button" id="abaSaveBoard">ذخیره تصویر</button></div><canvas class="aba-board" id="abaBoard"></canvas><p style="font-size:12px;color:#526174">تخته روی دستگاه شماست؛ برای نشان‌دادن آن به کلاس، اشتراک صفحه را فعال کنید.</p>');const c=$('abaBoard'),ctx=c.getContext('2d');const resize=()=>{const r=c.getBoundingClientRect(),old=document.createElement('canvas');old.width=c.width;old.height=c.height;old.getContext('2d').drawImage(c,0,0);c.width=Math.max(600,r.width*devicePixelRatio);c.height=Math.max(350,r.height*devicePixelRatio);ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height);if(old.width)ctx.drawImage(old,0,0,old.width,old.height,0,0,r.width,r.height);};resize();let drawing=false,erase=false;const pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};c.onpointerdown=e=>{drawing=true;c.setPointerCapture(e.pointerId);const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};c.onpointermove=e=>{if(!drawing)return;const p=pos(e);ctx.strokeStyle=erase?'#fff':$('abaPenColor').value;ctx.lineWidth=erase?24:Number($('abaPenSize').value);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineTo(p.x,p.y);ctx.stroke();};c.onpointerup=c.onpointercancel=()=>drawing=false;$('abaEraser').onclick=()=>erase=!erase;$('abaClearBoard').onclick=()=>{ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);};$('abaSaveBoard').onclick=()=>{const a=document.createElement('a');a.download='danarestan-whiteboard.png';a.href=c.toDataURL('image/png');a.click();};}
+ const style=document.createElement('style');style.className='aba-class-tools-style';style.textContent='#onlineClassroom .aba-class-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 12px;background:#1d2b42;border-bottom:1px solid #ffffff20}#onlineClassroom .aba-class-tools button,#onlineClassroom .aba-panel-head button,#onlineClassroom .aba-board-actions button{border:1px solid #ffffff35;background:#263a56;color:#fff;border-radius:11px;padding:9px 12px;font:inherit;font-size:12px}#onlineClassroom .aba-tools-hint{color:#c6d3e4;font-size:10px;margin-inline-start:auto}#onlineClassroom .aba-class-panel{position:absolute;z-index:5;inset:112px 10px 10px;background:#f8fafc;color:#172238;border-radius:18px;box-shadow:0 12px 45px #0008;overflow:auto}#onlineClassroom .aba-panel-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#17324f;color:white}#onlineClassroom .aba-panel-body{padding:12px}#onlineClassroom .aba-board{display:block;width:100%;height:min(55vh,520px);background:#fff;border:1px solid #d6deea;border-radius:12px;touch-action:none}#onlineClassroom .aba-board-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;align-items:center}#onlineClassroom .aba-board-actions button{background:#17324f}#onlineClassroom .aba-file-preview{display:block;width:100%;height:55vh;border:0;background:#e8edf4;border-radius:12px;object-fit:contain}#onlineClassroom .aba-class-panel input{max-width:100%}#onlineClassroom .aba-class-tools button:active{transform:scale(.97)}#onlineClassroom .aba-tools-note{font-size:11px;color:#526174;line-height:1.9}@media(max-width:520px){#onlineClassroom .aba-tools-hint{width:100%;margin:0}#onlineClassroom .aba-class-panel{inset:145px 7px 7px}}';stage.append(style);
+ const show=(title,html)=>{$('abaPanelTitle').textContent=title;$('abaPanelBody').innerHTML=html;panel.hidden=false;};
+ setupClassTools(d,client).catch(error=>{const hint=$('abaToolsConnection');if(hint)hint.textContent='اتصال ابزارهای مشترک ناموفق بود: '+String(error.message||error).slice(0,100);});
+ bar.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tool]');if(!b)return;const tool=b.dataset.tool;
+  if(tool==='share'){try{if(!activeJitsi)throw new Error('سرویس اشتراک صفحه در این جلسه فعال نیست.');activeJitsi.executeCommand('toggleShareScreen');}catch(error){alert(error.message||'اشتراک صفحه در این دستگاه در دسترس نیست.');}return;}
+  if(tool==='chat'||tool==='people'){try{if(!activeJitsi)throw new Error('پنل جلسه آماده نیست.');activeJitsi.executeCommand(tool==='chat'?'toggleChat':'toggleParticipantsPane');}catch(error){alert(error.message||'این ابزار در دسترس نیست.');}return;}
+  if(tool==='file'){
+   const teacher=d.participantRole==='host';
+   show('فایل‌های آموزشی کلاس',(teacher?'<p class="aba-tools-note">فایل تا سقف ۵۰ مگابایت در فضای خصوصی کلاس بارگذاری می‌شود و فقط اعضای همین کلاس می‌توانند آن را باز کنند.</p><input id="abaClassFile" type="file" accept=".pdf,.ppt,.pptx,image/*,video/mp4,video/webm,audio/*"><p id="abaUploadStatus" class="aba-tools-note"></p>':'<p class="aba-tools-note">فایل‌هایی که معلم در این کلاس به اشتراک گذاشته است:</p>')+'<div id="abaSharedMaterials"></div>');
+   renderSharedMaterials();
+   if(teacher){$('abaClassFile').onchange=async()=>{
+    const file=$('abaClassFile').files?.[0];if(!file)return;
+    const statusBox=$('abaUploadStatus');if(file.size>50*1024*1024){statusBox.textContent='حجم فایل بیشتر از ۵۰ مگابایت است.';return;}
+    if(!client?.storage){statusBox.textContent='فضای ذخیره‌سازی در دسترس نیست.';return;}
+    statusBox.textContent='در حال بارگذاری امن فایل…';
+    const clean=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_').slice(-90)||'class-file';
+    const path=d.classId+'/'+crypto.randomUUID()+'-'+clean;
+    try{
+     const uploaded=await client.storage.from('classroom-materials').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+     if(uploaded.error)throw uploaded.error;
+     const signed=await client.storage.from('classroom-materials').createSignedUrl(path,3600);
+     if(signed.error||!signed.data?.signedUrl)throw signed.error||new Error('پیوند امن فایل ساخته نشد.');
+     const item={path,name:file.name,type:file.type||'فایل آموزشی',size:file.size,url:signed.data.signedUrl};
+     sharedMaterials.push(item);
+     const sent=await sendToolEvent('material',item);
+     statusBox.textContent=sent?'فایل با موفقیت برای اعضای کلاس ارسال شد.':'فایل ذخیره شد؛ اما ارسال اعلان زنده انجام نشد. فهرست را دوباره باز کن.';
+     renderSharedMaterials();
+    }catch(error){statusBox.textContent='بارگذاری انجام نشد: '+String(error.message||error).slice(0,180);}
+   };}
+   return;
+  }
+  if(tool==='board'){
+   show('تخته‌سفید مشترک','<div class="aba-board-actions"><label>رنگ <input id="abaPenColor" type="color" value="#183b66"></label><label>ضخامت <input id="abaPenSize" type="range" min="1" max="18" value="4"></label><button type="button" id="abaEraser">پاک‌کن</button><button type="button" id="abaClearBoard">پاک‌کردن تخته</button><button type="button" id="abaSaveBoard">ذخیره تصویر</button></div><canvas class="aba-board" id="abaBoard"></canvas><p class="aba-tools-note">خطوطی که هر عضو رسم کند برای سایر اعضای آنلاین کلاس نیز ارسال می‌شود. برای دانش‌آموزان تازه‌وارد، وضعیت فعلی تخته از اعضای حاضر دریافت می‌شود.</p>');
+   const c=$('abaBoard'),ctx=c.getContext('2d'),ratio=Math.max(1,window.devicePixelRatio||1),rect=c.getBoundingClientRect();
+   c.width=Math.round(rect.width*ratio);c.height=Math.round(rect.height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);boardCanvas=c;redrawBoard();
+   let drawing=false,erase=false,points=[];
+   const pos=e=>{const r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
+   const paint=stroke=>drawBoardStroke(ctx,c,stroke);
+   c.onpointerdown=e=>{drawing=true;points=[pos(e)];c.setPointerCapture(e.pointerId);};
+   c.onpointermove=e=>{if(!drawing)return;const p=pos(e),last=points[points.length-1];if(Math.hypot((p.x-last.x)*c.clientWidth,(p.y-last.y)*c.clientHeight)<2)return;points.push(p);const preview={points:[last,p],color:erase?'#fff':$('abaPenColor').value,size:erase?24:Number($('abaPenSize').value)};paint(preview);};
+   const finish=()=>{if(!drawing)return;drawing=false;if(points.length===1)points.push(points[0]);const stroke={points,color:erase?'#fff':$('abaPenColor').value,size:erase?24:Number($('abaPenSize').value),erase};boardHistory.push(stroke);if(boardHistory.length>500)boardHistory.shift();sendToolEvent('board-stroke',{stroke});points=[];};
+   c.onpointerup=finish;c.onpointercancel=finish;
+   $('abaEraser').onclick=()=>{erase=!erase;$('abaEraser').textContent=erase?'قلم':'پاک‌کن';};
+   $('abaClearBoard').onclick=()=>{boardHistory=[];redrawBoard();sendToolEvent('board-clear',{});};
+   $('abaSaveBoard').onclick=()=>{const a=document.createElement('a');a.download='danarestan-whiteboard.png';a.href=c.toDataURL('image/png');a.click();};
+  }
  });
  panel.addEventListener('click',e=>{if(e.target.closest('[data-close-panel]'))panel.hidden=true;});
 }
@@ -104,7 +215,7 @@ async function openJitsiMeeting(d){
   $('abaMeetingRetry').onclick=()=>openMeeting(d);
  }
 }
-async function closeMeeting(){try{await activeMeeting?.leave?.();}catch{}activeMeeting=null;try{activeJitsi?.dispose?.();}catch{}activeJitsi=null;const s=$('abaMeetingStage'),m=$('abaMeetingMount');if(s)s.hidden=true;if(m)m.replaceChildren();document.body.style.overflow='';}
+async function closeMeeting(){try{await activeMeeting?.leave?.();}catch{}activeMeeting=null;try{activeJitsi?.dispose?.();}catch{}activeJitsi=null;const client=window.AmirAuth?.client;if(activeToolsChannel&&client){try{await client.removeChannel(activeToolsChannel);}catch{}}activeToolsChannel=null;activeToolsClassId=null;boardCanvas=null;boardHistory=[];sharedMaterials=[];const s=$('abaMeetingStage'),m=$('abaMeetingMount');if(s){s.querySelector('.aba-class-tools')?.remove();s.querySelector('.aba-class-panel')?.remove();s.querySelector('.aba-class-tools-style')?.remove();s.hidden=true;}if(m)m.replaceChildren();document.body.style.overflow='';}
 window.addEventListener('amir:user-changed',()=>render());
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 window.AmirClassroom={refresh:render,close:closeMeeting};

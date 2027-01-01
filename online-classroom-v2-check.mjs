@@ -30,6 +30,12 @@ assert.ok(worker.includes('checkSubscriptionFeature(env, ctx.authorization, "onl
 assert.ok(worker.includes('has_subscription_access'),'Worker must use the central feature-access RPC');
 assert.ok(worker.includes('includes(ctx.profile.role)'),'Admin and teacher role authorization must be supported');
 assert.ok(ui.includes('کلاس زنده با اشتراک کامل'),'Classroom screen must advertise subscription access');
+assert.ok(ui.includes("class:'+d.classId+':tools"),'Classroom collaboration must use a class-scoped realtime channel');
+assert.ok(ui.includes('private:true'),'Classroom collaboration channels must be private');
+assert.ok(ui.includes("storage.from('classroom-materials').upload"),'Teaching materials must upload to private class storage');
+assert.ok(ui.includes("event:'board-stroke'"),'Whiteboard strokes must sync to class participants');
+assert.ok(ui.includes("event:'material'"),'Uploaded teaching materials must be shared with class participants');
+assert.ok(worker.includes('ok:true,classId,provider:"jaas"'),'JaaS join response must include class ID for secure classroom tools');
 assert.ok(html.includes('online-classroom-v2.js'),'Native classroom module must load');
 assert.ok(sw.includes('caches.match(request,{ignoreSearch:true})'),'versioned assets must resolve through the canonical precache entry');
 assert.ok(sw.includes('online-classroom-v2.js')&&sw.includes("const CACHE = 'danarestan-v157'"),'Native classroom must be cached in the current release cache');

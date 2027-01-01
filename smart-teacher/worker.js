@@ -352,7 +352,7 @@ async function classroomJoin(request, env) {
       const room="danarestan-"+String(classId).toLowerCase();
       const jwt=await createJaasToken(env,ctx.user,ctx.profile,room,isTeacher);
       return classroomJson({
-        ok:true,provider:"jaas",domain:"8x8.vc",
+        ok:true,classId,provider:"jaas",domain:"8x8.vc",
         appId:env.JAAS_APP_ID,roomName:env.JAAS_APP_ID+"/"+room,
         jwt,title:cls.title,participantRole:isTeacher?"host":"student"
       },200,origin);
@@ -374,7 +374,7 @@ async function classroomJoin(request, env) {
       const authToken=participant?.token||participant?.authToken;
       if(!authToken) throw new Error("RealtimeKit participant token missing");
       return classroomJson({
-        ok:true,provider:"realtimekit",authToken,title:cls.title,
+        ok:true,classId,provider:"realtimekit",authToken,title:cls.title,
         participantRole:isTeacher?"host":"student"
       },200,origin);
     }catch(error){
