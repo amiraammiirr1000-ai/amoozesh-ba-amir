@@ -14,7 +14,7 @@ assert.ok(index.includes('dictionary-flashcards-v1.css?v=155'),'dictionary and f
 assert.ok(index.includes('danarestan-unified-theme-v1.css?v=153'),'unified emerald/gold app theme must load last');
 assert.ok(sw.includes("'./danarestan-unified-theme-v1.css'"),'unified theme must be cached offline');
 assert.equal(read('./danarestan-unified-theme-v1.css'),read('./web/danarestan-unified-theme-v1.css'),'theme must match web copy');
-assert.ok(sw.includes("danarestan-v156")&&sw.includes("'./flashcards-v1.js'")&&sw.includes("'./dictionary-flashcards-v1.css'"),'new files must be precached');
+assert.ok(sw.includes("danarestan-v157")&&sw.includes("'./flashcards-v1.js'")&&sw.includes("'./dictionary-flashcards-v1.css'"),'new files must be precached');
 assert.ok(lookup.includes('function searchEnglish')&&lookup.includes('function searchPersian'),'bilingual search functions missing');
 assert.ok(lookup.includes('function renderEnglishRows'),'authoritative dictionary renderer missing');
 assert.ok(lookup.includes("norm(x.record?.localMeaning||'').includes(n)"),'offline Persian meanings must be searchable in the English-to-Persian word bank');
