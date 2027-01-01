@@ -10,7 +10,7 @@ assert.equal(sw,webSw,'root and web service workers must be identical');
 for(const file of ['english-hybrid-library-v1.js','dictionary-openjam.js','dictionary-unified-v1.js','flashcards-v1.js','dictionary-flashcards-v1.css'])assert.equal(read('./'+file),read('./web/'+file),'root and web module must match: '+file);
 assert.ok(index.includes('dictionary-lookup-v2.js?v=153'),'authoritative dictionary script must load');
 assert.ok(index.includes('flashcards-v1.js?v=155'),'flashcards must load after dictionary');
-assert.ok(index.includes('dictionary-flashcards-v1.css?v=155'),'dictionary and flashcard styles must load');
+assert.ok(index.includes('dictionary-flashcards-v1.css?v=157'),'dictionary and flashcard styles must load');
 assert.ok(index.includes('danarestan-unified-theme-v1.css?v=153'),'unified emerald/gold app theme must load last');
 assert.ok(sw.includes("'./danarestan-unified-theme-v1.css'"),'unified theme must be cached offline');
 assert.equal(read('./danarestan-unified-theme-v1.css'),read('./web/danarestan-unified-theme-v1.css'),'theme must match web copy');
