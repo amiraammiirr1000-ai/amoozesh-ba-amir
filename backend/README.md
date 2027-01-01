@@ -36,6 +36,23 @@ The repository currently contains a Supabase project URL and a publishable clien
 - **Teacher:** only after approval, create own classes and share invite codes; see only student display names and handles in own class rosters. The SQL schema also supports assignments and grading, which still require connecting the app's assignment UI.
 - **Student:** register independently, use public learning content, join a teacher's class with an invite code, and see only their own classes/assignments/submissions. Assignment workflows still need UI integration.
 
+
+## Recommended low-cost pilot: Jitsi as a Service (JaaS)
+
+The current Worker already supports JaaS as a secure provider, so this is the preferred first pilot for the project instead of purchasing Cloudflare RealtimeKit. 8x8's official JaaS Developer plan includes up to 25 monthly active users (MAU) at no charge. MAU is device-based: a person joining from another device can count again. The published overage rate is $0.99 per additional MAU, so monitor the JaaS Console Activity page and do not assume usage is unlimited. A 24-student class plus one teacher uses the entire 25-MAU allowance if each joins from one device; admin/test accounts or extra devices may exceed it.
+
+1. Create a JaaS Developer account and an application in the 8x8 JaaS Console.
+2. Open the application's API Keys page and generate an RSA key pair. Upload/register the public key with JaaS, then copy and safely store the private key immediately; 8x8 does not retain a retrievable copy of the private key.
+3. In the Cloudflare Worker `amoozesh-ba-amir-ai`, open **Settings → Variables and Secrets** and add:
+   - Text variable `JAAS_APP_ID` = the application's full App ID (the `vpaas-magic-cookie-...` value).
+   - Text variable `JAAS_KEY_ID` = the exact Key ID generated for that API key.
+   - Secret `JAAS_PRIVATE_KEY` = the full PEM private key, including its BEGIN/END lines.
+4. Save the variables and deploy the Worker. Never place the private key in GitHub source, `backend-config.js`, the app, or a chat message.
+5. Check the Worker `/health` endpoint. It should report `jaasConfigured: true`, `classroomConfigured: true`, and provider `Jitsi as a Service (JaaS)`.
+6. Test with one approved teacher and one approved student on separate devices. Confirm the student joins only after enrollment and the teacher starts the class. Then monitor MAU in the JaaS Console.
+
+JaaS uses short-lived participant JWTs signed by the Worker; the app already has the JaaS meeting client and server-side JWT code. Do not enable the public `meet.jit.si` fallback. Official pricing and MAU definitions can change; recheck the JaaS Console before inviting a full class.
+
 ## Native live classroom (Cloudflare RealtimeKit)
 
 The classroom interface is embedded in Danarestan; students do not need to open a separate meeting app or external meeting link. Live audio/video is provided by Cloudflare RealtimeKit's managed media service, while class ownership and enrollment remain in Supabase.
