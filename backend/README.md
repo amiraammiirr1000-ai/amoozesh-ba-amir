@@ -9,17 +9,17 @@
 - Row Level Security (RLS) policies keep each teacher's classes and each student's records scoped to the correct account.
 
 ## Important deployment note
-The repository does not contain a Supabase project URL or public client key, and no database can be provisioned from GitHub alone. Until a project is created and configured, the app continues in its current local/offline mode. Do not paste a service-role key into the app.
+The repository currently contains a Supabase project URL and a publishable client key in `backend-config.js`. These are public client values, not service-role secrets; database access must still be protected by RLS. If deploying to a different Supabase project, replace those two values with that project's URL and publishable/anon key. GitHub alone cannot provision or migrate the database. Never put a service-role key in browser code or commit it.
 
 ## Setup
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste and run `schema.sql`.
 3. Then run `multiuser-v2.sql` in the same SQL Editor. This adds unique student handles, administrator registration directory, class invitation codes, privacy-safe class rosters and student self-enrollment.
-4. Run migrations in order: `migrations/003_admin_notifications.sql`, `migrations/004_optional_phone.sql`, `migrations/005_assignment_security.sql`, and `migrations/006_online_quizzes.sql`.
-5. Run `migrations/phone-otp-profiles-v1.sql`. This adds the unique username (آیدی), phone and email fields to profiles, backfills existing users, and makes the profile trigger work with phone-only accounts. It is safe to run on an existing installation.
-6. Run `migrations/007_native_live_classroom.sql`. It adds the private RealtimeKit meeting ID and live-state fields to each class. It does not expose provider credentials to the browser.
-7. In **Project Settings → API**, copy the Project URL and publishable/anon key.
-8. Put those two values in `backend-config.js` and commit the file. These are public client values; database access is protected by RLS. Never place a service-role/secret key in the app.
+4. Run migrations `migrations/003_admin_notifications.sql`, `004_optional_phone.sql`, `005_assignment_security.sql`, and `006_online_quizzes.sql` in that order.
+5. Run `migrations/phone-otp-profiles-v1.sql` to add/backfill username, phone and email profile fields and install the phone-compatible profile trigger.
+6. Run `migrations/007_native_live_classroom.sql` to add private RealtimeKit meeting IDs and live-state fields; it does not expose provider credentials to the browser.
+7. Run the remaining migrations in this order: `008_global_subscriptions.sql`, `009_online_quiz_subscription_quotas.sql`, `010_class_student_capacity.sql`, `011_role_neutral_feature_subscriptions.sql`, `012_annual_school_year_subscriptions.sql`, `013_atomic_subscription_usage_accounting.sql`, `013_phone_signup_email.sql`, `014_lock_down_security_definer_function_privileges.sql`, `015_performance_indexes_and_rls_initplan.sql`, and `016_consolidate_duplicate_rls_policies.sql`. The two files beginning with `013_` are distinct migrations; run both.
+8. In **Project Settings → API**, confirm the Project URL and publishable/anon key. The current repository's public client config is in `backend-config.js`; replace it only when switching Supabase projects. Never add a service-role key to the app.
 9. In Supabase **Authentication → URL Configuration**, add the deployed GitHub Pages URL and local development URL to the allowed redirect URLs.
 10. In **Authentication → Providers → Phone**, enable phone authentication and configure the SMS provider/hook. Test delivery with a number you control.
 11. Open the app and register using SMS or email/password. Choose **معلم** or **دانش‌آموز**. The SMS code verifies the phone number; the chosen username is the account's unique ID.
@@ -29,7 +29,7 @@ The repository does not contain a Supabase project URL or public client key, and
    set role='admin', approval_status='approved'
    where id='PASTE-ADMIN-USER-UUID-HERE';
    ```
-10. Sign out and back in. The admin account can approve/reject teacher registrations from the administrator panel.
+13. Sign out and back in. The admin account can approve/reject teacher registrations from the administrator panel.
 
 ## Roles
 - **Admin:** approve teachers; manage shared content and system accounts.
@@ -54,7 +54,7 @@ The meeting UI is rendered inside Danarestan using the RealtimeKit SDK. It inclu
 
 ## Signed Android release
 
-The repository includes a manually triggered workflow at **Actions → Danarestan Signed Release APK 3.2.4**. The signing workflows require two repository Actions secrets: `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. The signing alias is fixed as `amoozeshbaamir`, and the current build uses the same password for the keystore and key. Generate one persistent Android release keystore with `keytool`, keep a secure offline backup, Base64-encode it, and add these two values under **Settings → Secrets and variables → Actions**. Never commit the keystore or passwords. The signed release build verifies the APK signature with `apksigner` and publishes a SHA-256 checksum. Keep using the same keystore for every future update, otherwise Android will not install the update over the previous signed version. A valid signature improves provenance and update continuity but cannot guarantee that every device or Play Protect will show no warning.
+The repository includes a manually triggered workflow at **Actions → Danarestan Signed Release APK 3.2.9** and an automatically triggered Android build workflow for relevant app changes. The signing workflows require two repository Actions secrets: `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. The signing alias is fixed as `amoozeshbaamir`, and the current build uses the same password for the keystore and key. Generate one persistent Android release keystore with `keytool`, keep a secure offline backup, Base64-encode it, and add these two values under **Settings → Secrets and variables → Actions**. Never commit the keystore or passwords. The signed release build verifies the APK signature with `apksigner` and publishes a SHA-256 checksum. Keep using the same keystore for every future update, otherwise Android will not install the update over the previous signed version. A valid signature improves provenance and update continuity but cannot guarantee that every device or Play Protect will show no warning.
 
 ## Data migration
 Existing browser localStorage data is not automatically uploaded. Import/migration needs an explicit review and a later migration tool so private student data is not uploaded accidentally.
@@ -64,3 +64,6 @@ Existing browser localStorage data is not automatically uploaded. Import/migrati
 - RLS is mandatory; hiding a button in the UI is not authorization.
 - Use HTTPS, strong passwords, email verification, and backups.
 - A production launch should add rate limits/abuse controls and test policies with separate teacher/student accounts.
+
+
+**Current deployment status:** CI validates migration files and application code, but it does not prove that these SQL migrations have been applied to the live Supabase project. Confirm each migration in the actual project's SQL Editor before enabling account, subscription, quiz, assignment, or classroom features. The secure live-classroom UI deliberately refuses to create/join rooms until RealtimeKit or JaaS credentials are configured in the Cloudflare Worker. Do not enable a public unauthenticated meeting fallback.
