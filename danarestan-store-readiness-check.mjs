@@ -11,7 +11,7 @@ const webSupport = fs.readFileSync('web/support-center-v1.js', 'utf8');
 
 assert.equal(privacy, webPrivacy, 'root and web privacy pages must stay synchronized');
 assert.match(privacy, /سیاست حریم خصوصی دانارستان/, 'privacy policy must use the current Danarestan brand');
-assert.match(privacy, /۲ دی ۱۴۰۵/, 'privacy policy review date must be current');
+assert.match(privacy, /۱۱ دی ۱۴۰۵/, 'privacy policy review date must be current');
 assert.match(privacy, /حریم خصوصی/, 'privacy policy must remain present');
 assert.match(privacy, /#173f40/, 'privacy page must use the Danarestan v23 brand color');
 const androidWorkflow = fs.readFileSync('.github/workflows/android-debug-apk.yml', 'utf8');
