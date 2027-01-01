@@ -76,6 +76,9 @@ function drawBoardStroke(ctx,canvas,stroke){
  ctx.stroke();ctx.restore();
 }
 function redrawBoard(){if(!boardCanvas)return;const ctx=boardCanvas.getContext('2d');const r=boardCanvas.getBoundingClientRect();ctx.clearRect(0,0,boardCanvas.width,boardCanvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,boardCanvas.width,boardCanvas.height);boardHistory.forEach(s=>drawBoardStroke(ctx,boardCanvas,s));}
+function appendBoardStroke(stroke){if(!stroke||!Array.isArray(stroke.points))return;const id=stroke.id||null;if(id&&boardHistory.some(x=>x.id===id))return;boardHistory.push(stroke);if(boardHistory.length>300)boardHistory.shift();if(boardCanvas)drawBoardStroke(boardCanvas.getContext('2d'),boardCanvas,stroke);}
+async function persistBoardStroke(stroke){const client=window.AmirAuth?.client;if(!client||!activeToolsClassId)return;try{const {error}=await client.from('classroom_board_strokes').insert({class_id:activeToolsClassId,stroke});if(error)throw error;}catch(error){console.warn('[Danarestan whiteboard persistence]',error);const hint=$('abaToolsConnection');if(hint)hint.textContent='خط زنده ارسال شد؛ ذخیره دائمی تخته ناموفق بود.';}}
+async function loadBoardHistory(client,classId){try{const {data,error}=await client.from('classroom_board_strokes').select('stroke').eq('class_id',classId).order('created_at',{ascending:true}).limit(300);if(error)throw error;(data||[]).forEach(row=>appendBoardStroke(row.stroke));redrawBoard();}catch(error){console.warn('[Danarestan whiteboard history]',error);const hint=$('abaToolsConnection');if(hint)hint.textContent='تخته زنده فعال است؛ دریافت سابقه ذخیره‌شده انجام نشد.';}}
 async function sendToolEvent(event,payload){
  if(!activeToolsChannel)return false;
  try{const result=await activeToolsChannel.send({type:'broadcast',event,payload});return result==='ok'||result?.status==='ok'||result?.status==='success';}catch(error){console.warn('[Danarestan classroom tools]',error);return false;}
@@ -115,10 +118,10 @@ async function setupClassTools(d,client){
  activeToolsClassId=d.classId;boardHistory=[];sharedMaterials=[];boardCanvas=null;
  const channel=client.channel('class:'+d.classId+':tools',{config:{private:true}});
  activeToolsChannel=channel;
- channel.on('broadcast',{event:'board-stroke'},message=>{const p=message?.payload||message;if(p?.stroke){boardHistory.push(p.stroke);if(boardHistory.length>500)boardHistory.shift();if(boardCanvas)drawBoardStroke(boardCanvas.getContext('2d'),boardCanvas,p.stroke);}});
+ channel.on('broadcast',{event:'board-stroke'},message=>{const p=message?.payload||message;if(p?.stroke)appendBoardStroke(p.stroke);});
  channel.on('broadcast',{event:'board-clear'},()=>{boardHistory=[];redrawBoard();});
  channel.on('broadcast',{event:'board-request'},()=>{if(boardHistory.length)sendToolEvent('board-state',{strokes:boardHistory.slice(-500)});});
- channel.on('broadcast',{event:'board-state'},message=>{const p=message?.payload||message;if(!boardHistory.length&&Array.isArray(p?.strokes)){boardHistory=p.strokes.slice(-500);redrawBoard();}});
+ channel.on('broadcast',{event:'board-state'},message=>{const p=message?.payload||message;if(Array.isArray(p?.strokes)){p.strokes.slice(-300).forEach(appendBoardStroke);redrawBoard();}});
  channel.on('broadcast',{event:'material'},message=>{const p=message?.payload||message;if(p?.url&&!sharedMaterials.some(x=>x.path===p.path)){sharedMaterials.push(p);renderSharedMaterials();}});
  channel.on('broadcast',{event:'material-request'},()=>{if(d.participantRole==='host'&&sharedMaterials.length)sendToolEvent('material-list',{items:sharedMaterials.slice(-50)});});
  channel.on('broadcast',{event:'material-list'},message=>{const p=message?.payload||message;if(Array.isArray(p?.items)){p.items.forEach(item=>{if(item?.url&&!sharedMaterials.some(x=>x.path===item.path))sharedMaterials.push(item);});renderSharedMaterials();}});
@@ -126,6 +129,7 @@ async function setupClassTools(d,client){
   const hint=$('abaToolsConnection');
   if(status==='SUBSCRIBED'){
    if(hint)hint.textContent='اتصال همگام‌سازی فعال است · تخته و فایل‌ها برای اعضای کلاس ارسال می‌شوند.';
+   loadBoardHistory(client,d.classId);
    sendToolEvent('board-request',{});
    sendToolEvent('material-request',{});
    loadStoredMaterials(client,d.classId);
@@ -175,18 +179,19 @@ function addClassTools(d){
    return;
   }
   if(tool==='board'){
-   show('تخته‌سفید مشترک','<div class="aba-board-actions"><label>رنگ <input id="abaPenColor" type="color" value="#183b66"></label><label>ضخامت <input id="abaPenSize" type="range" min="1" max="18" value="4"></label><button type="button" id="abaEraser">پاک‌کن</button><button type="button" id="abaClearBoard">پاک‌کردن تخته</button><button type="button" id="abaSaveBoard">ذخیره تصویر</button></div><canvas class="aba-board" id="abaBoard"></canvas><p class="aba-tools-note">خطوطی که هر عضو رسم کند برای سایر اعضای آنلاین کلاس نیز ارسال می‌شود. برای دانش‌آموزان تازه‌وارد، وضعیت فعلی تخته از اعضای حاضر دریافت می‌شود.</p>');
+   const canClear=d.participantRole==='host';
+   show('تخته‌سفید مشترک','<div class="aba-board-actions"><label>رنگ <input id="abaPenColor" type="color" value="#183b66"></label><label>ضخامت <input id="abaPenSize" type="range" min="1" max="18" value="4"></label><button type="button" id="abaEraser">پاک‌کن</button>'+(canClear?'<button type="button" id="abaClearBoard">پاک‌کردن تخته</button>':'')+'<button type="button" id="abaSaveBoard">ذخیره تصویر</button></div><canvas class="aba-board" id="abaBoard"></canvas><p class="aba-tools-note">نوشته‌ها و شکل‌ها به‌صورت زنده همگام می‌شوند و سابقه تخته در پایگاه داده کلاس ذخیره می‌شود. پاک‌کردن کامل تخته فقط در اختیار معلم است.</p>');
    const c=$('abaBoard'),ctx=c.getContext('2d'),ratio=Math.max(1,window.devicePixelRatio||1),rect=c.getBoundingClientRect();
    c.width=Math.round(rect.width*ratio);c.height=Math.round(rect.height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);boardCanvas=c;redrawBoard();
    let drawing=false,erase=false,points=[];
    const pos=e=>{const r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
    const paint=stroke=>drawBoardStroke(ctx,c,stroke);
    c.onpointerdown=e=>{drawing=true;points=[pos(e)];c.setPointerCapture(e.pointerId);};
-   c.onpointermove=e=>{if(!drawing)return;const p=pos(e),last=points[points.length-1];if(Math.hypot((p.x-last.x)*c.clientWidth,(p.y-last.y)*c.clientHeight)<2)return;points.push(p);const preview={points:[last,p],color:erase?'#fff':$('abaPenColor').value,size:erase?24:Number($('abaPenSize').value)};paint(preview);};
-   const finish=()=>{if(!drawing)return;drawing=false;if(points.length===1)points.push(points[0]);const stroke={points,color:erase?'#fff':$('abaPenColor').value,size:erase?24:Number($('abaPenSize').value),erase};boardHistory.push(stroke);if(boardHistory.length>500)boardHistory.shift();sendToolEvent('board-stroke',{stroke});points=[];};
+   c.onpointermove=e=>{if(!drawing)return;const p=pos(e),last=points[points.length-1];if(Math.hypot((p.x-last.x)*c.clientWidth,(p.y-last.y)*c.clientHeight)<2)return;if(points.length<200)points.push(p);const preview={points:[last,p],color:erase?'#fff':$('abaPenColor').value,size:erase?24:Number($('abaPenSize').value)};paint(preview);};
+   const finish=()=>{if(!drawing)return;drawing=false;if(points.length===1)points.push(points[0]);const stroke={id:crypto.randomUUID(),points:points.slice(0,200),color:erase?'#fff':$('abaPenColor').value,size:erase?24:Number($('abaPenSize').value),erase};appendBoardStroke(stroke);persistBoardStroke(stroke);sendToolEvent('board-stroke',{stroke});points=[];};
    c.onpointerup=finish;c.onpointercancel=finish;
    $('abaEraser').onclick=()=>{erase=!erase;$('abaEraser').textContent=erase?'قلم':'پاک‌کن';};
-   $('abaClearBoard').onclick=()=>{boardHistory=[];redrawBoard();sendToolEvent('board-clear',{});};
+   if(canClear){$('abaClearBoard').onclick=async()=>{if(!confirm('تمام محتوای ذخیره‌شده تخته این کلاس پاک شود؟'))return;const client=window.AmirAuth?.client;try{const {error}=await client.from('classroom_board_strokes').delete().eq('class_id',activeToolsClassId);if(error)throw error;boardHistory=[];redrawBoard();await sendToolEvent('board-clear',{});}catch(error){alert('پاک‌کردن تخته انجام نشد: '+(error.message||'خطا'));}};}
    $('abaSaveBoard').onclick=()=>{const a=document.createElement('a');a.download='danarestan-whiteboard.png';a.href=c.toDataURL('image/png');a.click();};
   }
  });
