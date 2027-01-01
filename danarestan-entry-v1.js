@@ -115,6 +115,8 @@ function setup(){
   setMode('login');
  }
  overlay.classList.add('open');
+ overlay.setAttribute('aria-hidden','false');
+ document.documentElement.classList.add('danarestan-auth-ready');
  const closeButton=document.getElementById('amirAuthClose');if(closeButton)closeButton.hidden=true;
  overlay.addEventListener('click',e=>{if(e.target===overlay){e.stopImmediatePropagation();e.preventDefault();}},{capture:true});
  return true;

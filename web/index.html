@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
+<style id="danarestan-startup-guard">
+/* Prevent the legacy public landing page from flashing before the sign-in layer is ready. */
+html:not(.danarestan-auth-ready),html:not(.danarestan-auth-ready) body{min-height:100%;background:#092c2e!important}
+html:not(.danarestan-auth-ready) body>*{visibility:hidden!important}
+html:not(.danarestan-auth-ready) body::before{content:"دانارستان\A در حال آماده‌سازی محیط ورود…";white-space:pre;position:fixed;inset:0;z-index:100000;display:grid;place-content:center;text-align:center;direction:rtl;padding:24px;color:#f8f2df;font:800 17px/2 Vazirmatn,Tahoma,sans-serif;background:radial-gradient(circle at 18% 18%,#b77d3d35,transparent 28%),radial-gradient(circle at 82% 78%,#4c9a8b30,transparent 30%),linear-gradient(135deg,#071d20,#102f32 55%,#263b39)}
+</style>
 <meta name="theme-color" content="#173f40">
 <meta name="description" content="دانارستان؛ سامانه آموزشی دانش‌آموزان و آموزگاران با درس‌ها، تمرین‌ها، کاربرگ‌ها و ابزارهای یادگیری.">
 <link rel="manifest" href="manifest.webmanifest">
