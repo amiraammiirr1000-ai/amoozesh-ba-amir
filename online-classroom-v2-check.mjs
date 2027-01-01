@@ -6,6 +6,7 @@ const worker=fs.readFileSync('smart-teacher/worker.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const migration=fs.readFileSync('backend/migrations/007_native_live_classroom.sql','utf8');
+const boardMigration=fs.readFileSync('backend/migrations/018_classroom_whiteboard_persistence.sql','utf8');
 for(const route of ['/api/classroom/create','/api/classroom/join','/api/classroom/end']) assert.ok(worker.includes(route),'Missing secure classroom route '+route);
 for(const feature of ['JitsiMeetExternalAPI','join_class_by_code','data-enter','data-end','Client.init({authToken:d.authToken})']) assert.ok(ui.includes(feature),'Missing classroom feature '+feature);
 assert.equal(ui,webUi,'root and web classroom modules must stay synchronized');
@@ -34,6 +35,10 @@ assert.ok(ui.includes("class:'+d.classId+':tools"),'Classroom collaboration must
 assert.ok(ui.includes('private:true'),'Classroom collaboration channels must be private');
 assert.ok(ui.includes("storage.from('classroom-materials').upload"),'Teaching materials must upload to private class storage');
 assert.ok(ui.includes("event:'board-stroke'"),'Whiteboard strokes must sync to class participants');
+assert.ok(ui.includes("from('classroom_board_strokes').insert"),'Whiteboard strokes must persist to the database');
+assert.ok(ui.includes("from('classroom_board_strokes').select"),'New participants must load persisted whiteboard history');
+assert.ok(ui.includes("const canClear=d.participantRole==='host'"),'Only teachers may clear the shared whiteboard');
+assert.ok(boardMigration.includes('create table if not exists public.classroom_board_strokes')&&boardMigration.includes('enable row level security'),'Persistent whiteboard table must be protected by RLS');
 assert.ok(ui.includes("event:'material'"),'Uploaded teaching materials must be shared with class participants');
 assert.ok(worker.includes('ok:true,classId,provider:"jaas"'),'JaaS join response must include class ID for secure classroom tools');
 assert.ok(html.includes('online-classroom-v2.js'),'Native classroom module must load');
